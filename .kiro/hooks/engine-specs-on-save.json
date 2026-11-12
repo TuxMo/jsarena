@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine specs on rule changes",
+      "trigger": "PostFileSave",
+      "description": "Runs the engine's rule, reducer, and determinism specs whenever an engine source file is saved.",
+      "matcher": "src/core/engine/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "pnpm exec vitest run --project unit specs/core/engine",
+        "timeout": 120
+      }
+    }
+  ]
+}

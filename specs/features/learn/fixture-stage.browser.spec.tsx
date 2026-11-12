@@ -1,0 +1,39 @@
+import { FAILED_EDGE, PASSED_CRYPT, specChallengeRun } from "@specs/helpers/game/lessons";
+import { disposeServices } from "@specs/helpers/platform/services";
+import { renderInApp } from "@specs/helpers/ui/in-app";
+import { unmountAll } from "@specs/helpers/ui/render";
+import { FixtureStage } from "@src/features/learn/fixture-stage";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+
+afterEach(async () => {
+  await unmountAll();
+  disposeServices();
+});
+
+const run = specChallengeRun([PASSED_CRYPT, FAILED_EDGE]);
+
+describe("FixtureStage", () => {
+  it("invites a first run before there are results", async () => {
+    await renderInApp(
+      <FixtureStage finished={undefined} selected={undefined} onSelect={vi.fn()} />,
+    );
+    await expect
+      .element(page.getByText("No turns yet. Run your strategy to see what happens."))
+      .toBeVisible();
+  });
+
+  it("names its area in the player's words", async () => {
+    await renderInApp(
+      <FixtureStage finished={undefined} selected={undefined} onSelect={vi.fn()} />,
+    );
+    await expect.element(page.getByRole("region", { name: "Lesson arena" })).toBeVisible();
+  });
+  it("shows the chosen fixture's replay with every result", async () => {
+    await renderInApp(<FixtureStage finished={run} selected={run.results[1]} onSelect={vi.fn()} />);
+    await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Show The edge of the map" }))
+      .toHaveAttribute("aria-pressed", "true");
+  });
+});

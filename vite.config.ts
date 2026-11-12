@@ -1,0 +1,79 @@
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
+
+const BROWSER_SPECS = "specs/**/*.browser.spec.{ts,tsx}";
+
+const SLOW_RUNNER_MILLISECONDS = 30_000;
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@src": fileURLToPath(new URL("./src", import.meta.url)),
+      "@specs": fileURLToPath(new URL("./specs", import.meta.url)),
+    },
+  },
+  worker: {
+    format: "es",
+  },
+  optimizeDeps: {
+    include: [
+      "@jitl/quickjs-wasmfile-release-sync",
+      "quickjs-emscripten-core",
+      "react",
+      "react/jsx-dev-runtime",
+      "react-dom/client",
+      "react-router",
+      "phaser",
+      "fast-check",
+      "@codemirror/commands",
+      "@codemirror/lang-javascript",
+      "@codemirror/language",
+      "@codemirror/lint",
+      "@codemirror/state",
+      "@codemirror/view",
+    ],
+  },
+  test: {
+    testTimeout: SLOW_RUNNER_MILLISECONDS,
+    hookTimeout: SLOW_RUNNER_MILLISECONDS,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["specs/**/*.spec.{ts,tsx}"],
+          exclude: [BROWSER_SPECS, "specs/journeys/**"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "browser",
+          include: [BROWSER_SPECS],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ launchOptions: { channel: "chrome" } }),
+            instances: [{ browser: "chromium" }],
+            viewport: { width: 1280, height: 900 },
+          },
+        },
+      },
+    ],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+      reporter: ["text", "html", "json-summary"],
+      thresholds: {
+        lines: 100,
+        branches: 100,
+        functions: 100,
+        statements: 100,
+      },
+    },
+  },
+});

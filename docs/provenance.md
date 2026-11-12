@@ -1,0 +1,16 @@
+# Provenance
+
+All code, lesson content, opponent strategies, and art in this repository were written for JS Arena during the Kiroween build window, starting 2026-11-09, with Kiro.
+
+## Art
+
+There are no image, font, or audio files. Every monster is SVG geometry generated in `src/core/appearance/` from a seed. Board tiles are drawn with Phaser graphics primitives in `src/core/renderer/board-painter.ts`. The interface uses the system font stack.
+
+## Pre-existing material
+
+- `docs/standards/core.md` and `docs/standards/nodejs.md` are copied verbatim from TuxMo's internal `agentforge` repository of engineering standards. They are process documents, not product code.
+- `docs/BUILD-SPEC.md` and `docs/PROJECT-RULES.md` were written by the owner before implementation as the brief.
+
+## Third-party software
+
+Runtime dependencies are listed with their licenses in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). No third-party source is vendored; everything is installed from npm at pinned versions recorded in `pnpm-lock.yaml`.

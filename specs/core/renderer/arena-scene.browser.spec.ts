@@ -1,0 +1,119 @@
+import { generateAppearance } from "@src/core/appearance/generator";
+import { ARENA_SIZE, ArenaScene } from "@src/core/renderer/arena-scene";
+import { textureKey } from "@src/core/renderer/textures";
+import type { Combatant } from "@src/core/replay/record";
+import Phaser from "phaser";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+const hero: Combatant = {
+  actorId: "hero",
+  role: "player",
+  appearance: { seed: 11, generatorVersion: 1 },
+};
+const ghost: Combatant = {
+  actorId: "ghost",
+  role: "opponent",
+  appearance: { seed: 22, generatorVersion: 1 },
+};
+
+let game: Phaser.Game;
+let scene: ArenaScene;
+
+beforeEach(async () => {
+  scene = new ArenaScene();
+  game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: ARENA_SIZE,
+    height: ARENA_SIZE,
+    banner: false,
+    audio: { noAudio: true },
+    scene,
+  });
+  await scene.ready;
+});
+
+afterEach(() => {
+  game.destroy(true);
+});
+
+function keysFor(combatant: Combatant): string[] {
+  const appearance = generateAppearance(combatant.appearance);
+  return (["body", "neutral", "focused", "confused", "stunned", "joyful"] as const).map((layer) =>
+    textureKey(appearance, layer),
+  );
+}
+
+function textsIn(objects: readonly Phaser.GameObjects.GameObject[]): string[] {
+  return objects.flatMap((object) => {
+    if (object instanceof Phaser.GameObjects.Text) {
+      return [object.text];
+    }
+    return object instanceof Phaser.GameObjects.Container ? textsIn(object.list) : [];
+  });
+}
+
+describe("ArenaScene.show", () => {
+  it("labels each monster with its player-facing name, not its internal ID", async () => {
+    await scene.stage({ board: { rows: ["..."] }, combatants: [hero] });
+    const actor = {
+      actorId: "hero",
+      role: "player",
+      label: "You",
+      appearance: hero.appearance,
+      position: { x: 0, y: 0 },
+      health: 10,
+      maxHealth: 10,
+      status: "active",
+      expression: "neutral",
+      gaze: { x: 0, y: 0 },
+    } as const;
+    scene.show(
+      { round: 1, actors: [actor], highlights: [] },
+      { animate: false, durationMilliseconds: 0 },
+    );
+    expect(textsIn(scene.children.list)).toContain("You");
+  });
+
+  it("ignores a presentation that arrives before any stage is loaded", () => {
+    expect(() =>
+      scene.show(
+        { round: 1, actors: [], highlights: [{ x: 0, y: 0 }] },
+        { animate: false, durationMilliseconds: 0 },
+      ),
+    ).not.toThrow();
+  });
+});
+
+describe("ArenaScene.stage", () => {
+  it("loads a body and five face textures for each combatant", async () => {
+    await scene.stage({ board: { rows: ["..."] }, combatants: [hero, ghost] });
+    expect([...keysFor(hero), ...keysFor(ghost)].every((key) => scene.textures.exists(key))).toBe(
+      true,
+    );
+  });
+
+  it("removes the textures of combatants who leave the stage", async () => {
+    await scene.stage({ board: { rows: ["..."] }, combatants: [hero, ghost] });
+    await scene.stage({ board: { rows: ["..."] }, combatants: [hero] });
+    expect([
+      keysFor(hero).every((key) => scene.textures.exists(key)),
+      keysFor(ghost).some((key) => scene.textures.exists(key)),
+    ]).toEqual([true, false]);
+  });
+
+  it("keeps the textures of combatants who stay", async () => {
+    await scene.stage({ board: { rows: ["..."] }, combatants: [hero] });
+    await scene.stage({ board: { rows: ["...."] }, combatants: [hero] });
+    expect(keysFor(hero).every((key) => scene.textures.exists(key))).toBe(true);
+  });
+  it("draws marked cells beneath the monsters so the monster stays visible", async () => {
+    await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
+    const list = scene.children.list;
+    const graphics = list.filter((object) => object instanceof Phaser.GameObjects.Graphics);
+    const sprite = list.findIndex((object) => object instanceof Phaser.GameObjects.Container);
+    expect([
+      graphics.length,
+      list.indexOf(graphics[1] as Phaser.GameObjects.GameObject) < sprite,
+    ]).toEqual([2, true]);
+  });
+});

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate lessons on content changes",
+      "trigger": "PostFileSave",
+      "description": "Re-runs every lesson's starter and solution, and every built-in opponent, through the real QuickJS sandbox when lesson or opponent content is saved.",
+      "matcher": "src/core/(challenges|opponents)/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "pnpm exec vitest run --project unit specs/core/challenges specs/core/opponents",
+        "timeout": 180
+      }
+    }
+  ]
+}

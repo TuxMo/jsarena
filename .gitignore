@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node
+node_modules/
+/dist/
+/coverage/
+*.log
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+
+# Test output
+/playwright-report/
+/test-results/
+/.vitest/
+
+# Generated reports
+/size-report.md

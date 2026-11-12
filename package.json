@@ -1,0 +1,62 @@
+{
+  "name": "jsarena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Conquer the parts of JavaScript that scare you. A browser game with Learn and Battle modes.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TuxMo/jsarena.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=26.13.0 <27",
+    "pnpm": ">=12.18.0 <13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "biome check --write .",
+    "lint": "biome ci --error-on-warnings .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "coverage:report": "node scripts/coverage/report.ts",
+    "size:report": "node scripts/size/report.ts",
+    "e2e": "playwright test",
+    "check:release": "node scripts/release/check.ts",
+    "quality": "pnpm format && pnpm typecheck && pnpm lint && pnpm coverage"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.7",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "phaser": "4.2.1",
+    "quickjs-emscripten-core": "0.32.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@biomejs/biome": "2.6.6",
+    "@playwright/test": "1.65.0",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitest/browser-playwright": "5.1.0",
+    "@vitest/coverage-v8": "5.1.0",
+    "fast-check": "4.10.2",
+    "playwright": "1.65.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

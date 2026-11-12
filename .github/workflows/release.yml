@@ -1,0 +1,44 @@
+name: Release candidate
+
+# Runs when a release tag is pushed, or by hand. It proves the tagged commit passes the whole gate
+# and records what `pnpm check:release` says. It publishes nothing.
+
+on:
+  push:
+    tags: ["v*", "submission-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Full CI gate
+    uses: ./.github/workflows/ci.yml
+    with:
+      fresh: true
+    permissions:
+      contents: read
+      pull-requests: write # only a ceiling: a reused workflow cannot ask for more than its caller allows; its comment job never runs for a tag
+
+  readiness:
+    name: Release readiness
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Every release check must pass for a release candidate
+        run: pnpm check:release

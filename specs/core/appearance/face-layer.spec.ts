@@ -1,0 +1,57 @@
+import { EXPRESSIONS, SVG_SIZE } from "@src/core/appearance/catalog";
+import { faceSvg } from "@src/core/appearance/face-layer";
+import { generateAppearance } from "@src/core/appearance/generator";
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+
+const appearance = generateAppearance({ seed: 8, generatorVersion: 1 });
+
+describe("faceSvg", () => {
+  it("draws a distinct face for each of the five expressions", () => {
+    const faces = new Set(EXPRESSIONS.map((expression) => faceSvg(appearance, expression)));
+    expect([EXPRESSIONS.length, faces.size]).toEqual([5, 5]);
+  });
+
+  it("renders the same markup for the same appearance and expression", () => {
+    expect(faceSvg(appearance, "focused")).toBe(faceSvg({ ...appearance }, "focused"));
+  });
+
+  it("draws neutral eyes in the appearance's eye style", () => {
+    expect(faceSvg({ ...appearance, eyes: "round" }, "neutral")).not.toBe(
+      faceSvg({ ...appearance, eyes: "tall" }, "neutral"),
+    );
+  });
+
+  it("draws neutral mouths in the appearance's mouth style", () => {
+    expect(faceSvg({ ...appearance, mouth: "grin" }, "neutral")).not.toBe(
+      faceSvg({ ...appearance, mouth: "fangs" }, "neutral"),
+    );
+  });
+
+  it("places the face at the silhouette's face anchor", () => {
+    expect(faceSvg({ ...appearance, silhouette: "blob" }, "neutral")).not.toBe(
+      faceSvg({ ...appearance, silhouette: "ghost" }, "neutral"),
+    );
+  });
+
+  it("stays inside the safe drawing box for every seed and expression", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+        fc.constantFrom(...EXPRESSIONS),
+        (seed, expression) => {
+          const markup = faceSvg(generateAppearance({ seed, generatorVersion: 1 }), expression);
+          const svg = markup.slice(markup.indexOf(">") + 1).replace(/#[0-9a-f]{6}/g, "");
+          const numbers = [...svg.matchAll(/-?\d+(\.\d+)?/g)].map((match) => Number(match[0]));
+          expect(numbers.every((value) => value >= 0 && value <= SVG_SIZE)).toBe(true);
+        },
+      ),
+    );
+  });
+
+  it("contains no scripts, text, or links", () => {
+    expect(EXPRESSIONS.map((expression) => faceSvg(appearance, expression)).join("")).not.toMatch(
+      /<script|<text|href|url\(/i,
+    );
+  });
+});
