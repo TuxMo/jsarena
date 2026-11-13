@@ -41,6 +41,7 @@ test.describe
     });
 
     test("fixes it with the escalating hints", async () => {
+      await page.getByRole("button", { name: "Hints", exact: true }).click();
       for (const _hint of [1, 2, 3]) {
         void _hint;
         await page.getByRole("button", { name: "Show a hint" }).click();

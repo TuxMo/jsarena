@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { useMotion } from "../../app/settings";
-import type { FixtureResult } from "../../core/challenges/evaluate";
-import { HERO_ID } from "../../core/challenges/objectives";
-import type { Combatant } from "../../core/replay/record";
-import { EN } from "../../core/ui/locale/en";
-import { ReplayPlayer } from "../../core/ui/replay/replay-player";
+import { useMotion } from "../../../app/settings";
+import type { FixtureResult } from "../../../core/challenges/evaluate";
+import { HERO_ID } from "../../../core/challenges/objectives";
+import type { Combatant } from "../../../core/replay/record";
+import { EN } from "../../../core/ui/locale/en";
+import { ReplayPlayer } from "../../../core/ui/replay/replay-player";
 import { fixtureLine } from "./fixture-results";
 
 export type FixtureReplayProps = { readonly result: FixtureResult };

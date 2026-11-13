@@ -4,19 +4,23 @@ import { Loading } from "../../app/shell/loading";
 import { NotFound } from "../../app/shell/not-found";
 import type { DraftController } from "../../app/use-draft";
 import { Confirm } from "../../app/workbench/confirm";
-import { PanelLayout } from "../../app/workbench/panel-layout";
+import { EditorPanel } from "../../app/workbench/editor-panel";
+import { RunControls } from "../../app/workbench/run-controls";
+import { shownDiagnostic } from "../../app/workbench/shown-diagnostic";
 import { useRunnable } from "../../app/workbench/use-runnable";
-import { Workbench } from "../../app/workbench/workbench";
+import { WorkspaceLayout } from "../../app/workspace/workspace-layout";
 import { CHALLENGES, findLesson, type Lesson } from "../../core/challenges/catalog";
 import { HERO_ID } from "../../core/challenges/objectives";
+import type { Diagnostic } from "../../core/contracts/decision";
 import { DEFAULT_LANGUAGE } from "../../core/contracts/strategy";
 import { firstProblem } from "../../core/replay/problems";
 import { EN } from "../../core/ui/locale/en";
-import { PageHeader } from "../../core/ui/page-header";
-import { Completion } from "./completion";
-import { FixtureStage } from "./fixture-stage";
-import { Hints } from "./hints";
+import { FixtureStage } from "./fixtures/fixture-stage";
 import { LessonActions } from "./lesson-actions";
+import { LessonDrawer } from "./lesson-drawer";
+import { LessonGoal } from "./lesson-goal";
+import { LessonSidebar } from "./navigation/lesson-sidebar";
+import { useLessonList } from "./navigation/use-lesson-list";
 import { REPLACEMENTS, type Replacement, useLessonDraft, useReplacement } from "./use-lesson-draft";
 import { type LessonRun, useLessonRun } from "./use-lesson-run";
 
@@ -25,11 +29,23 @@ const CONFIRM_QUESTIONS = {
   [REPLACEMENTS.solution]: EN.learn.confirmSolution,
 } as const;
 
-type BenchProps = {
+type ScreenProps = {
+  readonly lesson: Lesson;
   readonly controller: DraftController;
   readonly run: LessonRun;
   readonly replacement: Replacement;
   readonly onBattle: () => void;
+};
+
+type LessonBench = {
+  readonly runnable: boolean;
+  readonly diagnostic: Diagnostic | undefined;
+};
+
+type ControlsProps = {
+  readonly controller: DraftController;
+  readonly run: LessonRun;
+  readonly actions: Pick<ScreenProps, "replacement" | "onBattle"> & { readonly runnable: boolean };
 };
 
 type WorkspaceProps = {
@@ -63,68 +79,76 @@ function LessonWorkspace({ lesson, controller, tryInBattle }: WorkspaceProps) {
   const onBattle = () => void tryInBattle();
   return (
     <article className="lesson">
-      <PageHeader title={lesson.challenge.title} concept={lesson.challenge.concept} />
-      <PanelLayout
-        results={run.finished}
-        stage={
-          <FixtureStage finished={run.finished} selected={run.selected} onSelect={run.select} />
-        }
-        work={
-          <section className="work">
-            <Briefing lesson={lesson} />
-            <LessonBench
-              controller={controller}
-              run={run}
-              replacement={replacement}
-              onBattle={onBattle}
-            />
-            <ReplacementConfirm replacement={replacement} />
-            <Hints
-              variant={lesson.variant}
-              onReveal={() => replacement.ask(REPLACEMENTS.solution)}
-            />
-            {run.stale && <p className="notice">{EN.learn.changed}</p>}
-            {run.finished?.passed && !run.stale && (
-              <Completion lesson={lesson} onBattle={onBattle} />
-            )}
-          </section>
-        }
+      <LessonScreen
+        lesson={lesson}
+        controller={controller}
+        run={run}
+        replacement={replacement}
+        onBattle={onBattle}
       />
+      <ReplacementConfirm replacement={replacement} />
     </article>
   );
 }
 
-function LessonBench({ controller, run, replacement, onBattle }: BenchProps) {
-  const runnable = useRunnable(controller.draft.strategy.language);
-  const actions = (
-    <LessonActions
-      running={run.running}
-      runnable={runnable}
-      onRun={run.start}
-      onStop={run.stop}
-      onReset={() => replacement.ask(REPLACEMENTS.reset)}
-      onBattle={onBattle}
-    />
-  );
+function LessonScreen({ lesson, controller, run, replacement, onBattle }: ScreenProps) {
+  const list = useLessonList();
+  const bench = useLessonBench(controller, run);
   return (
-    <Workbench
-      controller={controller}
-      diagnostic={run.selected && firstProblem(run.selected.replay, HERO_ID)}
-      runnable={runnable}
-      status={run.status}
-      actions={actions}
+    <WorkspaceLayout
+      goal={<LessonGoal lesson={lesson} listOpen={list.open} onToggleList={list.toggle} />}
+      side={list.open ? <LessonNav lesson={lesson} run={run} /> : undefined}
+      stage={<FixtureStage finished={run.finished} selected={run.selected} onSelect={run.select} />}
+      editor={<EditorPanel controller={controller} diagnostic={bench.diagnostic} />}
+      controls={
+        <LessonControls
+          controller={controller}
+          run={run}
+          actions={{ runnable: bench.runnable, replacement, onBattle }}
+        />
+      }
+      drawer={
+        <LessonDrawer
+          lesson={lesson}
+          run={run}
+          diagnostic={bench.diagnostic}
+          onBattle={onBattle}
+          onReveal={() => replacement.ask(REPLACEMENTS.solution)}
+        />
+      }
     />
   );
 }
 
-function Briefing({ lesson }: { readonly lesson: Lesson }) {
+function useLessonBench(controller: DraftController, run: LessonRun): LessonBench {
+  const { language } = controller.draft.strategy;
+  const runnable = useRunnable(language);
+  const problem = run.selected && firstProblem(run.selected.replay, HERO_ID);
+  return { runnable, diagnostic: shownDiagnostic(language, runnable, problem) };
+}
+
+function LessonControls({ controller, run, actions }: ControlsProps) {
+  const { runnable, replacement, onBattle } = actions;
   return (
-    <div className="briefing">
-      <h2>{EN.learn.goal}</h2>
-      <p className="goal">{lesson.challenge.goal}</p>
-      <p>{lesson.variant.briefing}</p>
-    </div>
+    <RunControls
+      controller={controller}
+      status={run.status}
+      actions={
+        <LessonActions
+          running={run.running}
+          runnable={runnable}
+          onRun={run.start}
+          onStop={run.stop}
+          onReset={() => replacement.ask(REPLACEMENTS.reset)}
+          onBattle={onBattle}
+        />
+      }
+    />
   );
+}
+
+function LessonNav({ lesson, run }: Pick<ScreenProps, "lesson" | "run">) {
+  return <LessonSidebar currentId={lesson.challenge.id} passed={run.finished?.passed} />;
 }
 
 function ReplacementConfirm({ replacement }: { readonly replacement: Replacement }) {

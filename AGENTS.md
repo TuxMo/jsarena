@@ -124,7 +124,8 @@ src/core/ui/replay/        # Replay player, playback reducer and hook, controls,
 src/features/              # learn, battle, gallery pages (features never import each other)
 src/app/                   # Routes, services wiring, settings, shared hooks; no specs in src/
 src/app/shell/             # Boot, page frame, route boundary, loading, landing, not-found, motion picker, media query hook
-src/app/workbench/         # Shared strategy workbench used by Learn and Battle: editor bench, panel layout, Player API panel, run toggle
+src/app/workbench/         # Strategy pieces shared by Learn and Battle: editor panel, monster avatar and dialog, run controls, run toggle, Player API panel
+src/app/workspace/         # Page layout shared by Learn and Battle: goal bar, arena-beside-editor layout, tabbed details drawer, sheet dialog
 specs/                     # All specs, mirroring src/ paths (*.spec.ts, *.browser.spec.ts)
 specs/helpers/             # Owner-approved shared test builders (not production code), split into ui/, game/, platform/
 specs/journeys/            # Playwright browser journeys

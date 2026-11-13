@@ -1,6 +1,6 @@
 import { FAILED_EDGE, PASSED_CRYPT, specChallengeRun } from "@specs/helpers/game/lessons";
 import { render, unmountAll } from "@specs/helpers/ui/render";
-import { FixtureResults } from "@src/features/learn/fixture-results";
+import { FixtureResults } from "@src/features/learn/fixtures/fixture-results";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 

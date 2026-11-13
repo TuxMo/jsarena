@@ -143,6 +143,39 @@ describe("Monster Pit", () => {
   });
 });
 
+describe("Monster Pit layout", () => {
+  afterEach(async () => {
+    await page.viewport(1280, 900);
+  });
+
+  it("states the goal of a duel", async () => {
+    await openPit();
+    await expect
+      .element(
+        page.getByText(
+          /^Be the last monster standing, or finish with more health after 100 rounds\.$/,
+        ),
+      )
+      .toBeVisible();
+  });
+
+  it("lists the opponents beside the arena on a wide screen", async () => {
+    await openPit();
+    await expect.element(page.getByRole("button", { name: /^Opponent:/ })).not.toBeInTheDocument();
+  });
+
+  it("names the chosen opponent in one button on a narrow screen", async () => {
+    await page.viewport(800, 900);
+    await openPit();
+    await expect.element(page.getByRole("group", { name: "Opponent" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Opponent: The Hungry Chaser" }));
+    await userEvent.click(page.getByRole("radio", { name: /The Wary Survivor/ }));
+    await expect
+      .element(page.getByRole("button", { name: "Opponent: The Wary Survivor" }))
+      .toBeVisible();
+  });
+});
+
 describe("arriving from a lesson", () => {
   it("explains that a lesson solution is a starting point", async () => {
     const services = await specServices();
@@ -319,6 +352,7 @@ describe("appearance", () => {
     await openPit();
     const portrait = page.getByRole("img", { name: /^Your monster: / });
     const original = portrait.element().getAttribute("aria-label");
+    await userEvent.click(page.getByRole("button", { name: "Change look" }));
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
     await userEvent.click(page.getByRole("button", { name: "Undo reroll" }));
     expect(portrait.element().getAttribute("aria-label")).toBe(original);

@@ -17,13 +17,12 @@ const LIMIT_LINES = EN.playerApi.limitLines.map((line) => uiText(line, LIMIT_VAL
 export function PlayerApiPanel() {
   const copy = EN.playerApi;
   return (
-    <details className="player-api">
-      <summary>{copy.title}</summary>
+    <div className="player-api">
       <p>{copy.intro}</p>
       <ApiSection title={copy.receives} lines={copy.state} />
       <ApiSection title={copy.returns} lines={copy.actions} />
       <ApiSection title={copy.limits} lines={LIMIT_LINES} />
-    </details>
+    </div>
   );
 }
 

@@ -7,8 +7,7 @@ import type { Replay } from "../../core/replay/record";
 import { EN } from "../../core/ui/locale/en";
 import { ReplayPlayer } from "../../core/ui/replay/replay-player";
 import { StagePlaceholder } from "../../core/ui/stage-placeholder";
-import { DuelSummary } from "./duel-summary";
-import { duelNameOf, duelOutcomeText } from "./use-duel";
+import { duelOutcomeText } from "./use-duel";
 
 export type DuelStageProps = {
   readonly replay: Replay<DuelVerdict> | undefined;
@@ -32,17 +31,11 @@ export function DuelStage({ replay, opponent }: DuelStageProps) {
 function DuelReplay({ replay, opponent }: DuelReplayProps) {
   const { reduced } = useMotion();
   const labels = useMemo(() => duelLabels(opponent), [opponent]);
-  const nameOf = useMemo(() => duelNameOf(opponent), [opponent]);
   const outcome = useMemo(
     () => ({ winnerId: replay.verdict.winnerId, text: duelOutcomeText(replay, opponent) }),
     [replay, opponent],
   );
-  return (
-    <>
-      <ReplayPlayer replay={replay} labels={labels} reducedMotion={reduced} outcome={outcome} />
-      <DuelSummary replay={replay} nameOf={nameOf} />
-    </>
-  );
+  return <ReplayPlayer replay={replay} labels={labels} reducedMotion={reduced} outcome={outcome} />;
 }
 
 function duelLabels(opponent: Opponent): ReadonlyMap<string, string> {

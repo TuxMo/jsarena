@@ -5,7 +5,7 @@ import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
 import { HERO_ID } from "@src/core/challenges/objectives";
 import { createReplay } from "@src/core/replay/record";
-import { FixtureReplay } from "@src/features/learn/fixture-replay";
+import { FixtureReplay } from "@src/features/learn/fixtures/fixture-replay";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 

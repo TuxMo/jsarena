@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const FLOOR = [34, 28, 51];
 const CRYPT_CELL = 72;
@@ -103,7 +103,7 @@ test("a keyboard user can skip straight to the page content", async ({ page }) =
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: /The Wandering Skeleton/ })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Continue: The Wandering Skeleton" })).toBeFocused();
 });
 
 test("focus is always visible", async ({ page }) => {
@@ -127,12 +127,58 @@ test("the code editor shows a focus ring that is not clipped", async ({ page }) 
   expect(ring).toEqual({ outline: "solid", width: "3px" });
 });
 
-test("a narrow screen shows the arena and the code one at a time", async ({ page }) => {
+async function topOf(page: Page, locator: Locator): Promise<number> {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return (box as { readonly y: number }).y + (await page.evaluate(() => window.scrollY));
+}
+
+async function leftOf(locator: Locator): Promise<number> {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return (box as { readonly x: number }).x;
+}
+
+test("a wide screen puts the goal on top, the arena beside the code, then the controls", async ({
+  page,
+}) => {
+  await page.goto("/learn/wandering-skeleton");
+  const arena = page.getByRole("region", { name: "Lesson arena" });
+  const code = page.getByRole("region", { name: "Your strategy" });
+  const goal = await topOf(page, page.getByRole("region", { name: "Goal" }));
+  expect(goal).toBeLessThan(await topOf(page, arena));
+  expect(await leftOf(arena)).toBeLessThan(await leftOf(code));
+  expect(await topOf(page, page.getByRole("group", { name: "Run controls" }))).toBeGreaterThan(
+    await topOf(page, code),
+  );
+});
+
+test("the details below the controls show one tab at a time", async ({ page }) => {
+  await page.goto("/learn/wandering-skeleton");
+  const reference = page.getByText(/^Each turn the arena calls decide\(state\) once/);
+  await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
+  await expect(page.getByText("No problems found.")).toBeHidden();
+  await expect(reference).toBeHidden();
+  await page.getByRole("button", { name: "Player API" }).click();
+  await expect(reference).toBeVisible();
+});
+
+test("a narrow screen stacks the goal, the arena, the code and the controls", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/learn/wandering-skeleton");
-  await expect(page.getByRole("textbox", { name: "Strategy code" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Lesson arena" })).toBeHidden();
-  await page.getByRole("button", { name: "Arena" }).click();
-  await expect(page.getByRole("region", { name: "Lesson arena" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Strategy code" })).toBeHidden();
+  const tops = await Promise.all(
+    [
+      page.getByRole("region", { name: "Goal" }),
+      page.getByRole("region", { name: "Lesson arena" }),
+      page.getByRole("region", { name: "Your strategy" }),
+    ].map((region) => topOf(page, region)),
+  );
+  expect(tops).toEqual([...tops].sort((first, second) => first - second));
+  await expect(page.getByRole("navigation", { name: "Lessons" })).toHaveCount(0);
+});
+
+test("a narrow screen keeps the run controls in reach while scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("/learn/wandering-skeleton");
+  await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
 });

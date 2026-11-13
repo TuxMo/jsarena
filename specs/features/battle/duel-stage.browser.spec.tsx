@@ -26,12 +26,14 @@ describe("DuelStage", () => {
     await renderInApp(<DuelStage replay={undefined} opponent={chaser} />);
     await expect.element(page.getByRole("region", { name: "Duel arena" })).toBeVisible();
   });
-  it("replays the match and summarizes it, naming the opponent", async () => {
+  it("replays the match", async () => {
     await renderInApp(<DuelStage replay={specDuelReplay([blockedNorth(1)])} opponent={chaser} />);
     await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Result" })).toBeVisible();
-    await expect
-      .element(page.getByText("Chaser wins as the last monster standing.").first())
-      .toBeVisible();
+  });
+
+  it("leaves the written summary to the details below the arena", async () => {
+    await renderInApp(<DuelStage replay={specDuelReplay([blockedNorth(1)])} opponent={chaser} />);
+    await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Result" })).not.toBeInTheDocument();
   });
 });

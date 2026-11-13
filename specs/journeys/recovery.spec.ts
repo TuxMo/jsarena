@@ -11,6 +11,7 @@ test("an endless loop freezes only the monster, explains itself, and the page ke
   await expect(alert).toContainText("Only the monster froze");
   await expect(alert).toContainText("Look for a loop whose condition never becomes false");
 
+  await page.getByRole("button", { name: "Hints", exact: true }).click();
   const started = Date.now();
   await page.getByRole("button", { name: "Show a hint" }).click();
   await expect(

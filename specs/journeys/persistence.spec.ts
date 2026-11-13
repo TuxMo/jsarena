@@ -75,10 +75,12 @@ test("the monster's look survives a reload and a reroll can be undone", async ({
   const original = await monster.getAttribute("aria-label");
   await expect.poll(() => storedAppearance(page), POLL).not.toBe("");
   const saved = await storedAppearance(page);
+  await page.getByRole("button", { name: "Change look" }).click();
   await page.getByRole("button", { name: "Reroll appearance" }).click();
   await expect.poll(() => storedAppearance(page), POLL).not.toBe(saved);
   await page.getByRole("button", { name: "Undo reroll" }).click();
   await expect(monster).toHaveAttribute("aria-label", original ?? "");
+  await page.getByRole("button", { name: "Close" }).click();
   await expect.poll(() => storedAppearance(page), POLL).toBe(saved);
   await page.reload();
   await expect(monster).toHaveAttribute("aria-label", original ?? "");

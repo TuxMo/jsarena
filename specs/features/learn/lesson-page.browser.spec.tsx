@@ -31,7 +31,12 @@ async function openLesson(lessonId: string, services?: Services) {
   return ready;
 }
 
+async function openHints() {
+  await userEvent.click(page.getByRole("button", { name: "Hints", exact: true }));
+}
+
 async function revealSolution() {
+  await openHints();
   for (const _hint of [1, 2, 3]) {
     void _hint;
     await userEvent.click(page.getByRole("button", { name: "Show a hint" }));
@@ -41,6 +46,41 @@ async function revealSolution() {
 }
 
 describe("lesson layout", () => {
+  it("lists the lessons beside the workspace and marks this one", async () => {
+    await openLesson("endless-patrol");
+    await expect
+      .element(
+        page
+          .getByRole("navigation", { name: "Lessons" })
+          .getByRole("link", { name: "The Endless Patrol" }),
+      )
+      .toHaveAttribute("aria-current", "page");
+  });
+
+  it("hides the lesson list on request", async () => {
+    await openLesson("endless-patrol");
+    await userEvent.click(page.getByRole("button", { name: "Lessons", exact: true }));
+    await expect.element(page.getByRole("navigation", { name: "Lessons" })).not.toBeInTheDocument();
+  });
+
+  it("marks the lesson completed in the list as soon as it passes", async () => {
+    await openLesson("wandering-skeleton");
+    await revealSolution();
+    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await expect
+      .element(page.getByRole("link", { name: /The Wandering Skeleton.*Completed/ }), RUN_TIMEOUT)
+      .toBeVisible();
+  });
+
+  it("shows the problems by themselves when the code fails", async () => {
+    await openLesson("endless-patrol");
+    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await expectText(page.getByRole("alert"), /The strategy ran out of time/, RUN_TIMEOUT.timeout);
+    await expect
+      .element(page.getByRole("button", { name: /^Problems/ }))
+      .toHaveAttribute("aria-pressed", "true");
+  });
+
   it("shows the lesson, its goal, the monster, and the starter code", async () => {
     await openLesson("wandering-skeleton");
     await expect
@@ -83,6 +123,7 @@ describe("observing and fixing the bug", () => {
 
   it("hides the solution until every hint has been shown", async () => {
     await openLesson("wandering-skeleton");
+    await openHints();
     await expect
       .element(page.getByRole("button", { name: "Reveal the solution" }))
       .not.toBeInTheDocument();
@@ -92,6 +133,7 @@ describe("observing and fixing the bug", () => {
 
   it("asks before replacing the player's code with the solution", async () => {
     await openLesson("wandering-skeleton");
+    await openHints();
     for (const _hint of [1, 2, 3]) {
       void _hint;
       await userEvent.click(page.getByRole("button", { name: "Show a hint" }));
@@ -209,6 +251,7 @@ describe("timeouts and stopping", () => {
     await openLesson("endless-patrol");
     await userEvent.click(page.getByRole("button", { name: "Run" }));
     await expectText(page.getByRole("alert"), /The strategy ran out of time/, RUN_TIMEOUT.timeout);
+    await openHints();
     await expect.element(page.getByRole("button", { name: "Show a hint" })).toBeEnabled();
     await expect.element(page.getByRole("button", { name: "Run" })).toBeEnabled();
   });
@@ -241,6 +284,7 @@ describe("appearance", () => {
     await openLesson("wandering-skeleton");
     const portrait = page.getByRole("img", { name: /^Your monster: / });
     const original = await portrait.element().getAttribute("aria-label");
+    await userEvent.click(page.getByRole("button", { name: "Change look" }));
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
     await userEvent.click(page.getByRole("button", { name: "Undo reroll" }));
     expect(portrait.element().getAttribute("aria-label")).toBe(original);

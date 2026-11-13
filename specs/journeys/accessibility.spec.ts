@@ -59,6 +59,7 @@ test.describe("automated accessibility scan", () => {
 
   test("a lesson with hints shown and the replace-code question open", async ({ page }) => {
     await page.goto("/learn/wandering-skeleton");
+    await page.getByRole("button", { name: "Hints", exact: true }).click();
     await page.getByRole("button", { name: "Show a hint" }).click();
     await page.getByRole("button", { name: "Show a hint" }).click();
     await page.getByRole("button", { name: "Show a hint" }).click();
@@ -69,7 +70,7 @@ test.describe("automated accessibility scan", () => {
 
   test("the Player API panel when it is open", async ({ page }) => {
     await page.goto("/learn/wandering-skeleton");
-    await page.getByText("Player API").click();
+    await page.getByRole("button", { name: "Player API" }).click();
     await expect(page.getByRole("heading", { name: "What decide receives" })).toBeVisible();
     await scan(page, "player api panel");
   });
@@ -78,6 +79,13 @@ test.describe("automated accessibility scan", () => {
     await page.goto("/battle");
     await expect(page.getByRole("heading", { level: 1, name: "Monster Pit" })).toBeVisible();
     await scan(page, "battle before match");
+  });
+
+  test("the Monster Pit with the appearance options open", async ({ page }) => {
+    await page.goto("/battle");
+    await page.getByRole("button", { name: "Change look" }).click();
+    await expect(page.getByRole("dialog", { name: "Your monster" })).toBeVisible();
+    await scan(page, "battle appearance dialog");
   });
 
   test("the Monster Pit after a match, with the result and replay", async ({ page }) => {
@@ -103,12 +111,20 @@ test.describe("automated accessibility scan", () => {
   test.describe("on a phone-sized screen", () => {
     test.use({ viewport: { width: 375, height: 800 } });
 
-    test("the code panel and then the arena panel", async ({ page }) => {
+    test("a lesson after a run, with the lesson list open", async ({ page }) => {
       await runLesson(page, "wandering-skeleton");
-      await scan(page, "narrow code panel");
-      await page.getByRole("button", { name: /^Arena/ }).click();
       await expect(page.getByRole("region", { name: "Lesson arena" })).toBeVisible();
-      await scan(page, "narrow arena panel");
+      await scan(page, "narrow lesson");
+      await page.getByRole("button", { name: "Lessons", exact: true }).click();
+      await expect(page.getByRole("navigation", { name: "Lessons" })).toBeVisible();
+      await scan(page, "narrow lesson list");
+    });
+
+    test("the Monster Pit with the opponent list open", async ({ page }) => {
+      await page.goto("/battle");
+      await page.getByRole("button", { name: /^Opponent:/ }).click();
+      await expect(page.getByRole("dialog", { name: "Opponent" })).toBeVisible();
+      await scan(page, "narrow opponent list");
     });
   });
 });

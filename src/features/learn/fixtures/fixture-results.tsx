@@ -1,6 +1,6 @@
-import type { ChallengeRun, FixtureResult } from "../../core/challenges/evaluate";
-import { EN } from "../../core/ui/locale/en";
-import { describeChallengeVerdict, uiText } from "../../core/ui/text";
+import type { ChallengeRun, FixtureResult } from "../../../core/challenges/evaluate";
+import { EN } from "../../../core/ui/locale/en";
+import { describeChallengeVerdict, uiText } from "../../../core/ui/text";
 
 export type FixtureResultsProps = {
   readonly run: ChallengeRun;

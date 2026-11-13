@@ -32,6 +32,13 @@ describe("OpponentPicker", () => {
     await render(<OpponentPicker selectedId="chaser" onChoose={vi.fn()} disabled />);
     await expect.element(page.getByRole("radio", { name: /The Lantern Patrol/ })).toBeDisabled();
   });
+  it("shows each opponent's monster without naming it twice", async () => {
+    const { container } = await render(
+      <OpponentPicker selectedId="chaser" onChoose={vi.fn()} disabled={false} />,
+    );
+    expect(container.querySelectorAll("[aria-hidden=true] img")).toHaveLength(OPPONENTS.length * 2);
+  });
+
   it("names the choice once for assistive technology", async () => {
     const { container } = await render(
       <OpponentPicker selectedId="chaser" onChoose={vi.fn()} disabled={false} />,

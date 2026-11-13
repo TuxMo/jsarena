@@ -2,7 +2,7 @@ import { FAILED_EDGE, PASSED_CRYPT, specChallengeRun } from "@specs/helpers/game
 import { disposeServices } from "@specs/helpers/platform/services";
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
-import { FixtureStage } from "@src/features/learn/fixture-stage";
+import { FixtureStage } from "@src/features/learn/fixtures/fixture-stage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 

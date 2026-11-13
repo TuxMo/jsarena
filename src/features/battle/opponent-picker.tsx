@@ -1,7 +1,9 @@
 import { OPPONENTS } from "../../core/opponents/roster";
 import { EN } from "../../core/ui/locale/en";
+import { MonsterPortrait } from "../../core/ui/monster-portrait";
 
 const OPPONENT_FIELD = "opponent";
+const ROSTER_PORTRAIT_SIZE = 40;
 
 export type OpponentPickerProps = {
   readonly selectedId: string;
@@ -24,8 +26,15 @@ export function OpponentPicker({ selectedId, onChoose, disabled }: OpponentPicke
               onChange={() => onChoose(opponent.id)}
               disabled={disabled}
             />
+            <span aria-hidden="true">
+              <MonsterPortrait
+                appearance={opponent.appearance}
+                name={opponent.shortName}
+                size={ROSTER_PORTRAIT_SIZE}
+              />
+            </span>
             <span>
-              <strong>{opponent.name}</strong> {opponent.temperament}
+              <strong>{opponent.name}</strong> <small>{opponent.temperament}</small>
             </span>
           </label>
         ))}
