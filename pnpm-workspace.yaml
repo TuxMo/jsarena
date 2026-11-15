@@ -1,3 +1,9 @@
+allowBuilds:
+  esbuild@0.18.20: true
+  esbuild@0.25.12: true
+  esbuild@0.28.2: true
+  workerd@1.20261113.1: true
+
 minimumReleaseAgeExclude:
   - "@better-auth/core@1.7.23"
   - "@better-auth/drizzle-adapter@1.7.23"
@@ -17,3 +23,7 @@ minimumReleaseAgeExclude:
   - wrangler@4.162.0
   - "@cloudflare/vitest-plugin@1.8.2"
   - "@cloudflare/workers-types@5.20261113.1"
+
+permissions:
+  phaser:
+    skills: true
