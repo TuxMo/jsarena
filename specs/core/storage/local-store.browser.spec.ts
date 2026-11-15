@@ -44,6 +44,12 @@ describe("LocalStore with IndexedDB", () => {
     expect(await store.read("settings")).toEqual({ motion: "reduced" });
   });
 
+  it("lists every key it holds", async () => {
+    const store = await LocalStore.open({ name: uniqueName() });
+    await store.write("battle:one", 1);
+    await store.write("learn:two:javascript", 2);
+    expect([...(await store.keys())].sort()).toEqual(["battle:one", "learn:two:javascript"]);
+  });
   it("reports a write that cannot be stored as unsaved", async () => {
     const store = await LocalStore.open({ name: uniqueName() });
     expect(await store.write("bad", () => "functions cannot be cloned")).toBe(false);
@@ -62,6 +68,18 @@ describe("LocalStore without IndexedDB", () => {
     expect([await store.write("draft", 1), await store.read("draft")]).toEqual([false, undefined]);
   });
 
+  it("lists no keys when unavailable, when its connection is closing, or when listing fails", async () => {
+    const unavailable = await LocalStore.open({ factory: undefined });
+    const closing = await LocalStore.open({
+      factory: fakeIndexedDB("throw-on-transaction").factory,
+    });
+    const silent = await LocalStore.open({ factory: fakeIndexedDB().factory });
+    expect([await unavailable.keys(), await closing.keys(), await silent.keys()]).toEqual([
+      [],
+      [],
+      [],
+    ]);
+  });
   it("is unavailable when the database refuses to open", async () => {
     const name = uniqueName();
     await new Promise<void>((resolve) => {

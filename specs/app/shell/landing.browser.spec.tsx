@@ -2,7 +2,7 @@ import { disposeServices } from "@specs/helpers/platform/services";
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
 import { Landing } from "@src/app/shell/landing";
-import { CHALLENGES } from "@src/core/challenges/catalog";
+import { Challenges } from "@src/core/challenges/catalog";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
@@ -16,7 +16,7 @@ describe("Landing", () => {
     await renderInApp(<Landing />);
     await expect
       .element(page.getByRole("link", { name: "Start debugging" }))
-      .toHaveAttribute("href", `/learn/${CHALLENGES[0].id}`);
+      .toHaveAttribute("href", `/learn/${Challenges.ALL.all()[0].id}`);
   });
 
   it("offers the Monster Pit and the gallery", async () => {

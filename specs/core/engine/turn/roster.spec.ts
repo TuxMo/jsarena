@@ -1,11 +1,5 @@
 import type { ArenaState } from "@src/core/contracts/state";
-import {
-  activeActors,
-  activeOccupant,
-  findActor,
-  isActive,
-  requireActor,
-} from "@src/core/engine/turn/roster";
+import { Roster } from "@src/core/engine/turn/roster";
 import { describe, expect, it } from "vitest";
 
 const state: ArenaState = {
@@ -19,21 +13,22 @@ const state: ArenaState = {
   ],
 };
 
-describe("roster", () => {
+const roster = new Roster(state.actors);
+describe("Roster", () => {
   it("finds an actor by ID", () => {
-    expect(findActor(state, "ghost")?.team).toBe("rival");
+    expect(roster.find("ghost")?.team).toBe("rival");
   });
 
   it("finds nothing for an unknown ID", () => {
-    expect(findActor(state, "nobody")).toBeUndefined();
+    expect(roster.find("nobody")).toBeUndefined();
   });
 
   it("refuses to require an unknown actor", () => {
-    expect(() => requireActor(state, "nobody")).toThrow('Unknown actor "nobody"');
+    expect(() => roster.require("nobody")).toThrow('Unknown actor "nobody"');
   });
 
   it("treats only active actors as active", () => {
-    expect([isActive(state.actors[0]), isActive(state.actors[1]), isActive(undefined)]).toEqual([
+    expect([roster.isActive("hero"), roster.isActive("ghost"), roster.isActive("nobody")]).toEqual([
       true,
       false,
       false,
@@ -41,14 +36,14 @@ describe("roster", () => {
   });
 
   it("lists active actors", () => {
-    expect(activeActors(state).map((actor) => actor.id)).toEqual(["hero"]);
+    expect(roster.active().map((actor) => actor.id)).toEqual(["hero"]);
   });
 
   it("ignores a defeated actor when looking for an occupant", () => {
-    expect(activeOccupant(state, { x: 2, y: 0 })).toBeUndefined();
+    expect(roster.occupantAt({ x: 2, y: 0 })).toBeUndefined();
   });
 
   it("finds the active occupant of a cell", () => {
-    expect(activeOccupant(state, { x: 0, y: 0 })?.id).toBe("hero");
+    expect(roster.occupantAt({ x: 0, y: 0 })?.id).toBe("hero");
   });
 });

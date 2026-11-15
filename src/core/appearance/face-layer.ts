@@ -1,120 +1,139 @@
 import type { Coordinates } from "../contracts/state";
-import {
-  type Appearance,
-  type Expression,
-  type EyeStyle,
-  type MouthStyle,
-  type Palette,
-  paletteOf,
-  SILHOUETTE_GEOMETRY,
-} from "./catalog";
-import { circle, filled, path, stroke, svgDocument, WHITE } from "./svg";
+import type { Appearance } from "./catalog";
+import { Expression, type ExpressionName } from "./expression";
+import { EyeDrawings } from "./face/eyes";
+import { MouthDrawings } from "./face/mouths";
+import { type Palette, Palettes } from "./palette";
+import { Silhouettes } from "./silhouette";
+import { SvgMarkup, SvgPaint } from "./svg";
 
-const EYE_OFFSET = 8;
-const MOUTH_OFFSET = 8;
-
-type Feature = (center: Coordinates, palette: Palette) => string;
-
-const NEUTRAL_EYES: Readonly<Record<EyeStyle, Feature>> = {
-  round: ({ x, y }, palette) =>
-    circle({ x, y }, 4, palette.outline) + circle({ x: x + 1.5, y: y - 1.5 }, 1.2, WHITE),
-  tall: ({ x, y }, palette) =>
-    `<ellipse cx="${x}" cy="${y}" rx="3" ry="5" fill="${palette.outline}"/>` +
-    circle({ x: x + 1, y: y - 2 }, 1.2, WHITE),
-  hollow: ({ x, y }, palette) =>
-    circle({ x, y }, 5, palette.outline) + circle({ x, y }, 1.5, palette.accent),
-};
-
-const NEUTRAL_MOUTHS: Readonly<Record<MouthStyle, Feature>> = {
-  grin: ({ x, y }, palette) =>
-    path(`M${x - 7} ${y} Q${x} ${y + 5} ${x + 7} ${y}`, stroke(palette.outline, 2.5)),
-  fangs: ({ x, y }, palette) =>
-    path(`M${x - 7} ${y} Q${x} ${y + 5} ${x + 7} ${y}`, stroke(palette.outline, 2.5)) +
-    path(
-      `M${x - 4} ${y + 2} L${x - 2.5} ${y + 6} L${x - 1} ${y + 2.5} Z M${x + 4} ${y + 2} L${x + 2.5} ${y + 6} L${x + 1} ${y + 2.5} Z`,
-      filled(WHITE, palette.outline, 1),
-    ),
-  teeth: ({ x, y }, palette) =>
-    `<rect x="${x - 8}" y="${y - 2}" width="16" height="6" rx="1" ${filled(WHITE, palette.outline, 2)}/>` +
-    path(
-      `M${x - 4} ${y - 2} L${x - 4} ${y + 4} M${x} ${y - 2} L${x} ${y + 4} M${x + 4} ${y - 2} L${x + 4} ${y + 4}`,
-      stroke(palette.outline, 1.5),
-    ),
-};
-
-type FaceDrawing = {
-  readonly eyes: (appearance: Appearance, center: Coordinates, palette: Palette) => string;
-  readonly mouth: (appearance: Appearance, center: Coordinates, palette: Palette) => string;
-};
-
-const FACES: Readonly<Record<Expression, FaceDrawing>> = {
-  neutral: {
-    eyes: (appearance, center, palette) =>
-      pairOf(center, (eye) => NEUTRAL_EYES[appearance.eyes](eye, palette)),
-    mouth: (appearance, center, palette) => NEUTRAL_MOUTHS[appearance.mouth](center, palette),
-  },
-  focused: {
-    eyes: (_appearance, center, palette) =>
-      pairOf(
-        center,
-        ({ x, y }) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2" fill="${palette.outline}"/>`,
-      ) +
-      path(
-        `M${center.x - 12} ${center.y - 7} L${center.x - 4} ${center.y - 4} M${center.x + 12} ${center.y - 7} L${center.x + 4} ${center.y - 4}`,
-        stroke(palette.outline, 2.5),
-      ),
-    mouth: (_appearance, { x, y }, palette) =>
-      path(`M${x - 5} ${y} L${x + 5} ${y}`, stroke(palette.outline, 2.5)),
-  },
-  confused: {
-    eyes: (_appearance, { x, y }, palette) =>
-      circle({ x: x - EYE_OFFSET, y }, 5, palette.outline) +
-      circle({ x: x + EYE_OFFSET, y }, 2.5, palette.outline) +
-      path(`M${x + 4} ${y - 7} Q${x + 8} ${y - 10} ${x + 12} ${y - 7}`, stroke(palette.outline, 2)),
-    mouth: (_appearance, { x, y }, palette) =>
-      path(
-        `M${x - 7} ${y} Q${x - 3.5} ${y - 3} ${x} ${y} Q${x + 3.5} ${y + 3} ${x + 7} ${y}`,
-        stroke(palette.outline, 2.5),
-      ),
-  },
-  stunned: {
-    eyes: (_appearance, center, palette) =>
-      pairOf(center, ({ x, y }) =>
-        path(
-          `M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x - 3} ${y + 3} L${x + 3} ${y - 3}`,
-          stroke(palette.outline, 2.5),
-        ),
-      ),
-    mouth: (_appearance, { x, y }, palette) => circle({ x, y: y + 1 }, 3, palette.outline),
-  },
-  joyful: {
-    eyes: (_appearance, center, palette) =>
-      pairOf(center, ({ x, y }) =>
-        path(`M${x - 4} ${y + 1} Q${x} ${y - 5} ${x + 4} ${y + 1}`, stroke(palette.outline, 2.5)),
-      ),
-    mouth: (_appearance, { x, y }, palette) =>
-      path(
-        `M${x - 8} ${y - 1} Q${x} ${y + 9} ${x + 8} ${y - 1} Z`,
-        filled(palette.outline, palette.outline, 1),
-      ),
-  },
-};
-
-export function faceSvg(appearance: Appearance, expression: Expression): string {
-  const palette = paletteOf(appearance);
-  const { face } = SILHOUETTE_GEOMETRY[appearance.silhouette];
-  const drawing = FACES[expression];
-  const eyes = drawing.eyes(appearance, { x: face.x, y: face.y - 2 }, palette);
-  return svgDocument(eyes + drawing.mouth(appearance, mouthLineOf(face), palette));
+class EyePair {
+  private static readonly OFFSET = 8;
+  constructor(private readonly center: Coordinates) {}
+  left(): Coordinates {
+    return { x: this.center.x - EyePair.OFFSET, y: this.center.y };
+  }
+  right(): Coordinates {
+    return { x: this.center.x + EyePair.OFFSET, y: this.center.y };
+  }
+  draw(eye: (at: Coordinates) => SvgMarkup): SvgMarkup {
+    return SvgMarkup.sequence([eye(this.left()), eye(this.right())]);
+  }
 }
-
-function mouthLineOf(face: Coordinates): Coordinates {
-  return { x: face.x, y: face.y + MOUTH_OFFSET };
+interface FaceDrawing {
+  readonly name: ExpressionName;
+  eyes(center: Coordinates, palette: Palette, appearance: Appearance): SvgMarkup;
+  mouth(center: Coordinates, palette: Palette, appearance: Appearance): SvgMarkup;
 }
-
-function pairOf(center: Coordinates, draw: (eye: Coordinates) => string): string {
-  return (
-    draw({ x: center.x - EYE_OFFSET, y: center.y }) +
-    draw({ x: center.x + EYE_OFFSET, y: center.y })
-  );
+class NeutralFace implements FaceDrawing {
+  readonly name = Expression.NEUTRAL.name;
+  eyes(center: Coordinates, palette: Palette, appearance: Appearance): SvgMarkup {
+    const draw = (eye: Coordinates) => EyeDrawings.ALL.draw(appearance.eyes, eye, palette);
+    return new EyePair(center).draw(draw);
+  }
+  mouth(center: Coordinates, palette: Palette, appearance: Appearance): SvgMarkup {
+    return MouthDrawings.ALL.draw(appearance.mouth, center, palette);
+  }
+}
+class FocusedFace implements FaceDrawing {
+  readonly name = Expression.FOCUSED.name;
+  eyes(center: Coordinates, palette: Palette): SvgMarkup {
+    const { x, y } = center;
+    const slit = ({ x: eyeX, y: eyeY }: Coordinates) =>
+      SvgMarkup.ellipse({ x: eyeX, y: eyeY }, { x: 4, y: 2 }, palette.outline());
+    const brows = `M${x - 12} ${y - 7} L${x - 4} ${y - 4} M${x + 12} ${y - 7} L${x + 4} ${y - 4}`;
+    return SvgMarkup.sequence([
+      new EyePair(center).draw(slit),
+      SvgMarkup.path(brows, SvgPaint.stroked(palette.outline(), 2.5)),
+    ]);
+  }
+  mouth({ x, y }: Coordinates, palette: Palette): SvgMarkup {
+    return SvgMarkup.path(
+      `M${x - 5} ${y} L${x + 5} ${y}`,
+      SvgPaint.stroked(palette.outline(), 2.5),
+    );
+  }
+}
+class ConfusedFace implements FaceDrawing {
+  readonly name = Expression.CONFUSED.name;
+  eyes(center: Coordinates, palette: Palette): SvgMarkup {
+    const { x, y } = center;
+    const pair = new EyePair(center);
+    const brow = `M${x + 4} ${y - 7} Q${x + 8} ${y - 10} ${x + 12} ${y - 7}`;
+    return SvgMarkup.sequence([
+      SvgMarkup.circle(pair.left(), 5, palette.outline()),
+      SvgMarkup.circle(pair.right(), 2.5, palette.outline()),
+      SvgMarkup.path(brow, SvgPaint.stroked(palette.outline(), 2)),
+    ]);
+  }
+  mouth({ x, y }: Coordinates, palette: Palette): SvgMarkup {
+    const wave = `M${x - 7} ${y} Q${x - 3.5} ${y - 3} ${x} ${y} Q${x + 3.5} ${y + 3} ${x + 7} ${y}`;
+    return SvgMarkup.path(wave, SvgPaint.stroked(palette.outline(), 2.5));
+  }
+}
+class StunnedFace implements FaceDrawing {
+  readonly name = Expression.STUNNED.name;
+  eyes(center: Coordinates, palette: Palette): SvgMarkup {
+    const cross = ({ x, y }: Coordinates) =>
+      SvgMarkup.path(
+        `M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x - 3} ${y + 3} L${x + 3} ${y - 3}`,
+        SvgPaint.stroked(palette.outline(), 2.5),
+      );
+    return new EyePair(center).draw(cross);
+  }
+  mouth({ x, y }: Coordinates, palette: Palette): SvgMarkup {
+    return SvgMarkup.circle({ x, y: y + 1 }, 3, palette.outline());
+  }
+}
+class JoyfulFace implements FaceDrawing {
+  readonly name = Expression.JOYFUL.name;
+  eyes(center: Coordinates, palette: Palette): SvgMarkup {
+    const arc = ({ x, y }: Coordinates) =>
+      SvgMarkup.path(
+        `M${x - 4} ${y + 1} Q${x} ${y - 5} ${x + 4} ${y + 1}`,
+        SvgPaint.stroked(palette.outline(), 2.5),
+      );
+    return new EyePair(center).draw(arc);
+  }
+  mouth({ x, y }: Coordinates, palette: Palette): SvgMarkup {
+    const open = `M${x - 8} ${y - 1} Q${x} ${y + 9} ${x + 8} ${y - 1} Z`;
+    return SvgMarkup.path(open, SvgPaint.filled(palette.outline(), palette.outline(), 1));
+  }
+}
+class FaceDrawings {
+  static readonly ALL = new FaceDrawings([
+    new NeutralFace(),
+    new FocusedFace(),
+    new ConfusedFace(),
+    new StunnedFace(),
+    new JoyfulFace(),
+  ]);
+  private constructor(private readonly members: readonly FaceDrawing[]) {}
+  find(name: ExpressionName): FaceDrawing {
+    const [match] = this.members.filter((member) => member.name === name);
+    return match as FaceDrawing;
+  }
+}
+export class FaceLayer {
+  private static readonly MOUTH_OFFSET = 8;
+  private static readonly EYE_LIFT = 2;
+  constructor(private readonly appearance: Appearance) {}
+  svg(expression: ExpressionName): string {
+    const drawing = FaceDrawings.ALL.find(expression);
+    const palette = Palettes.ALL.find(this.appearance.paletteId);
+    const features = [this.eyes(drawing, palette), this.mouth(drawing, palette)];
+    return SvgMarkup.document(SvgMarkup.sequence(features)).text();
+  }
+  private eyes(drawing: FaceDrawing, palette: Palette): SvgMarkup {
+    const { x, y } = this.face();
+    return drawing.eyes({ x, y: y - FaceLayer.EYE_LIFT }, palette, this.appearance);
+  }
+  private mouth(drawing: FaceDrawing, palette: Palette): SvgMarkup {
+    const { x, y } = this.face();
+    return drawing.mouth({ x, y: y + FaceLayer.MOUTH_OFFSET }, palette, this.appearance);
+  }
+  private face(): Coordinates {
+    const silhouette = Silhouettes.ALL.find(this.appearance.silhouette);
+    return silhouette.face();
+  }
 }

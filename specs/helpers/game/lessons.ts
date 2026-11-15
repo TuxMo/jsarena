@@ -1,20 +1,20 @@
-import { CHALLENGES, type Lesson, variantFor } from "@src/core/challenges/catalog";
+import { Challenges, type Lesson } from "@src/core/challenges/catalog";
 import type { ChallengeRun, FixtureResult } from "@src/core/challenges/evaluate";
-import { HERO_ID } from "@src/core/challenges/objectives";
-import type { Challenge, ChallengeReason, LessonVariant } from "@src/core/challenges/types";
-import { LANGUAGES } from "@src/core/contracts/strategy";
-import { createReplay } from "@src/core/replay/record";
+import { Hero } from "@src/core/challenges/objectives";
+import type { Challenge, ChallengeReasonName, LessonVariant } from "@src/core/challenges/types";
+import { Language } from "@src/core/contracts/strategy";
+import { ReplayBuilder } from "@src/core/replay/record";
 import { specActor, specArena } from "./arena";
 
 export function javascriptVariant(challenge: Challenge): LessonVariant {
-  const variant = variantFor(challenge, LANGUAGES.javascript);
+  const variant = Challenges.ALL.variantFor(challenge, Language.JAVASCRIPT.name);
   if (variant === undefined) {
     throw new Error(`${challenge.id} has no JavaScript variant`);
   }
   return variant;
 }
 
-export function javascriptLesson(challenge: Challenge = CHALLENGES[0]): Lesson {
+export function javascriptLesson(challenge: Challenge = Challenges.ALL.all()[0]): Lesson {
   return { challenge, variant: javascriptVariant(challenge) };
 }
 
@@ -22,20 +22,20 @@ export type FixtureOutcome = {
   readonly fixtureId: string;
   readonly title: string;
   readonly passed: boolean;
-  readonly reason: ChallengeReason;
+  readonly reason: ChallengeReasonName;
 };
 
 export function specFixtureResult(outcome: FixtureOutcome): FixtureResult {
-  const initial = specArena(["..."], [specActor(HERO_ID, { x: 0, y: 0 })]);
+  const initial = specArena(["..."], [specActor(Hero.ACTOR.id, { x: 0, y: 0 })]);
   const verdict = { passed: outcome.passed, reason: outcome.reason };
-  const replay = createReplay({
+  const replay = new ReplayBuilder({
     scenario: { id: `spec/${outcome.fixtureId}`, version: 1 },
     seed: 1,
     combatants: [
-      { actorId: HERO_ID, role: "player", appearance: { seed: 1, generatorVersion: 1 } },
+      { actorId: Hero.ACTOR.id, role: "player", appearance: { seed: 1, generatorVersion: 1 } },
     ],
     match: { initial, turns: [], final: initial, verdict },
-  });
+  }).build();
   return { fixtureId: outcome.fixtureId, title: outcome.title, verdict, replay };
 }
 

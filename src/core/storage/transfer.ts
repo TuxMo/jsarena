@@ -1,146 +1,64 @@
 import type { AppearanceIdentity } from "../contracts/appearance";
-import type { LanguageId, Strategy } from "../contracts/strategy";
-import { PLAYER_API_VERSION } from "../contracts/versions";
-import {
-  hasExactKeys,
-  isAppearanceIdentity,
-  isLanguageId,
-  isRecord,
-  isStrategy,
-  isStrategySource,
-} from "./validation";
-
-const FORMAT = "jsarena-strategy";
-const SCHEMA_VERSION = 2;
-export const STRATEGY_FILE_MAX_BYTES = 64 * 1024;
-const MAX_FILE_LENGTH = STRATEGY_FILE_MAX_BYTES;
-const MAX_NAME_LENGTH = 60;
-const FILE_KEYS = ["format", "schemaVersion", "apiVersion", "name", "strategy", "appearance"];
-const CONTROL_CHARACTERS = /\p{Cc}/u;
-
+import type { Strategy } from "../contracts/strategy";
+import type { JsonObject } from "../shape/records";
+import { ImportProblem, type ImportProblemName } from "./import-problem";
+import { ImportRules, StrategyFileFormat } from "./shapes/import-rules";
 export type PortableStrategy = {
   readonly name: string;
   readonly strategy: Strategy;
   readonly appearance: AppearanceIdentity;
 };
-
-export const IMPORT_PROBLEMS = {
-  tooLarge: "too-large",
-  notJson: "not-json",
-  notAStrategy: "not-a-strategy",
-  unsupportedVersion: "unsupported-version",
-  unsupportedLanguage: "unsupported-language",
-  invalidName: "invalid-name",
-  invalidSource: "invalid-source",
-  invalidLanguage: "invalid-language",
-  invalidAppearance: "invalid-appearance",
-  unreadable: "unreadable",
-} as const;
-
-export type ImportProblem = (typeof IMPORT_PROBLEMS)[keyof typeof IMPORT_PROBLEMS];
-
 export type ImportResult =
   | { readonly ok: true; readonly portable: PortableStrategy }
-  | { readonly ok: false; readonly problem: ImportProblem };
-
-export function exportStrategy(portable: PortableStrategy): string {
-  const file = {
-    format: FORMAT,
-    schemaVersion: SCHEMA_VERSION,
-    apiVersion: PLAYER_API_VERSION,
-    ...portable,
-  };
-  return JSON.stringify(file, null, 2);
-}
-
-export function importStrategy(
-  text: string,
-  supportedLanguages: readonly LanguageId[],
-): ImportResult {
-  if (text.length > MAX_FILE_LENGTH) {
-    return rejected(IMPORT_PROBLEMS.tooLarge);
+  | { readonly ok: false; readonly problem: ImportProblemName };
+type Json = { readonly ok: true; readonly value: unknown } | { readonly ok: false };
+export class StrategyFileLimit {
+  static readonly LIMIT = new StrategyFileLimit(64 * 1024);
+  private static readonly BYTES_PER_KIBIBYTE = 1024;
+  private constructor(private readonly size: number) {}
+  characters(): number {
+    return this.size;
   }
-  const parsed = parse(text);
-  return parsed.ok ? readFile(parsed.value, supportedLanguages) : rejected(IMPORT_PROBLEMS.notJson);
-}
-
-type Fields = Readonly<Record<string, unknown>>;
-
-type FileRule = {
-  readonly holds: (file: Fields, supportedLanguages: readonly LanguageId[]) => boolean;
-  readonly problem: ImportProblem;
-};
-
-const FILE_RULES: readonly FileRule[] = [
-  { holds: (file) => file.format === FORMAT, problem: IMPORT_PROBLEMS.notAStrategy },
-  { holds: isCurrentVersion, problem: IMPORT_PROBLEMS.unsupportedVersion },
-  { holds: (file) => hasExactKeys(file, FILE_KEYS), problem: IMPORT_PROBLEMS.notAStrategy },
-  { holds: (file) => isName(file.name), problem: IMPORT_PROBLEMS.invalidName },
-  {
-    holds: (file) => isStrategySource(strategyField(file, "source")),
-    problem: IMPORT_PROBLEMS.invalidSource,
-  },
-  {
-    holds: (file) => isLanguageId(strategyField(file, "language")),
-    problem: IMPORT_PROBLEMS.invalidLanguage,
-  },
-  { holds: (file) => isStrategy(file.strategy), problem: IMPORT_PROBLEMS.invalidSource },
-  {
-    holds: (file, supported) => supported.includes(strategyField(file, "language") as LanguageId),
-    problem: IMPORT_PROBLEMS.unsupportedLanguage,
-  },
-  {
-    holds: (file) => isAppearanceIdentity(file.appearance),
-    problem: IMPORT_PROBLEMS.invalidAppearance,
-  },
-];
-
-function readFile(value: unknown, supportedLanguages: readonly LanguageId[]): ImportResult {
-  if (!isRecord(value)) {
-    return rejected(IMPORT_PROBLEMS.notAStrategy);
-  }
-  const broken = FILE_RULES.find((rule) => !rule.holds(value, supportedLanguages));
-  return broken === undefined
-    ? { ok: true, portable: portableFrom(value) }
-    : rejected(broken.problem);
-}
-
-function portableFrom(file: Fields): PortableStrategy {
-  return {
-    name: String(file.name).trim(),
-    strategy: file.strategy as Strategy,
-    appearance: file.appearance as AppearanceIdentity,
-  };
-}
-
-function isCurrentVersion(file: Fields): boolean {
-  return file.schemaVersion === SCHEMA_VERSION && file.apiVersion === PLAYER_API_VERSION;
-}
-
-function strategyField(file: Fields, key: string): unknown {
-  return isRecord(file.strategy) ? file.strategy[key] : undefined;
-}
-
-function isName(value: unknown): boolean {
-  if (typeof value !== "string") {
-    return false;
-  }
-  const trimmed = value.trim();
-  return (
-    trimmed.length > 0 && trimmed.length <= MAX_NAME_LENGTH && !CONTROL_CHARACTERS.test(trimmed)
-  );
-}
-
-function parse(
-  text: string,
-): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
-  try {
-    return { ok: true, value: JSON.parse(text) };
-  } catch {
-    return { ok: false };
+  kibibytes(): number {
+    return this.size / StrategyFileLimit.BYTES_PER_KIBIBYTE;
   }
 }
-
-function rejected(problem: ImportProblem): ImportResult {
-  return { ok: false, problem };
+export class StrategyExport {
+  constructor(private readonly portable: PortableStrategy) {}
+  text(): string {
+    const file = { ...StrategyFileFormat.CURRENT.header(), ...this.portable };
+    return JSON.stringify(file, null, 2);
+  }
+}
+export class StrategyImport {
+  constructor(
+    private readonly text: string,
+    private readonly supportedLanguages: readonly string[],
+  ) {}
+  result(): ImportResult {
+    const oversized = this.text.length > StrategyFileLimit.LIMIT.characters();
+    return oversized ? this.rejected(ImportProblem.TOO_LARGE) : this.parsed();
+  }
+  private parsed(): ImportResult {
+    const json = this.json();
+    return json.ok ? this.read(json.value) : this.rejected(ImportProblem.NOT_JSON);
+  }
+  private read(value: unknown): ImportResult {
+    const broken = new ImportRules(this.supportedLanguages).firstBroken(value);
+    return broken === undefined ? this.accepted(value as JsonObject) : this.rejected(broken);
+  }
+  private accepted(file: JsonObject): ImportResult {
+    const { strategy, appearance } = file as unknown as PortableStrategy;
+    return { ok: true, portable: { name: String(file.name).trim(), strategy, appearance } };
+  }
+  private json(): Json {
+    try {
+      return { ok: true, value: JSON.parse(this.text) };
+    } catch {
+      return { ok: false };
+    }
+  }
+  private rejected(problem: ImportProblem): ImportResult {
+    return { ok: false, problem: problem.name as ImportProblemName };
+  }
 }

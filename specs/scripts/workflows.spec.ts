@@ -158,6 +158,13 @@ describe("the pipeline files", () => {
     expect(missing).toEqual([]);
   });
 
+  it("runs the standards checker in the quality script after lint and before coverage", () => {
+    const steps = (scripts().quality ?? "").split(" && ");
+    expect(steps.slice(steps.indexOf("pnpm lint"), steps.indexOf("pnpm coverage"))).toEqual([
+      "pnpm lint",
+      "pnpm standards",
+    ]);
+  });
   it("never runs a script that rewrites files, because a pipeline must fail on drift, not fix it", () => {
     const writing = workflows().flatMap((subject) =>
       pnpmScriptsRun(subject)
@@ -211,6 +218,7 @@ describe("the continuous integration workflow", () => {
       new Set([
         "lint",
         "typecheck",
+        "standards",
         "coverage",
         "coverage:report",
         "build",

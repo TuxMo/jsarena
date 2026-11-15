@@ -1,9 +1,11 @@
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
-import { evaluateChallenge } from "@src/core/challenges/evaluate";
-import { endlessPatrol } from "@src/core/challenges/lessons/endless-patrol";
+import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
+import { EndlessPatrol } from "@src/core/challenges/lessons/endless-patrol";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
+
+const endlessPatrol = new EndlessPatrol().challenge();
 
 let runtime: StrategyRuntime;
 const lesson = javascriptVariant(endlessPatrol);
@@ -13,14 +15,14 @@ beforeAll(async () => {
 });
 
 function attempt(source: string) {
-  return evaluateChallenge(
+  return new ChallengeEvaluation(
     {
       challenge: endlessPatrol,
       strategy: javascript(source),
       appearance: { seed: 1, generatorVersion: 1 },
     },
     runtime,
-  );
+  ).run();
 }
 
 describe("The Endless Patrol", () => {

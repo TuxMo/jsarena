@@ -1,6 +1,7 @@
-import type { Services } from "@src/app/services";
-import { ServicesContext } from "@src/app/services";
-import { MotionProvider } from "@src/app/settings";
+import { AccountProvider } from "@src/app/account/account-context";
+import { MotionProvider } from "@src/app/motion/motion-provider";
+import type { Services } from "@src/app/services/services";
+import { ServicesScope } from "@src/app/services/services-scope";
 import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { specServices } from "../platform/services";
@@ -21,13 +22,15 @@ export async function renderInApp(
   const entry = entryOf(options);
   const wrap = (child: ReactElement) => (
     <MemoryRouter initialEntries={[entry]}>
-      <ServicesContext.Provider value={services}>
+      <ServicesScope.HERE.context.Provider value={ServicesScope.HERE.held(services)}>
         <MotionProvider>
-          <Routes>
-            <Route path={options.route ?? "*"} element={child} />
-          </Routes>
+          <AccountProvider session={services.account}>
+            <Routes>
+              <Route path={options.route ?? "*"} element={child} />
+            </Routes>
+          </AccountProvider>
         </MotionProvider>
-      </ServicesContext.Provider>
+      </ServicesScope.HERE.context.Provider>
     </MemoryRouter>
   );
   const rendered = await render(wrap(element));

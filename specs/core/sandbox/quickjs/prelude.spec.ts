@@ -1,13 +1,14 @@
 import variant from "@jitl/quickjs-wasmfile-release-sync";
 import { specView } from "@specs/helpers/game/view";
-import type { ExecutionLimits } from "@src/core/sandbox/limits";
+import { ExecutionLimits } from "@src/core/sandbox/limits";
 import { LogBook } from "@src/core/sandbox/log-book";
-import { HOST_FILE, INVOCATION } from "@src/core/sandbox/quickjs/prelude";
+import { GuestFile } from "@src/core/sandbox/quickjs/guest-files";
+import { HostBinding, OutcomeLabel } from "@src/core/sandbox/quickjs/prelude";
 import { GuestSession } from "@src/core/sandbox/quickjs/session";
 import { newQuickJSWASMModuleFromVariant, type QuickJSWASMModule } from "quickjs-emscripten-core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
-const LIMITS: ExecutionLimits = {
+const LIMITS = new ExecutionLimits({
   sourceBytes: 4096,
   memoryBytes: 4 * 1024 * 1024,
   stackBytes: 128 * 1024,
@@ -16,7 +17,7 @@ const LIMITS: ExecutionLimits = {
   logEntries: 10,
   logBytes: 20,
   diagnosticCharacters: 60,
-};
+});
 
 const VIEW = specView({ turn: 2 });
 
@@ -44,7 +45,7 @@ function prepared(): GuestSession {
 function decideWith(strategy: string) {
   const ready = prepared();
   ready.evaluate(strategy, "strategy.js");
-  return ready.evaluate(INVOCATION, HOST_FILE);
+  return ready.evaluate(HostBinding.INVOKE.call(), GuestFile.HOST.name);
 }
 
 describe("prelude host bindings", () => {
@@ -162,5 +163,15 @@ describe("prelude invocation under hostile guest code", () => {
       succeeded: true,
       value: 'result:{"type":"wait","turn":2}',
     });
+  });
+});
+describe("HostBinding", () => {
+  it("calls the invoke binding by name", () => {
+    expect(HostBinding.INVOKE.call()).toBe("__jsarenaInvoke()");
+  });
+});
+describe("OutcomeLabel", () => {
+  it("prefixes a returned result with its label", () => {
+    expect(OutcomeLabel.RESULT.prefix()).toBe("result:");
   });
 });

@@ -1,5 +1,5 @@
 import { type SpecScene, specScene } from "@specs/helpers/ui/scene";
-import { labelStyle, layerImage, ROLE_COLORS, roleMarker } from "@src/core/renderer/sprite-parts";
+import { LabelStyle, LayerLift, SpriteParts } from "@src/core/renderer/sprite-parts";
 import type Phaser from "phaser";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -13,40 +13,46 @@ afterEach(() => {
   spec.destroy();
 });
 
+const ROLE_COLORS = { player: 0x7cf5ff, opponent: 0xff7ab8, dummy: 0xb9b2cf } as const;
 function commands(marker: Phaser.GameObjects.Graphics): unknown[] {
   return (marker as unknown as { commandBuffer: unknown[] }).commandBuffer;
 }
 
-describe("roleMarker", () => {
+describe("SpriteParts.roleMarker", () => {
   it.each([
     ["player", ROLE_COLORS.player],
     ["opponent", ROLE_COLORS.opponent],
     ["dummy", ROLE_COLORS.dummy],
   ] as const)("outlines a %s in its role color", (role, color) => {
-    expect(commands(roleMarker(spec.scene, role, 100))).toContain(color);
+    expect(commands(new SpriteParts(spec.scene, 100).roleMarker(role))).toContain(color);
   });
 
   it("gives each role a different shape", () => {
     const shapes = (["player", "opponent", "dummy"] as const).map((role) =>
-      JSON.stringify(commands(roleMarker(spec.scene, role, 100))),
+      JSON.stringify(commands(new SpriteParts(spec.scene, 100).roleMarker(role))),
     );
     expect(new Set(shapes).size).toBe(3);
   });
 });
 
-describe("layerImage", () => {
+describe("SpriteParts.layerImage", () => {
   it("draws a texture layer at most of a cell, slightly above center", () => {
-    const image = layerImage(spec.scene, "__DEFAULT", 100);
+    const image = new SpriteParts(spec.scene, 100).layerImage("__DEFAULT");
     expect([image.displayWidth, image.displayHeight, image.y]).toEqual([78, 78, -5]);
   });
 });
 
-describe("labelStyle", () => {
+describe("LabelStyle", () => {
   it("scales the label with the cell", () => {
-    expect(labelStyle(100).fontSize).toBe("16px");
+    expect(new LabelStyle(100).style().fontSize).toBe("16px");
   });
 
   it("keeps small labels readable", () => {
-    expect(labelStyle(20).fontSize).toBe("11px");
+    expect(new LabelStyle(20).style().fontSize).toBe("11px");
+  });
+});
+describe("LayerLift", () => {
+  it("lifts a layer five percent of the cell above center", () => {
+    expect([LayerLift.of(100).offset(), LayerLift.of(100).raisedBy(0.15)]).toEqual([-5, -20]);
   });
 });

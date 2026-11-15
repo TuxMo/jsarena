@@ -1,8 +1,8 @@
-import { CHALLENGES } from "@src/core/challenges/catalog";
+import { Challenges } from "@src/core/challenges/catalog";
 import { CourseProgress } from "@src/features/learn/navigation/course-progress";
 import { describe, expect, it } from "vitest";
 
-const [first, second] = CHALLENGES;
+const [first, second] = Challenges.ALL.all();
 const FIRST_DONE = new Set(["wandering-skeleton@1:javascript"]);
 const ALL_DONE = new Set([
   "wandering-skeleton@1:javascript",

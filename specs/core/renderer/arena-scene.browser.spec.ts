@@ -1,6 +1,6 @@
-import { generateAppearance } from "@src/core/appearance/generator";
-import { ARENA_SIZE, ArenaScene } from "@src/core/renderer/arena-scene";
-import { textureKey } from "@src/core/renderer/textures";
+import { AppearanceGenerator } from "@src/core/appearance/generator";
+import { ArenaScene } from "@src/core/renderer/arena-scene";
+import { AppearanceTextures } from "@src/core/renderer/textures";
 import type { Combatant } from "@src/core/replay/record";
 import Phaser from "phaser";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -23,8 +23,8 @@ beforeEach(async () => {
   scene = new ArenaScene();
   game = new Phaser.Game({
     type: Phaser.CANVAS,
-    width: ARENA_SIZE,
-    height: ARENA_SIZE,
+    width: scene.size(),
+    height: scene.size(),
     banner: false,
     audio: { noAudio: true },
     scene,
@@ -37,9 +37,11 @@ afterEach(() => {
 });
 
 function keysFor(combatant: Combatant): string[] {
-  const appearance = generateAppearance(combatant.appearance);
+  const textures = new AppearanceTextures(
+    AppearanceGenerator.CURRENT.generate(combatant.appearance),
+  );
   return (["body", "neutral", "focused", "confused", "stunned", "joyful"] as const).map((layer) =>
-    textureKey(appearance, layer),
+    textures.key(layer),
   );
 }
 

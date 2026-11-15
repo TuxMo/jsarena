@@ -1,16 +1,15 @@
-import { useMemo } from "react";
-import { PlayerApiPanel } from "../../app/workbench/player-api-panel";
-import { Drawer } from "../../app/workspace/drawer";
+import { RankedSection } from "../../app/online-actions/ranked-section";
+import { PlayerApiPanel } from "../../app/workbench/player-api/player-api-panel";
+import { Drawer, type DrawerTab } from "../../app/workspace/drawer";
+import { DrawerPane } from "../../app/workspace/drawer-pane";
 import { ProblemsPane } from "../../app/workspace/problems-pane";
-import { DRAWER_TABS } from "../../app/workspace/use-drawer-tab";
 import type { Diagnostic } from "../../core/contracts/decision";
-import { DEFAULT_LANGUAGE } from "../../core/contracts/strategy";
+import { Language } from "../../core/contracts/strategy";
 import type { DuelVerdict } from "../../core/engine/match/duel";
 import type { Opponent } from "../../core/opponents/roster";
 import type { Replay } from "../../core/replay/record";
-import { EN } from "../../core/ui/locale/en";
-import { DuelSummary } from "./duel-summary";
-import { duelNameOf } from "./use-duel";
+import EN from "../../core/ui/locale/en.json";
+import { BattleResults } from "./battle-results";
 
 export type BattleDrawerProps = {
   readonly replay: Replay<DuelVerdict> | undefined;
@@ -18,30 +17,36 @@ export type BattleDrawerProps = {
   readonly diagnostic: Diagnostic | undefined;
 };
 
-type ResultsPaneProps = Pick<BattleDrawerProps, "replay" | "opponent">;
+export class BattleTabs {
+  constructor(private readonly props: BattleDrawerProps) {}
 
-export function BattleDrawer({ replay, opponent, diagnostic }: BattleDrawerProps) {
-  const tabs = [
-    {
-      id: DRAWER_TABS.results,
-      label: EN.drawer.results,
-      content: <ResultsPane replay={replay} opponent={opponent} />,
-    },
-    {
-      id: DRAWER_TABS.problems,
-      label: EN.drawer.problems,
-      content: <ProblemsPane diagnostic={diagnostic} language={DEFAULT_LANGUAGE} />,
-    },
-    { id: DRAWER_TABS.api, label: EN.drawer.api, content: <PlayerApiPanel /> },
-  ];
-  return <Drawer tabs={tabs} problem={diagnostic !== undefined} results={replay} />;
+  tabs(): DrawerTab[] {
+    return [this.results(), this.problems(), this.api(), this.ranked()];
+  }
+
+  private results(): DrawerTab {
+    const { replay, opponent } = this.props;
+    const content = <BattleResults replay={replay} opponent={opponent} />;
+    return { id: DrawerPane.RESULTS.name, label: EN.drawer.results, content };
+  }
+
+  private problems(): DrawerTab {
+    const { diagnostic } = this.props;
+    const content = <ProblemsPane diagnostic={diagnostic} language={Language.JAVASCRIPT.name} />;
+    return { id: DrawerPane.PROBLEMS.name, label: EN.drawer.problems, content };
+  }
+
+  private api(): DrawerTab {
+    return { id: DrawerPane.API.name, label: EN.drawer.api, content: <PlayerApiPanel /> };
+  }
+
+  private ranked(): DrawerTab {
+    return { id: DrawerPane.RANKED.name, label: EN.drawer.ranked, content: <RankedSection /> };
+  }
 }
 
-function ResultsPane({ replay, opponent }: ResultsPaneProps) {
-  const nameOf = useMemo(() => duelNameOf(opponent), [opponent]);
-  return replay === undefined ? (
-    <p>{EN.drawer.noResults}</p>
-  ) : (
-    <DuelSummary replay={replay} nameOf={nameOf} />
-  );
+export function BattleDrawer(props: BattleDrawerProps) {
+  const { replay, diagnostic } = props;
+  const tabs = new BattleTabs(props).tabs();
+  return <Drawer tabs={tabs} problem={diagnostic !== undefined} results={replay} />;
 }

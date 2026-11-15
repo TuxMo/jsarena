@@ -1,9 +1,11 @@
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
-import { evaluateChallenge } from "@src/core/challenges/evaluate";
-import { wanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
+import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
+import { WanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
+
+const wanderingSkeleton = new WanderingSkeleton().challenge();
 
 let runtime: StrategyRuntime;
 const lesson = javascriptVariant(wanderingSkeleton);
@@ -13,14 +15,14 @@ beforeAll(async () => {
 });
 
 function attempt(source: string) {
-  return evaluateChallenge(
+  return new ChallengeEvaluation(
     {
       challenge: wanderingSkeleton,
       strategy: javascript(source),
       appearance: { seed: 1, generatorVersion: 1 },
     },
     runtime,
-  );
+  ).run();
 }
 
 async function verdictsFor(source: string) {

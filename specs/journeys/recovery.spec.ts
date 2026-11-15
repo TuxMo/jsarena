@@ -33,7 +33,9 @@ test("Stop ends a run within a second and leaves the code untouched", async ({ p
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
   const started = Date.now();
   await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("status")).toHaveText("Stopped. Your code is unchanged.");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(
+    "Stopped. Your code is unchanged.",
+  );
   expect(Date.now() - started).toBeLessThan(1_000);
   await expect(editor).toHaveText(code ?? "");
 });

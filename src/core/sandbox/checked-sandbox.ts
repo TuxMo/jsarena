@@ -1,57 +1,52 @@
-import { DECISION_KINDS, type DecisionResult, DIAGNOSTIC_KINDS } from "../contracts/decision";
+import {
+  DecisionKind,
+  type DecisionResult,
+  type Diagnostic,
+  DiagnosticKind,
+} from "../contracts/decision";
 import type { LanguageId } from "../contracts/strategy";
-import { faultResult } from "./fault";
+import { Fault } from "./fault";
 import type { ExecutionLimits } from "./limits";
 import type { RunRequest, SourceSandbox } from "./protocol";
-import { readDecisionResult } from "./validator";
-
+import { ResultReader } from "./result-reader";
 export type CheckedSandboxSettings = {
   readonly language: LanguageId;
   readonly factory: () => SourceSandbox;
   readonly limits: ExecutionLimits;
 };
-
 export class CheckedSandbox implements SourceSandbox {
   readonly #settings: CheckedSandboxSettings;
   #runtime: SourceSandbox | undefined;
-
   constructor(settings: CheckedSandboxSettings) {
     this.#settings = settings;
   }
-
   async decide(request: RunRequest): Promise<DecisionResult> {
     const answer: unknown = await this.#started().decide(request);
-    const result = readDecisionResult(answer, this.#settings.limits) ?? this.#rejected();
-    return crashed(result) ? this.#replaced(result) : result;
+    const result = new ResultReader(this.#settings.limits).read(answer) ?? this.#rejected();
+    return this.#crashed(result) ? this.#replaced(result) : result;
   }
-
   cancel(): void {
     this.#runtime?.cancel();
   }
-
   dispose(): void {
     this.#runtime?.dispose();
     this.#runtime = undefined;
   }
-
   #rejected(): DecisionResult {
-    return faultResult(DIAGNOSTIC_KINDS.invalidResponse, this.#settings.language);
+    return Fault.of(DiagnosticKind.INVALID_RESPONSE.name, this.#settings.language).toResult();
   }
-
   #replaced(result: DecisionResult): DecisionResult {
     this.dispose();
     return result;
   }
-
   #started(): SourceSandbox {
     this.#runtime ??= this.#settings.factory();
     return this.#runtime;
   }
-}
-
-function crashed({ decision }: DecisionResult): boolean {
-  return (
-    decision.kind === DECISION_KINDS.fault &&
-    decision.diagnostic.kind === DIAGNOSTIC_KINDS.invalidResponse
-  );
+  #crashed({ decision }: DecisionResult): boolean {
+    return decision.kind === DecisionKind.FAULT.name && this.#isCrash(decision.diagnostic);
+  }
+  #isCrash(diagnostic: Diagnostic): boolean {
+    return diagnostic.kind === DiagnosticKind.INVALID_RESPONSE.name;
+  }
 }

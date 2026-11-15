@@ -1,31 +1,25 @@
-import {
-  ACTOR_STATUSES,
-  type ActorState,
-  type ArenaState,
-  type Coordinates,
-} from "../../contracts/state";
-import { samePosition } from "../space/position";
-
-export function findActor(state: ArenaState, actorId: string): ActorState | undefined {
-  return state.actors.find((actor) => actor.id === actorId);
-}
-
-export function requireActor(state: ArenaState, actorId: string): ActorState {
-  const actor = findActor(state, actorId);
-  if (actor === undefined) {
-    throw new RangeError(`Unknown actor "${actorId}"`);
+import { type ActorState, ActorStatus, type Coordinates } from "../../contracts/state";
+import { Position } from "../space/position";
+export class Roster {
+  constructor(private readonly actors: readonly ActorState[]) {}
+  find(actorId: string): ActorState | undefined {
+    return this.actors.find((actor) => actor.id === actorId);
   }
-  return actor;
-}
-
-export function isActive(actor: ActorState | undefined): boolean {
-  return actor?.status === ACTOR_STATUSES.active;
-}
-
-export function activeActors(state: ArenaState): ActorState[] {
-  return state.actors.filter((actor) => isActive(actor));
-}
-
-export function activeOccupant(state: ArenaState, position: Coordinates): ActorState | undefined {
-  return activeActors(state).find((actor) => samePosition(actor.position, position));
+  require(actorId: string): ActorState {
+    const actor = this.find(actorId);
+    if (actor === undefined) {
+      throw new RangeError(`Unknown actor "${actorId}"`);
+    }
+    return actor;
+  }
+  isActive(actorId: string): boolean {
+    return this.find(actorId)?.status === ActorStatus.ACTIVE.name;
+  }
+  active(): ActorState[] {
+    return this.actors.filter((actor) => actor.status === ActorStatus.ACTIVE.name);
+  }
+  occupantAt(position: Coordinates): ActorState | undefined {
+    const cell = Position.of(position);
+    return this.active().find((actor) => Position.of(actor.position).equals(cell));
+  }
 }

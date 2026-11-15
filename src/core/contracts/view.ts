@@ -1,4 +1,4 @@
-import type { CellKind } from "./state";
+import type { CellKindName } from "./state";
 
 export type ViewActor = {
   readonly id: string;
@@ -15,7 +15,7 @@ export type PlayerView = {
   readonly map: {
     readonly width: number;
     readonly height: number;
-    readonly cells: readonly (readonly CellKind[])[];
+    readonly cells: readonly (readonly CellKindName[])[];
   };
   readonly enemies: readonly ViewEnemy[];
 };

@@ -1,11 +1,12 @@
 import variant from "@jitl/quickjs-wasmfile-release-sync";
 import type { PlayerView } from "@src/core/contracts/view";
-import { type ExecutionLimits, LOG_TRUNCATION_MARKER } from "@src/core/sandbox/limits";
+import { ExecutionLimits } from "@src/core/sandbox/limits";
+import { LogMarker } from "@src/core/sandbox/log-book";
 import { GuestRunner } from "@src/core/sandbox/quickjs/runner";
 import { newQuickJSWASMModuleFromVariant } from "quickjs-emscripten-core";
 import { beforeAll, describe, expect, it } from "vitest";
 
-const SPEC_LIMITS: ExecutionLimits = {
+const SPEC_LIMITS = new ExecutionLimits({
   sourceBytes: 2048,
   memoryBytes: 4 * 1024 * 1024,
   stackBytes: 128 * 1024,
@@ -14,7 +15,7 @@ const SPEC_LIMITS: ExecutionLimits = {
   logEntries: 3,
   logBytes: 40,
   diagnosticCharacters: 60,
-};
+});
 
 const view: PlayerView = {
   turn: 3,
@@ -98,13 +99,13 @@ describe("GuestRunner logs", () => {
   it("keeps only the allowed number of entries and marks the truncation", () => {
     const source =
       "function decide() { for (let i = 0; i < 10; i++) console.log(i); return { type: 'wait' }; }";
-    expect(run(source).logs).toEqual(["0", "1", "2", LOG_TRUNCATION_MARKER]);
+    expect(run(source).logs).toEqual(["0", "1", "2", LogMarker.TRUNCATED.text()]);
   });
 
   it("stops logging once the byte budget is spent", () => {
     const source =
       "function decide() { console.log('x'.repeat(30)); console.log('y'.repeat(30)); return { type: 'wait' }; }";
-    expect(run(source).logs).toEqual(["x".repeat(30), LOG_TRUNCATION_MARKER]);
+    expect(run(source).logs).toEqual(["x".repeat(30), LogMarker.TRUNCATED.text()]);
   });
 
   it("keeps logs written before a fault", () => {

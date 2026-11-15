@@ -1,5 +1,5 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
-import { buildView } from "@src/core/engine/turn/view";
+import { Perspective } from "@src/core/engine/turn/view";
 import { describe, expect, it } from "vitest";
 
 const arena = {
@@ -16,8 +16,8 @@ const arena = {
   round: 7,
 };
 
-describe("buildView", () => {
-  const view = buildView(arena, "hero");
+describe("Perspective view", () => {
+  const view = Perspective.of(arena, "hero").view();
 
   it("reports the turn and the actor's own position and health", () => {
     expect([view.turn, view.self]).toEqual([7, { id: "hero", x: 1, y: 1, health: 10 }]);
@@ -44,6 +44,6 @@ describe("buildView", () => {
   it("is detached from engine state", () => {
     const cells = view.map.cells[0] as string[];
     cells[0] = "floor";
-    expect(buildView(arena, "hero").map.cells[0]?.[0]).toBe("wall");
+    expect(Perspective.of(arena, "hero").view().map.cells[0]?.[0]).toBe("wall");
   });
 });

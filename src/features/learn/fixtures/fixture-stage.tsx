@@ -1,5 +1,5 @@
 import type { ChallengeRun, FixtureResult } from "../../../core/challenges/evaluate";
-import { EN } from "../../../core/ui/locale/en";
+import EN from "../../../core/ui/locale/en.json";
 import { StagePlaceholder } from "../../../core/ui/stage-placeholder";
 import { FixtureReplay } from "./fixture-replay";
 import { FixtureResults } from "./fixture-results";

@@ -1,40 +1,54 @@
 import type { ExecutionLimits } from "../limits";
-
-export const PRELUDE_FILE = "jsarena-prelude.js";
-
-export const HOST_FILE = "jsarena-host.js";
-
-export const HOST_BINDINGS = {
-  log: "__jsarenaLog",
-  view: "__jsarenaView",
-  invoke: "__jsarenaInvoke",
-} as const;
-
-export const INVOCATION_OUTCOMES = {
-  missing: "missing",
-  async: "async",
-  tooLarge: "too-large",
-  result: "result",
-} as const;
-
-export type InvocationOutcome = {
-  readonly outcome: (typeof INVOCATION_OUTCOMES)[keyof typeof INVOCATION_OUTCOMES];
-  readonly json?: string;
-};
-
-export const INVOCATION = `${HOST_BINDINGS.invoke}()`;
-
-export const RESULT_PREFIX = `${INVOCATION_OUTCOMES.result}:`;
-
-export function preludeFor(limits: ExecutionLimits): string {
-  return `"use strict";
+import { EntryPoint } from "../protocol";
+export class HostBinding {
+  static readonly LOG = new HostBinding("__jsarenaLog");
+  static readonly VIEW = new HostBinding("__jsarenaView");
+  static readonly INVOKE = new HostBinding("__jsarenaInvoke");
+  private constructor(readonly name: string) {}
+  call(): string {
+    return `${this.name}()`;
+  }
+}
+export class OutcomeLabel<Name extends string = string> {
+  static readonly MISSING = new OutcomeLabel("missing");
+  static readonly ASYNC = new OutcomeLabel("async");
+  static readonly TOO_LARGE = new OutcomeLabel("too-large");
+  static readonly RESULT = new OutcomeLabel("result");
+  private constructor(readonly name: Name) {}
+  prefix(): string {
+    return `${this.name}:`;
+  }
+}
+export type OutcomeLabelName =
+  | typeof OutcomeLabel.MISSING.name
+  | typeof OutcomeLabel.ASYNC.name
+  | typeof OutcomeLabel.TOO_LARGE.name
+  | typeof OutcomeLabel.RESULT.name;
+export class OutcomeLabels {
+  static readonly ALL = new OutcomeLabels([
+    OutcomeLabel.MISSING,
+    OutcomeLabel.ASYNC,
+    OutcomeLabel.TOO_LARGE,
+    OutcomeLabel.RESULT,
+  ]);
+  private constructor(private readonly members: readonly OutcomeLabel<OutcomeLabelName>[]) {}
+  find(name: unknown): OutcomeLabel<OutcomeLabelName> | undefined {
+    return this.members.find((member) => member.name === name);
+  }
+}
+export class Prelude {
+  constructor(private readonly limits: ExecutionLimits) {}
+  source(): string {
+    const { logBytes, resultBytes } = this.limits.values();
+    const decide = EntryPoint.DECIDE.name;
+    return `"use strict";
 (() => {
-  const send = globalThis.${HOST_BINDINGS.log};
+  const send = globalThis.${HostBinding.LOG.name};
   const stringify = JSON.stringify;
   const parse = JSON.parse;
-  const viewText = globalThis.${HOST_BINDINGS.view};
-  delete globalThis.${HOST_BINDINGS.log};
-  delete globalThis.${HOST_BINDINGS.view};
+  const viewText = globalThis.${HostBinding.VIEW.name};
+  delete globalThis.${HostBinding.LOG.name};
+  delete globalThis.${HostBinding.VIEW.name};
   const format = (value) => {
     if (typeof value === "string") return value;
     try {
@@ -44,7 +58,7 @@ export function preludeFor(limits: ExecutionLimits): string {
       return String(value);
     }
   };
-  const log = (...values) => send(values.map(format).join(" ").slice(0, ${limits.logBytes + 1}));
+  const log = (...values) => send(values.map(format).join(" ").slice(0, ${logBytes + 1}));
   Object.defineProperty(globalThis, "console", { value: Object.freeze({ log }) });
   Math.random = () => {
     throw new Error("Math.random is not available. Strategies must be deterministic.");
@@ -52,14 +66,15 @@ export function preludeFor(limits: ExecutionLimits): string {
   const isThenable = (value) =>
     value !== null && (typeof value === "object" || typeof value === "function") && typeof value.then === "function";
   const invoke = () => {
-    if (typeof decide !== "function") return "${INVOCATION_OUTCOMES.missing}";
-    const result = decide(parse(viewText));
-    if (isThenable(result)) return "${INVOCATION_OUTCOMES.async}";
+    if (typeof ${decide} !== "function") return "${OutcomeLabel.MISSING.name}";
+    const result = ${decide}(parse(viewText));
+    if (isThenable(result)) return "${OutcomeLabel.ASYNC.name}";
     const json = stringify(result);
-    if (typeof json !== "string") return "${INVOCATION_OUTCOMES.result}";
-    if (json.length > ${limits.resultBytes}) return "${INVOCATION_OUTCOMES.tooLarge}";
-    return "${RESULT_PREFIX}" + json;
+    if (typeof json !== "string") return "${OutcomeLabel.RESULT.name}";
+    if (json.length > ${resultBytes}) return "${OutcomeLabel.TOO_LARGE.name}";
+    return "${OutcomeLabel.RESULT.prefix()}" + json;
   };
-  Object.defineProperty(globalThis, "${HOST_BINDINGS.invoke}", { value: invoke });
+  Object.defineProperty(globalThis, "${HostBinding.INVOKE.name}", { value: invoke });
 })();`;
+  }
 }

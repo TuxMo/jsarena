@@ -1,0 +1,24 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Standards check on changed files",
+      "trigger": "PostTaskExec",
+      "description": "Runs pnpm standards on the src and scripts files changed since HEAD, passing each name as one argument. The folder-size rule counts the files on disk in each changed file's folder. A non-zero exit sends the violations to the agent.",
+      "action": {
+        "type": "command",
+        "command": "( git diff -z --name-only --diff-filter=d HEAD -- 'src/*.ts' 'src/*.tsx' 'src/*.mts' 'src/*.cts' 'src/*.js' 'src/*.jsx' 'scripts/*.ts' 'scripts/*.tsx' 'scripts/*.mts' 'scripts/*.cts' 'scripts/*.js' 'scripts/*.jsx'; git ls-files -z -o --exclude-standard -- 'src/*.ts' 'src/*.tsx' 'src/*.mts' 'src/*.cts' 'src/*.js' 'src/*.jsx' 'scripts/*.ts' 'scripts/*.tsx' 'scripts/*.mts' 'scripts/*.cts' 'scripts/*.js' 'scripts/*.jsx' ) | xargs -0 sh -c 'if [ \"$#\" -gt 0 ]; then pnpm standards \"$@\"; fi' sh",
+        "timeout": 120
+      }
+    },
+    {
+      "name": "Independent standards review before completion",
+      "trigger": "PostTaskExec",
+      "description": "Withholds task completion until pnpm standards is clean and an agent other than the author has reviewed the diff.",
+      "action": {
+        "type": "agent",
+        "prompt": "Do not mark this task complete yet. If the standards check reported violations, fix them and rerun it. Then have another agent, not the one that wrote the change, review the diff against docs/standards/core.md and the Owner rule in AGENTS.md. Mark the task complete only when the check is clean and the review finds no violation."
+      }
+    }
+  ]
+}

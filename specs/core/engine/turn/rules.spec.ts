@@ -1,7 +1,7 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import type { Action } from "@src/core/contracts/action";
 import type { Decision } from "@src/core/contracts/decision";
-import { resolveDecision } from "@src/core/engine/turn/rules";
+import { Turn } from "@src/core/engine/turn/rules";
 import { describe, expect, it } from "vitest";
 
 function act(action: Action): Decision {
@@ -14,7 +14,7 @@ describe("moves", () => {
   const arena = specArena([".#.", "...", ".^."], [hero, specActor("ghost", { x: 2, y: 1 })]);
 
   it("moves into an open floor cell", () => {
-    expect(resolveDecision(arena, "hero", act({ type: "move", direction: "west" }))).toEqual([
+    expect(Turn.of(arena, "hero").resolve(act({ type: "move", direction: "west" }))).toEqual([
       {
         kind: "moved",
         actorId: "hero",
@@ -26,7 +26,7 @@ describe("moves", () => {
   });
 
   it("is blocked by a wall and names the blocking cell", () => {
-    expect(resolveDecision(arena, "hero", act({ type: "move", direction: "north" }))).toEqual([
+    expect(Turn.of(arena, "hero").resolve(act({ type: "move", direction: "north" }))).toEqual([
       {
         kind: "move-blocked",
         actorId: "hero",
@@ -38,28 +38,26 @@ describe("moves", () => {
   });
 
   it("is blocked by an active actor", () => {
-    const [event] = resolveDecision(arena, "hero", act({ type: "move", direction: "east" }));
+    const [event] = Turn.of(arena, "hero").resolve(act({ type: "move", direction: "east" }));
     expect(event).toMatchObject({ kind: "move-blocked", reason: "occupied", cell: { x: 2, y: 1 } });
   });
 
   it("is blocked by the edge of the board", () => {
     const edgeArena = specArena(["."], [specActor("hero", { x: 0, y: 0 })]);
-    const [event] = resolveDecision(edgeArena, "hero", act({ type: "move", direction: "south" }));
+    const [event] = Turn.of(edgeArena, "hero").resolve(act({ type: "move", direction: "south" }));
     expect(event).toMatchObject({ kind: "move-blocked", reason: "edge", cell: { x: 0, y: 1 } });
   });
 
   it("passes through the cell of a defeated actor", () => {
     const fallen = specActor("ghost", { x: 2, y: 1 }, { status: "defeated", health: 0 });
-    const [event] = resolveDecision(
-      specArena(["...", "..."], [hero, fallen]),
-      "hero",
+    const [event] = Turn.of(specArena(["...", "..."], [hero, fallen]), "hero").resolve(
       act({ type: "move", direction: "east" }),
     );
     expect(event?.kind).toBe("moved");
   });
 
   it("springs a trap after a legal move", () => {
-    const events = resolveDecision(arena, "hero", act({ type: "move", direction: "south" }));
+    const events = Turn.of(arena, "hero").resolve(act({ type: "move", direction: "south" }));
     expect(events[1]).toEqual({
       kind: "trap-triggered",
       actorId: "hero",
@@ -71,9 +69,7 @@ describe("moves", () => {
 
   it("defeats an actor whose trap damage empties its health", () => {
     const weak = specActor("hero", { x: 1, y: 0 }, { health: 1 });
-    const events = resolveDecision(
-      specArena(["...", ".^."], [weak]),
-      "hero",
+    const events = Turn.of(specArena(["...", ".^."], [weak]), "hero").resolve(
       act({ type: "move", direction: "south" }),
     );
     expect(events.map((event) => event.kind)).toEqual(["moved", "trap-triggered", "defeated"]);
@@ -87,16 +83,14 @@ describe("attacks", () => {
   const arena = specArena(["...", "...", "...", "..."], [hero, ghost, far, fallen]);
 
   it("damages an adjacent active target", () => {
-    expect(resolveDecision(arena, "hero", act({ type: "attack", target: "ghost" }))).toEqual([
+    expect(Turn.of(arena, "hero").resolve(act({ type: "attack", target: "ghost" }))).toEqual([
       { kind: "attacked", actorId: "hero", targetId: "ghost", damage: 2, health: 8 },
     ]);
   });
 
   it("defeats a target and clamps its health at zero", () => {
     const fragile = specActor("ghost", { x: 2, y: 1 }, { health: 1 });
-    const events = resolveDecision(
-      specArena(["...", "..."], [hero, fragile]),
-      "hero",
+    const events = Turn.of(specArena(["...", "..."], [hero, fragile]), "hero").resolve(
       act({ type: "attack", target: "ghost" }),
     );
     expect(events).toEqual([
@@ -111,7 +105,7 @@ describe("attacks", () => {
     ["fallen", "defeated"],
     ["far", "not-adjacent"],
   ])("rejects an attack on %s as %s", (target, reason) => {
-    expect(resolveDecision(arena, "hero", act({ type: "attack", target }))).toEqual([
+    expect(Turn.of(arena, "hero").resolve(act({ type: "attack", target }))).toEqual([
       { kind: "attack-rejected", actorId: "hero", targetId: target, reason },
     ]);
   });
@@ -120,9 +114,7 @@ describe("attacks", () => {
 describe("attacks on teammates", () => {
   it("rejects an attack on a monster from the same team", () => {
     const ally = specActor("ally", { x: 2, y: 1 }, { team: "hero" });
-    const events = resolveDecision(
-      specArena(["...", "..."], [hero, ally]),
-      "hero",
+    const events = Turn.of(specArena(["...", "..."], [hero, ally]), "hero").resolve(
       act({ type: "attack", target: "ally" }),
     );
     expect(events).toEqual([
@@ -136,7 +128,7 @@ describe("other decisions", () => {
   const diagnostic = { kind: "timeout", detail: "Stopped after 100 ms" } as const;
 
   it("records a wait", () => {
-    expect(resolveDecision(arena, "hero", act({ type: "wait" }))).toEqual([
+    expect(Turn.of(arena, "hero").resolve(act({ type: "wait" }))).toEqual([
       { kind: "waited", actorId: "hero" },
     ]);
   });
@@ -146,19 +138,19 @@ describe("other decisions", () => {
       kind: "invalid",
       diagnostic: { kind: "invalid-result", detail: "Missing type" },
     };
-    expect(resolveDecision(arena, "hero", invalid)).toEqual([
+    expect(Turn.of(arena, "hero").resolve(invalid)).toEqual([
       { kind: "action-invalid", actorId: "hero", diagnostic: invalid.diagnostic },
     ]);
   });
 
   it("records a fault with its diagnostic", () => {
-    expect(resolveDecision(arena, "hero", { kind: "fault", diagnostic })).toEqual([
+    expect(Turn.of(arena, "hero").resolve({ kind: "fault", diagnostic })).toEqual([
       { kind: "faulted", actorId: "hero", diagnostic },
     ]);
   });
 
   it("refuses a decision for an unknown actor", () => {
-    expect(() => resolveDecision(arena, "nobody", act({ type: "wait" }))).toThrow(
+    expect(() => Turn.of(arena, "nobody").resolve(act({ type: "wait" }))).toThrow(
       'Unknown actor "nobody"',
     );
   });

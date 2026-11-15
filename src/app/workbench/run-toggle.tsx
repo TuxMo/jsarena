@@ -1,4 +1,4 @@
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 
 export type RunToggleProps = {
   readonly running: boolean;

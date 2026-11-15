@@ -2,14 +2,22 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
 import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { type Diagnostic, setDiagnostics } from "@codemirror/lint";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
-import { LANGUAGES, type LanguageId } from "../contracts/strategy";
-import { byteLength } from "../sandbox/limits";
-
-const GRAMMARS: ReadonlyMap<LanguageId, () => Extension> = new Map([
-  [LANGUAGES.javascript, javascript],
-]);
+import {
+  Compartment,
+  EditorState,
+  type Extension,
+  type StateEffect,
+  type Text,
+} from "@codemirror/state";
+import {
+  EditorView,
+  highlightActiveLine,
+  keymap,
+  lineNumbers,
+  type ViewUpdate,
+} from "@codemirror/view";
+import { Language, type LanguageId } from "../contracts/strategy";
+import { ByteSize } from "../limits/byte-size";
 
 export type EditorProblem = { readonly line: number; readonly message: string };
 
@@ -22,35 +30,144 @@ export type SourceEditorSettings = {
   readonly onLimit: () => void;
 };
 
-const KEYBOARD_REACHABLE = EditorView.contentAttributes.of({ tabindex: "0" });
+export class Grammar {
+  constructor(
+    private readonly language: LanguageId,
+    private readonly load: () => Extension,
+  ) {}
 
-type Compartments = { readonly label: Compartment; readonly grammar: Compartment };
+  supports(language: LanguageId): boolean {
+    return this.language === language;
+  }
+
+  extension(): Extension {
+    return this.load();
+  }
+}
+
+export class EditorGrammars {
+  static readonly ALL = new EditorGrammars([new Grammar(Language.JAVASCRIPT.name, javascript)]);
+
+  private constructor(private readonly grammars: readonly Grammar[]) {}
+
+  extensionFor(language: LanguageId): Extension {
+    const grammar = this.grammars.find((candidate) => candidate.supports(language));
+    return grammar?.extension() ?? [];
+  }
+}
+
+export class EditorLabel {
+  constructor(private readonly text: string) {}
+
+  extension(): Extension {
+    return EditorView.contentAttributes.of({ "aria-label": this.text });
+  }
+}
+
+export class EditorSlots {
+  private readonly label = new Compartment();
+  private readonly grammar = new Compartment();
+
+  labelled(text: string): Extension {
+    return this.label.of(new EditorLabel(text).extension());
+  }
+
+  grammatical(language: LanguageId): Extension {
+    return this.grammar.of(EditorGrammars.ALL.extensionFor(language));
+  }
+
+  relabel(text: string): StateEffect<unknown> {
+    return this.label.reconfigure(new EditorLabel(text).extension());
+  }
+
+  regrammar(language: LanguageId): StateEffect<unknown> {
+    return this.grammar.reconfigure(EditorGrammars.ALL.extensionFor(language));
+  }
+}
+
+export class SourceLimit {
+  constructor(
+    private readonly maxBytes: number,
+    private readonly onLimit: () => void,
+  ) {}
+
+  extension(): Extension {
+    return EditorState.changeFilter.of((transaction) => this.admits(String(transaction.newDoc)));
+  }
+
+  private admits(text: string): boolean {
+    if (ByteSize.ofText(text).bytes() <= this.maxBytes) {
+      return true;
+    }
+    this.onLimit();
+    return false;
+  }
+}
+
+export class BaseExtensions {
+  private static readonly KEYBOARD_REACHABLE = EditorView.contentAttributes.of({ tabindex: "0" });
+
+  constructor(private readonly onChange: (value: string) => void) {}
+
+  list(): Extension[] {
+    return [
+      BaseExtensions.KEYBOARD_REACHABLE,
+      lineNumbers(),
+      history(),
+      bracketMatching(),
+      highlightActiveLine(),
+      syntaxHighlighting(defaultHighlightStyle),
+      keymap.of([...defaultKeymap, ...historyKeymap]),
+      EditorView.updateListener.of((update) => this.report(update)),
+    ];
+  }
+
+  private report(update: ViewUpdate): void {
+    const { doc } = update.state;
+    if (update.docChanged) {
+      this.onChange(doc.toString());
+    }
+  }
+}
+
+export class EditorDiagnostics {
+  constructor(private readonly doc: Text) {}
+
+  forProblem(problem: EditorProblem | undefined): Diagnostic[] {
+    return this.covers(problem) ? [this.diagnostic(problem)] : [];
+  }
+
+  private covers(problem: EditorProblem | undefined): problem is EditorProblem {
+    return problem !== undefined && problem.line >= 1 && problem.line <= this.doc.lines;
+  }
+
+  private diagnostic(problem: EditorProblem): Diagnostic {
+    const line = this.doc.line(problem.line);
+    return { from: line.from, to: line.to, severity: "error", message: problem.message };
+  }
+}
 
 export class SourceEditor {
   readonly #view: EditorView;
-  readonly #compartments: Compartments = { label: new Compartment(), grammar: new Compartment() };
+  readonly #slots = new EditorSlots();
 
   constructor(parent: HTMLElement, settings: SourceEditorSettings) {
-    const { label, grammar } = this.#compartments;
     const extensions = [
-      label.of(labelFor(settings.label)),
-      KEYBOARD_REACHABLE,
-      grammar.of(grammarFor(settings.language)),
-      sizeLimit(settings),
-      ...baseExtensions(settings.onChange),
+      this.#slots.labelled(settings.label),
+      this.#slots.grammatical(settings.language),
+      new SourceLimit(settings.maxBytes, settings.onLimit).extension(),
+      ...new BaseExtensions(settings.onChange).list(),
     ];
-    this.#view = new EditorView({
-      parent,
-      state: EditorState.create({ doc: settings.value, extensions }),
-    });
+    const state = EditorState.create({ doc: settings.value, extensions });
+    this.#view = new EditorView({ parent, state });
   }
 
   setLabel(label: string): void {
-    this.#view.dispatch({ effects: this.#compartments.label.reconfigure(labelFor(label)) });
+    this.#view.dispatch({ effects: this.#slots.relabel(label) });
   }
 
   setLanguage(language: LanguageId): void {
-    this.#view.dispatch({ effects: this.#compartments.grammar.reconfigure(grammarFor(language)) });
+    this.#view.dispatch({ effects: this.#slots.regrammar(language) });
   }
 
   setValue(value: string): void {
@@ -62,53 +179,11 @@ export class SourceEditor {
 
   setProblem(problem: EditorProblem | undefined): void {
     const { state } = this.#view;
-    this.#view.dispatch(setDiagnostics(state, diagnosticsFor(state, problem)));
+    const diagnostics = new EditorDiagnostics(state.doc).forProblem(problem);
+    this.#view.dispatch(setDiagnostics(state, diagnostics));
   }
 
   destroy(): void {
     this.#view.destroy();
   }
-}
-
-function sizeLimit({ maxBytes, onLimit }: SourceEditorSettings): Extension {
-  return EditorState.changeFilter.of((transaction) => {
-    const fits = byteLength(transaction.newDoc.toString()) <= maxBytes;
-    if (!fits) {
-      onLimit();
-    }
-    return fits;
-  });
-}
-
-function labelFor(label: string): Extension {
-  return EditorView.contentAttributes.of({ "aria-label": label });
-}
-
-function grammarFor(language: LanguageId): Extension {
-  return GRAMMARS.get(language)?.() ?? [];
-}
-
-function baseExtensions(onChange: (value: string) => void): Extension[] {
-  return [
-    lineNumbers(),
-    history(),
-    bracketMatching(),
-    highlightActiveLine(),
-    syntaxHighlighting(defaultHighlightStyle),
-    keymap.of([...defaultKeymap, ...historyKeymap]),
-    EditorView.updateListener.of((update) => {
-      if (update.docChanged) {
-        onChange(update.state.doc.toString());
-      }
-    }),
-  ];
-}
-
-function diagnosticsFor(state: EditorState, problem: EditorProblem | undefined): Diagnostic[] {
-  const outside = problem === undefined || problem.line < 1 || problem.line > state.doc.lines;
-  if (outside) {
-    return [];
-  }
-  const line = state.doc.line(problem.line);
-  return [{ from: line.from, to: line.to, severity: "error", message: problem.message }];
 }

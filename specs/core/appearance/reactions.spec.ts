@@ -1,4 +1,4 @@
-import { outcomeReactions, reactionsFor } from "@src/core/appearance/reactions";
+import { Pose, Reactions } from "@src/core/appearance/reactions";
 import type { ArenaEvent } from "@src/core/contracts/event";
 import type { TurnRecord } from "@src/core/contracts/turn";
 import { describe, expect, it } from "vitest";
@@ -13,6 +13,9 @@ function turnWith(...events: ArenaEvent[]): TurnRecord {
   };
 }
 
+const reactionsFor = (turn: TurnRecord) => Reactions.ALL.forTurn(turn);
+const outcomeReactions = (actorIds: readonly string[], winnerId: string | undefined) =>
+  Reactions.ALL.forOutcome(actorIds, winnerId);
 describe("reactionsFor", () => {
   it("makes an attacker focus on and lunge at its target, and the target flinch", () => {
     expect(
@@ -149,5 +152,10 @@ describe("outcomeReactions", () => {
     expect(outcomeReactions(["hero", "ghost"], undefined).map((reaction) => reaction.pose)).toEqual(
       ["slump", "slump"],
     );
+  });
+});
+describe("Pose", () => {
+  it("equals itself and no other pose", () => {
+    expect([Pose.STEP.equals(Pose.STEP), Pose.STEP.equals(Pose.SLUMP)]).toEqual([true, false]);
   });
 });

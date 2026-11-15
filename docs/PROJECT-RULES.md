@@ -16,7 +16,7 @@ Apply these rules in root `AGENTS.md` and focused `.kiro/steering/` documents. C
 - Keep simulation rules headless and separate from rendering, execution, storage, and app objectives.
 - Never fork shared combat/movement logic into an app to bypass a difficult integration.
 - Keep shared modules small and focused on the Learn and Battle modes.
-- Make anonymous local play the reliable default. Optional account features cannot block the core demo.
+- Make anonymous local play the reliable default. Optional account features (Google sign-in, cloud sync, publishing, gallery, ranked play, leaderboard, moderation) cannot block the core demo. They run in one Worker with D1. Server-side re-checks of ranked matches, private strategies, and deployment are deferred.
 - Keep player-facing text about learning and gameplay; do not expose infrastructure jargon in ordinary flows.
 
 ## Treat player code as untrusted
@@ -51,7 +51,7 @@ Apply these rules in root `AGENTS.md` and focused `.kiro/steering/` documents. C
 
 ## Operate within the budget
 
-- Start with static hosting and local execution. Add cloud services only for a shipped user need.
+- Start with static hosting and local execution. Add cloud services only for a shipped user need. The one Worker with D1 serves the account features.
 - No mandatory Supabase subscription, always-on server, or paid LLM dependency.
 - Measure server execution before choosing a paid runner.
 - Do not enable paid plans or incur new recurring charges without owner authorization.
@@ -76,6 +76,8 @@ Create a `check:release` command that verifies objective repository facts. It sh
 - License, notices, provenance, setup guide, player API, and challenge-authoring guide exist.
 - Source contains no known placeholder submission URLs or undocumented required secrets.
 - The selected release has a recorded commit, engine version, and deployment identifiers.
+- `docs/release.md` records the owner authorization, and the production D1 `database_id` in `wrangler.jsonc` is no longer the placeholder. Missing either is reported and the release check fails; no Cloudflare, DNS, deploy, or paid action happens without both.
+- No credential value is tracked anywhere, including `.kiro/`; the release check scans tracked text for known credential shapes, including Google client secrets.
 
 Manual review remains necessary for originality, licensing, real Kiro use, eligibility, public access, useful documentation, and video accuracy. A script cannot certify these.
 

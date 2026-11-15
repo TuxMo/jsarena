@@ -1,33 +1,30 @@
-import { byteLength, type ExecutionLimits, LOG_TRUNCATION_MARKER } from "./limits";
-
-export class LogBook {
-  readonly #limits: ExecutionLimits;
-  readonly #entries: string[] = [];
-
-  constructor(limits: ExecutionLimits) {
-    this.#limits = limits;
+import type { ExecutionLimits } from "./limits";
+export class LogMarker {
+  static readonly TRUNCATED = new LogMarker("[jsarena:logs-truncated]");
+  private constructor(private readonly marker: string) {}
+  text(): string {
+    return this.marker;
   }
-
+  matches(line: unknown): boolean {
+    return line === this.marker;
+  }
+}
+export class LogBook {
+  private readonly lines: string[] = [];
+  constructor(private readonly limits: ExecutionLimits) {}
   record(line: string): void {
-    if (this.#isTruncated()) {
+    if (this.isTruncated()) {
       return;
     }
-    this.#entries.push(this.#hasRoomFor(line) ? line : LOG_TRUNCATION_MARKER);
+    this.lines.push(this.hasRoomFor(line) ? line : LogMarker.TRUNCATED.text());
   }
-
   entries(): readonly string[] {
-    return [...this.#entries];
+    return [...this.lines];
   }
-
-  #hasRoomFor(line: string): boolean {
-    const usedBytes = this.#entries.reduce((total, entry) => total + byteLength(entry), 0);
-    return (
-      this.#entries.length < this.#limits.logEntries &&
-      usedBytes + byteLength(line) <= this.#limits.logBytes
-    );
+  private hasRoomFor(line: string): boolean {
+    return this.limits.admitsLogs([...this.lines, line]);
   }
-
-  #isTruncated(): boolean {
-    return this.#entries.at(-1) === LOG_TRUNCATION_MARKER;
+  private isTruncated(): boolean {
+    return LogMarker.TRUNCATED.matches(this.lines.at(-1));
   }
 }

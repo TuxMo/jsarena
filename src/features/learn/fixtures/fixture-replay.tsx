@@ -1,21 +1,14 @@
 import { useMemo } from "react";
-import { useMotion } from "../../../app/settings";
+import { useMotion } from "../../../app/motion/use-motion";
 import type { FixtureResult } from "../../../core/challenges/evaluate";
-import { HERO_ID } from "../../../core/challenges/objectives";
-import type { Combatant } from "../../../core/replay/record";
-import { EN } from "../../../core/ui/locale/en";
 import { ReplayPlayer } from "../../../core/ui/replay/replay-player";
-import { fixtureLine } from "./fixture-results";
-
+import { FixtureLabels } from "./fixture-labels";
+import { FixtureOutcome } from "./fixture-outcome";
 export type FixtureReplayProps = { readonly result: FixtureResult };
-
 export function FixtureReplay({ result }: FixtureReplayProps) {
-  const { reduced } = useMotion();
-  const labels = useMemo(() => fixtureLabels(result.replay.combatants), [result]);
-  const outcome = useMemo(
-    () => ({ winnerId: result.verdict.passed ? HERO_ID : undefined, text: fixtureLine(result) }),
-    [result],
-  );
+  const reduced = useMotion().isReduced();
+  const labels = useMemo(() => new FixtureLabels(result).map(), [result]);
+  const outcome = useMemo(() => new FixtureOutcome(result).value(), [result]);
   return (
     <ReplayPlayer
       replay={result.replay}
@@ -24,9 +17,4 @@ export function FixtureReplay({ result }: FixtureReplayProps) {
       outcome={outcome}
     />
   );
-}
-
-function fixtureLabels(combatants: readonly Combatant[]): ReadonlyMap<string, string> {
-  const named = combatants.map(({ actorId, name }) => [actorId, name ?? actorId] as const);
-  return new Map([...named, [HERO_ID, EN.pit.you]]);
 }

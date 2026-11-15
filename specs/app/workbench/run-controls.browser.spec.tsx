@@ -1,7 +1,7 @@
 import { specController } from "@specs/helpers/game/draft-controller";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { RunControls } from "@src/app/workbench/run-controls";
-import { replaceSource } from "@src/core/storage/draft";
+import { LocalDraft } from "@src/core/storage/draft";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -29,7 +29,9 @@ describe("RunControls", () => {
       .element(page.getByRole("button", { name: "Restore previous code" }))
       .not.toBeInTheDocument();
     const base = specController();
-    const controller = specController({ draft: replaceSource(base.draft, "newer", 2) });
+    const controller = specController({
+      draft: LocalDraft.of(base.draft()).withSource("newer", 2).record(),
+    });
     await rerender(<RunControls controller={controller} status="" actions={actions} />);
     await userEvent.click(page.getByRole("button", { name: "Restore previous code" }));
     expect(controller.restore).toHaveBeenCalledTimes(1);
@@ -37,7 +39,9 @@ describe("RunControls", () => {
 
   it("keeps keyboard focus in the controls after restoring the last earlier version", async () => {
     const base = specController();
-    const controller = specController({ draft: replaceSource(base.draft, "newer", 2) });
+    const controller = specController({
+      draft: LocalDraft.of(base.draft()).withSource("newer", 2).record(),
+    });
     const { rerender } = await render(
       <RunControls controller={controller} status="" actions={actions} />,
     );
@@ -48,7 +52,9 @@ describe("RunControls", () => {
 
   it("leaves focus on Restore while earlier versions remain", async () => {
     const base = specController();
-    const twice = replaceSource(replaceSource(base.draft, "newer", 2), "newest", 3);
+    const twice = LocalDraft.of(LocalDraft.of(base.draft()).withSource("newer", 2).record())
+      .withSource("newest", 3)
+      .record();
     await render(
       <RunControls controller={specController({ draft: twice })} status="" actions={actions} />,
     );

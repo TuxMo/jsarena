@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 
 type BoundaryState = { readonly broken: boolean };
 

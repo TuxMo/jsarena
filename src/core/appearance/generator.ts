@@ -1,44 +1,41 @@
 import type { AppearanceIdentity } from "../contracts/appearance";
 import { SeededRandom } from "../random/seeded-random";
-import {
-  type Appearance,
-  CURRENT_GENERATOR_VERSION,
-  NO_ACCESSORY,
-  PALETTES,
-  SILHOUETTE_PARTS,
-  SILHOUETTES,
-} from "./catalog";
-
-const FALLBACK_PARTS = {
-  silhouette: "ghost",
-  paletteId: "moonlight",
-  eyes: "round",
-  mouth: "grin",
-  accessory: NO_ACCESSORY,
-} as const;
-
-export function generateAppearance(identity: AppearanceIdentity): Appearance {
-  if (identity.generatorVersion !== CURRENT_GENERATOR_VERSION) {
-    return { ...identity, fallback: true, ...FALLBACK_PARTS };
+import { type Appearance, GeneratorVersion } from "./catalog";
+import { Palette, Palettes } from "./palette";
+import { Accessory, EyeStyle, MouthStyle } from "./parts";
+import { Silhouette, Silhouettes } from "./silhouette";
+export class AppearanceGenerator {
+  static readonly CURRENT = new AppearanceGenerator(GeneratorVersion.CURRENT);
+  private constructor(private readonly version: GeneratorVersion) {}
+  generate(identity: AppearanceIdentity): Appearance {
+    if (this.version.matches(identity.generatorVersion)) {
+      return { ...identity, fallback: false, ...this.seededParts(identity.seed) };
+    }
+    return { ...identity, fallback: true, ...this.fallbackParts() };
   }
-  return { ...identity, fallback: false, ...seededParts(identity.seed) };
-}
-
-function seededParts(seed: number) {
-  const random = new SeededRandom(seed);
-  const silhouette = random.pick(SILHOUETTES);
-  const parts = SILHOUETTE_PARTS[silhouette];
-  return {
-    silhouette,
-    paletteId: random.pick(PALETTES).id,
-    eyes: random.pick(parts.eyes),
-    mouth: random.pick(parts.mouths),
-    accessory: random.pick(parts.accessories),
-  };
-}
-
-export function rerollAppearance(current: AppearanceIdentity, entropy: number): AppearanceIdentity {
-  const candidate = entropy >>> 0;
-  const seed = candidate === current.seed ? (candidate + 1) >>> 0 : candidate;
-  return { seed, generatorVersion: CURRENT_GENERATOR_VERSION };
+  reroll(current: AppearanceIdentity, entropy: number): AppearanceIdentity {
+    const candidate = entropy >>> 0;
+    const seed = candidate === current.seed ? (candidate + 1) >>> 0 : candidate;
+    return { seed, generatorVersion: this.version.value() };
+  }
+  private fallbackParts() {
+    return {
+      silhouette: Silhouette.GHOST.name,
+      paletteId: Palette.MOONLIGHT.name,
+      eyes: EyeStyle.ROUND.name,
+      mouth: MouthStyle.GRIN.name,
+      accessory: Accessory.NONE.name,
+    };
+  }
+  private seededParts(seed: number) {
+    const random = new SeededRandom(seed);
+    const silhouette = Silhouettes.ALL.find(random.pick(Silhouettes.ALL.names()));
+    return {
+      silhouette: silhouette.name,
+      paletteId: random.pick(Palettes.ALL.names()),
+      eyes: random.pick(silhouette.eyes()),
+      mouth: random.pick(silhouette.mouths()),
+      accessory: random.pick(silhouette.accessories()),
+    };
+  }
 }

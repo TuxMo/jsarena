@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
 
 export type GoalBarProps = {

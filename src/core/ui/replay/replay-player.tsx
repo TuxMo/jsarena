@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import type { Stage } from "../../renderer/arena-scene";
-import { type Presentation, presentFrame } from "../../renderer/presentation";
-import type { Replay, ReplayFrame } from "../../replay/record";
+import type { Presentation } from "../../renderer/presentation";
+import type { Replay } from "../../replay/record";
 import { EventLog } from "../event-log";
-import { EN } from "../locale/en";
-import { languageOfCombatants, uiText } from "../text";
+import EN from "../locale/en.json";
+import { Template } from "../text/template";
 import { ArenaCanvas } from "./arena-canvas";
-import { animationMilliseconds, lastIndex, type Playback } from "./playback";
+import type { Film, Playback } from "./playback";
 import { ReplayControls } from "./replay-controls";
 import { usePlayback } from "./use-playback";
 
@@ -20,18 +20,21 @@ export type ReplayPlayerProps = {
   readonly autoPlay?: boolean;
 };
 
+export type PlaybackLabels = {
+  readonly playback: Playback;
+  readonly labels: ReadonlyMap<string, string>;
+};
+
 export function ReplayPlayer(props: ReplayPlayerProps) {
   const { replay, labels, reducedMotion, outcome } = props;
   const [playback, dispatch] = usePlayback(replay, props.autoPlay ?? !reducedMotion);
-  const stage = useStage(playback.replay);
-  const presentation = usePresentation(playback, labels, outcome);
   return (
     <section className="replay">
-      <ArenaCanvas
-        stage={stage}
-        presentation={presentation}
+      <ReplayArena
+        playback={playback}
+        labels={labels}
         reducedMotion={reducedMotion}
-        durationMilliseconds={animationMilliseconds(playback.speed)}
+        outcome={outcome}
       />
       <ReplayControls playback={playback} dispatch={dispatch} />
       <ReplayPosition playback={playback} outcome={outcome} />
@@ -40,55 +43,72 @@ export function ReplayPlayer(props: ReplayPlayerProps) {
   );
 }
 
-function ReplayLog({
+export function ReplayArena({
   playback,
   labels,
-}: {
-  readonly playback: Playback;
-  readonly labels: ReadonlyMap<string, string>;
-}) {
-  const { replay, index, playing } = playback;
-  const turns = useMemo(() => replay.turns.slice(0, index), [replay, index]);
-  const nameOf = useMemo(() => (id: string) => labels.get(id) ?? id, [labels]);
-  const languageOf = useMemo(() => languageOfCombatants(replay.combatants), [replay]);
-  return <EventLog turns={turns} nameOf={nameOf} languageOf={languageOf} announce={!playing} />;
+  reducedMotion,
+  outcome,
+}: PlaybackLabels & { readonly reducedMotion: boolean; readonly outcome: ReplayOutcome }) {
+  const stage = useStage(playback.film);
+  const presentation = usePresentation(playback, labels, outcome);
+  const speed = playback.speed();
+  return (
+    <ArenaCanvas
+      stage={stage}
+      presentation={presentation}
+      reducedMotion={reducedMotion}
+      durationMilliseconds={speed.animationMilliseconds()}
+    />
+  );
 }
 
-function ReplayPosition({
+export function ReplayLog({ playback, labels }: PlaybackLabels) {
+  const { film, position } = playback;
+  const turns = useMemo(() => film.turnsBefore(position.index), [film, position.index]);
+  const nameOf = useMemo(() => (id: string) => labels.get(id) ?? id, [labels]);
+  const languageOf = useMemo(() => film.languages(), [film]);
+  return (
+    <EventLog
+      turns={turns}
+      nameOf={nameOf}
+      languageOf={languageOf}
+      announce={!playback.isPlaying()}
+    />
+  );
+}
+
+export function ReplayPosition({
   playback,
   outcome,
 }: {
   readonly playback: Playback;
   readonly outcome: ReplayOutcome;
 }) {
-  const last = lastIndex(playback);
+  const { film, position } = playback;
+  const last = film.last();
   return (
     <>
       <p className="replay-position">
-        {uiText(EN.replay.position, { index: playback.index, total: last })}
+        {new Template(EN.replay.position).fill({ index: position.index, total: last })}
       </p>
       <p className="replay-outcome" aria-live="polite">
-        {playback.index === last ? outcome.text : ""}
+        {playback.atEnd() ? outcome.text : ""}
       </p>
     </>
   );
 }
 
-function useStage(replay: Replay<unknown>): Stage {
-  return useMemo(() => ({ board: replay.initial.board, combatants: replay.combatants }), [replay]);
+export function useStage(film: Film): Stage {
+  return useMemo(() => film.stage(), [film]);
 }
 
-function usePresentation(
+export function usePresentation(
   playback: Playback,
   labels: ReadonlyMap<string, string>,
   outcome: ReplayOutcome,
 ): Presentation {
-  const { replay, frames, index } = playback;
-  const frame = frames[index] as ReplayFrame;
-  const atEnd = index === lastIndex(playback);
-  return useMemo(
-    () =>
-      presentFrame({ frame, combatants: replay.combatants, labels, ...(atEnd ? { outcome } : {}) }),
-    [frame, replay, labels, atEnd, outcome],
-  );
+  const { film } = playback;
+  const frame = playback.frame();
+  const ending = playback.endingWhenFinished(outcome);
+  return useMemo(() => film.present(frame, labels, ending), [film, frame, labels, ending]);
 }

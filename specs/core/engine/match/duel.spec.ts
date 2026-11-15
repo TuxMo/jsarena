@@ -1,6 +1,12 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import type { ActorState } from "@src/core/contracts/state";
-import { duelReferee } from "@src/core/engine/match/duel";
+import {
+  DuelReason,
+  DuelReasons,
+  DuelReferee,
+  type DuelVerdict,
+} from "@src/core/engine/match/duel";
+import type { Referee } from "@src/core/engine/match/loop";
 import { describe, expect, it } from "vitest";
 
 const turn = {
@@ -18,7 +24,8 @@ function duel(hero: Partial<ActorState>, rival: Partial<ActorState>) {
   );
 }
 
-describe("duelReferee.judge", () => {
+const duelReferee: Referee<DuelVerdict> = new DuelReferee();
+describe("DuelReferee judge", () => {
   it("lets the match continue while both combatants are active", () => {
     expect(duelReferee.judge(duel({}, {}), turn)).toBeUndefined();
   });
@@ -45,7 +52,7 @@ describe("duelReferee.judge", () => {
   });
 });
 
-describe("duelReferee.conclude", () => {
+describe("DuelReferee conclude", () => {
   it("awards higher remaining health at the round cap", () => {
     expect(duelReferee.conclude(duel({ health: 3 }, { health: 7 }))).toEqual({
       winnerId: "rival",
@@ -58,5 +65,21 @@ describe("duelReferee.conclude", () => {
       winnerId: undefined,
       reason: "equal-health",
     });
+  });
+});
+describe("DuelReasons", () => {
+  it("lists every way a duel can end", () => {
+    expect(DuelReasons.ALL.names()).toEqual([
+      "last-standing",
+      "no-survivors",
+      "higher-health",
+      "equal-health",
+    ]);
+  });
+  it("equals only the reason with the same name", () => {
+    expect([
+      DuelReason.LAST_STANDING.equals(DuelReason.LAST_STANDING),
+      DuelReason.LAST_STANDING.equals(DuelReason.EQUAL_HEALTH),
+    ]).toEqual([true, false]);
   });
 });

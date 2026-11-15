@@ -1,14 +1,11 @@
-import { type RefObject, useCallback, useEffect, useRef } from "react";
-import {
-  ArenaRenderer,
-  DEFAULT_TURN_MILLISECONDS,
-  type PresentOptions,
-} from "../../renderer/arena-renderer";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import type { PresentOptions } from "../../renderer/arena-renderer";
 import type { Stage } from "../../renderer/arena-scene";
 import type { Presentation } from "../../renderer/presentation";
-import { EN } from "../locale/en";
-import { uiText } from "../text";
+import EN from "../locale/en.json";
+import { Template } from "../text/template";
 import { ArenaDescription } from "./arena-description";
+import { ArenaDrawing, MotionOptions } from "./drawing";
 
 export type ArenaCanvasProps = {
   readonly stage: Stage;
@@ -17,54 +14,52 @@ export type ArenaCanvasProps = {
   readonly durationMilliseconds?: number;
 };
 
-type Draw = (work: (renderer: ArenaRenderer) => Promise<void>) => void;
-
-type Session = { readonly renderer: Promise<ArenaRenderer>; queue: Promise<unknown> };
-
 export function ArenaCanvas(props: ArenaCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
+  const { stage, presentation } = props;
   useArenaDrawing(host, props);
   return (
     <figure
       className="arena"
-      aria-label={uiText(EN.board.figure, { round: props.presentation.round })}
+      aria-label={new Template(EN.board.figure).fill({ round: presentation.round })}
     >
       <div className="arena-canvas" ref={host} aria-hidden="true" />
-      <ArenaDescription board={props.stage.board} presentation={props.presentation} />
+      <ArenaDescription board={stage.board} presentation={presentation} />
     </figure>
   );
 }
 
-function useArenaDrawing(host: RefObject<HTMLDivElement | null>, props: ArenaCanvasProps): void {
-  const { stage, presentation } = props;
+export function useArenaDrawing(
+  host: RefObject<HTMLDivElement | null>,
+  props: ArenaCanvasProps,
+): void {
+  const drawing = useAttachedDrawing(host);
+  useDrawnStage(drawing, props.stage);
+  useDrawnPresentation(drawing, props);
+}
+
+export function useAttachedDrawing(host: RefObject<HTMLDivElement | null>): ArenaDrawing {
+  const [drawing] = useState(() => new ArenaDrawing());
+  useEffect(() => drawing.attach(host.current as HTMLDivElement), [drawing, host]);
+  return drawing;
+}
+
+export function useDrawnStage(drawing: ArenaDrawing, stage: Stage): void {
+  useEffect(() => drawing.load(stage), [drawing, stage]);
+}
+
+export function useDrawnPresentation(drawing: ArenaDrawing, props: ArenaCanvasProps): void {
   const motion = useMotionOptions(props);
-  const draw = useArenaRenderer(host);
-  useEffect(() => draw((renderer) => renderer.load(stage)), [draw, stage]);
-  useEffect(
-    () => draw((renderer) => renderer.present(presentation, motion.current)),
-    [draw, presentation, motion],
-  );
+  const { presentation } = props;
+  useEffect(() => drawing.present(presentation, motion.current), [drawing, presentation, motion]);
 }
-function useMotionOptions(props: ArenaCanvasProps): RefObject<PresentOptions> {
-  const durationMilliseconds = props.durationMilliseconds ?? DEFAULT_TURN_MILLISECONDS;
-  const motion = useRef<PresentOptions>({ animate: false, durationMilliseconds });
-  motion.current = { animate: !props.reducedMotion, durationMilliseconds };
+
+export function useMotionOptions({
+  reducedMotion,
+  durationMilliseconds,
+}: ArenaCanvasProps): RefObject<PresentOptions> {
+  const options = new MotionOptions(reducedMotion, durationMilliseconds).options();
+  const motion = useRef(options);
+  motion.current = options;
   return motion;
-}
-
-function useArenaRenderer(host: RefObject<HTMLDivElement | null>): Draw {
-  const session = useRef<Session | undefined>(undefined);
-  useEffect(() => {
-    const renderer = ArenaRenderer.create(host.current as HTMLDivElement);
-    session.current = { renderer, queue: renderer };
-    return () => void renderer.then((created) => created.destroy());
-  }, [host]);
-  return useCallback<Draw>((work) => enqueue(session.current as Session, work), []);
-}
-
-function enqueue(session: Session, work: (renderer: ArenaRenderer) => Promise<void>): void {
-  session.queue = session.queue
-    .then(() => session.renderer)
-    .then(work)
-    .catch(() => undefined);
 }

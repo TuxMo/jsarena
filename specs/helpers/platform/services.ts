@@ -1,9 +1,12 @@
-import { createServices, type Services } from "@src/app/services";
+import { ServiceComposer } from "@src/app/services/composer";
+import type { Services } from "@src/app/services/services";
 
 const created = new Set<Services>();
 
 export async function specServices(): Promise<Services> {
-  const services = await createServices({ storeName: `jsarena-spec-${crypto.randomUUID()}` });
+  const services = await new ServiceComposer({
+    storeName: `jsarena-spec-${crypto.randomUUID()}`,
+  }).compose();
   created.add(services);
   return services;
 }

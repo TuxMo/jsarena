@@ -1,8 +1,7 @@
-import { CURRENT_GENERATOR_VERSION } from "../appearance/catalog";
+import { GeneratorVersion } from "../appearance/catalog";
 import type { AppearanceIdentity } from "../contracts/appearance";
-import { LANGUAGES, type Strategy } from "../contracts/strategy";
-import { CHASER_SOURCE, PATROL_SOURCE, SURVIVOR_SOURCE } from "./strategies";
-
+import { Language, type Strategy } from "../contracts/strategy";
+import { ChaserSource, type OpponentSource, PatrolSource, SurvivorSource } from "./strategies";
 export type Opponent = {
   readonly id: string;
   readonly name: string;
@@ -11,38 +10,57 @@ export type Opponent = {
   readonly strategy: Strategy;
   readonly appearance: AppearanceIdentity;
 };
-
-const PATROL: Opponent = {
-  id: "patrol",
-  name: "The Lantern Patrol",
-  shortName: "Patrol",
-  temperament: "Walks the same square route every time and strikes anything that steps beside it.",
-  strategy: { language: LANGUAGES.javascript, source: PATROL_SOURCE },
-  appearance: { seed: 2_718_281, generatorVersion: CURRENT_GENERATOR_VERSION },
-};
-
-const CHASER: Opponent = {
-  id: "chaser",
-  name: "The Hungry Chaser",
-  shortName: "Chaser",
-  temperament: "Heads straight for you and attacks the moment it arrives.",
-  strategy: { language: LANGUAGES.javascript, source: CHASER_SOURCE },
-  appearance: { seed: 3_141_592, generatorVersion: CURRENT_GENERATOR_VERSION },
-};
-
-const SURVIVOR: Opponent = {
-  id: "survivor",
-  name: "The Wary Survivor",
-  shortName: "Survivor",
-  temperament: "Fights only when it is at least as healthy as you, and backs away otherwise.",
-  strategy: { language: LANGUAGES.javascript, source: SURVIVOR_SOURCE },
-  appearance: { seed: 1_618_033, generatorVersion: CURRENT_GENERATOR_VERSION },
-};
-
-export const OPPONENTS: readonly Opponent[] = [PATROL, CHASER, SURVIVOR];
-
-export const DEFAULT_OPPONENT: Opponent = CHASER;
-
-export function findOpponent(id: string): Opponent | undefined {
-  return OPPONENTS.find((opponent) => opponent.id === id);
+class Profile {
+  constructor(
+    private readonly source: OpponentSource,
+    private readonly seed: number,
+  ) {}
+  opponent(names: Pick<Opponent, "id" | "name" | "shortName" | "temperament">): Opponent {
+    const strategy = { language: Language.JAVASCRIPT.name, source: this.source.text() };
+    const appearance = { seed: this.seed, generatorVersion: GeneratorVersion.CURRENT.value() };
+    return { ...names, strategy, appearance };
+  }
+}
+export class Opponents {
+  private static readonly CHASER = new Profile(new ChaserSource(), 3_141_592).opponent({
+    id: "chaser",
+    name: "The Hungry Chaser",
+    shortName: "Chaser",
+    temperament: "Heads straight for you and attacks the moment it arrives.",
+  });
+  static readonly ROSTER = new Opponents(
+    [
+      new Profile(new PatrolSource(), 2_718_281).opponent({
+        id: "patrol",
+        name: "The Lantern Patrol",
+        shortName: "Patrol",
+        temperament:
+          "Walks the same square route every time and strikes anything that steps beside it.",
+      }),
+      Opponents.CHASER,
+      new Profile(new SurvivorSource(), 1_618_033).opponent({
+        id: "survivor",
+        name: "The Wary Survivor",
+        shortName: "Survivor",
+        temperament: "Fights only when it is at least as healthy as you, and backs away otherwise.",
+      }),
+    ],
+    Opponents.CHASER,
+  );
+  private constructor(
+    private readonly members: readonly Opponent[],
+    private readonly fallback: Opponent,
+  ) {}
+  all(): readonly Opponent[] {
+    return this.members;
+  }
+  default(): Opponent {
+    return this.fallback;
+  }
+  find(id: string): Opponent | undefined {
+    return this.members.find((opponent) => opponent.id === id);
+  }
+  picked(id: string): Opponent {
+    return this.find(id) ?? this.fallback;
+  }
 }

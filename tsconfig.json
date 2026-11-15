@@ -12,6 +12,7 @@
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
@@ -21,5 +22,17 @@
       "@specs/*": ["./specs/*"]
     }
   },
-  "include": ["src", "specs", "scripts", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "specs", "scripts", "vite.config.ts", "playwright.config.ts"],
+  "exclude": [
+    "src/server",
+    "specs/server",
+    "specs/journeys/harness/worker.ts",
+    "specs/journeys/harness/google-double.ts",
+    "specs/helpers/platform/network-guard.ts",
+    "specs/helpers/platform/network-guard.worker.spec.ts",
+    "specs/helpers/platform/expected-routes.worker.spec.ts",
+    "specs/helpers/platform/worker-setup.ts",
+    "specs/helpers/platform/cloudflare-globals.d.ts",
+    "specs/helpers/platform/ladder-seed.ts"
+  ]
 }

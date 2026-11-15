@@ -1,7 +1,7 @@
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
 import type { Decision } from "@src/core/contracts/decision";
 import type { PlayerView } from "@src/core/contracts/view";
-import { CHASER_SOURCE, PATROL_SOURCE, SURVIVOR_SOURCE } from "@src/core/opponents/strategies";
+import { ChaserSource, PatrolSource, SurvivorSource } from "@src/core/opponents/strategies";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -30,9 +30,9 @@ async function decisionOf(source: string, state: PlayerView): Promise<Decision> 
 }
 
 const SOURCES = [
-  ["patrol", PATROL_SOURCE],
-  ["chaser", CHASER_SOURCE],
-  ["survivor", SURVIVOR_SOURCE],
+  ["patrol", new PatrolSource().text()],
+  ["chaser", new ChaserSource().text()],
+  ["survivor", new SurvivorSource().text()],
 ] as const;
 
 describe("every built-in strategy", () => {
@@ -61,7 +61,10 @@ describe("every built-in strategy", () => {
 describe("chaser", () => {
   it("steps toward a distant enemy", async () => {
     expect(
-      await decisionOf(CHASER_SOURCE, view({ x: 0, y: 2, health: 10 }, { x: 4, y: 2, health: 10 })),
+      await decisionOf(
+        new ChaserSource().text(),
+        view({ x: 0, y: 2, health: 10 }, { x: 4, y: 2, health: 10 }),
+      ),
     ).toEqual({
       kind: "action",
       action: { type: "move", direction: "east" },
@@ -80,7 +83,7 @@ describe("chaser", () => {
         ],
       },
     };
-    expect(await decisionOf(CHASER_SOURCE, walled)).toEqual({
+    expect(await decisionOf(new ChaserSource().text(), walled)).toEqual({
       kind: "action",
       action: { type: "wait" },
     });
@@ -90,7 +93,10 @@ describe("chaser", () => {
 describe("survivor", () => {
   it("backs directly away from a stronger adjacent enemy", async () => {
     expect(
-      await decisionOf(SURVIVOR_SOURCE, view({ x: 2, y: 2, health: 3 }, { x: 3, y: 2, health: 9 })),
+      await decisionOf(
+        new SurvivorSource().text(),
+        view({ x: 2, y: 2, health: 3 }, { x: 3, y: 2, health: 9 }),
+      ),
     ).toEqual({
       kind: "action",
       action: { type: "move", direction: "west" },
@@ -109,7 +115,7 @@ describe("survivor", () => {
         ],
       },
     };
-    expect(await decisionOf(SURVIVOR_SOURCE, cornered)).toEqual({
+    expect(await decisionOf(new SurvivorSource().text(), cornered)).toEqual({
       kind: "action",
       action: { type: "attack", target: "hero" },
     });
@@ -120,7 +126,7 @@ describe("survivor", () => {
       ...view({ x: 0, y: 0, health: 3 }, { x: 2, y: 0, health: 9 }),
       map: { width: 3, height: 1, cells: [["floor", "floor", "floor"]] },
     };
-    expect(await decisionOf(SURVIVOR_SOURCE, stuck)).toEqual({
+    expect(await decisionOf(new SurvivorSource().text(), stuck)).toEqual({
       kind: "action",
       action: { type: "wait" },
     });
@@ -130,11 +136,11 @@ describe("survivor", () => {
 describe("patrol", () => {
   it("follows its fixed route regardless of where the enemy is", async () => {
     const early = await decisionOf(
-      PATROL_SOURCE,
+      new PatrolSource().text(),
       view({ x: 2, y: 2, health: 10 }, { x: 4, y: 4, health: 10 }, 1),
     );
     const later = await decisionOf(
-      PATROL_SOURCE,
+      new PatrolSource().text(),
       view({ x: 2, y: 2, health: 10 }, { x: 0, y: 0, health: 10 }, 1),
     );
     expect(later).toEqual(early);
@@ -142,11 +148,11 @@ describe("patrol", () => {
 
   it("changes leg every five turns", async () => {
     const first = await decisionOf(
-      PATROL_SOURCE,
+      new PatrolSource().text(),
       view({ x: 2, y: 2, health: 10 }, { x: 4, y: 4, health: 10 }, 1),
     );
     const second = await decisionOf(
-      PATROL_SOURCE,
+      new PatrolSource().text(),
       view({ x: 2, y: 2, health: 10 }, { x: 4, y: 4, health: 10 }, 6),
     );
     expect(second).not.toEqual(first);

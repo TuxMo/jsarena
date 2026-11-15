@@ -1,7 +1,8 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { render, unmountAll } from "@specs/helpers/ui/render";
-import { createReplay } from "@src/core/replay/record";
-import { type Playback, startPlayback } from "@src/core/ui/replay/playback";
+import { ReplayBuilder } from "@src/core/replay/record";
+import { Playback } from "@src/core/ui/replay/playback";
+import { Position } from "@src/core/ui/replay/position";
 import { ReplayControls } from "@src/core/ui/replay/replay-controls";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -10,7 +11,7 @@ afterEach(unmountAll);
 
 const initial = specArena(["..."], [specActor("hero", { x: 0, y: 0 })]);
 
-const replay = createReplay({
+const replay = new ReplayBuilder({
   scenario: { id: "spec", version: 1 },
   seed: 1,
   combatants: [],
@@ -26,10 +27,11 @@ const replay = createReplay({
     final: initial,
     verdict: undefined,
   },
-});
+}).build();
 
 function at(index: number, playing = false): Playback {
-  return { ...startPlayback({ replay, autoPlay: playing }), index };
+  const start = Playback.start(replay, playing);
+  return start.moved(new Position(index, start.position.pace));
 }
 
 describe("ReplayControls", () => {

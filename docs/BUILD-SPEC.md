@@ -71,12 +71,13 @@ Costume Contest still uses the overall evaluation rubric: impact, implementation
 
 ### P1 — after P0 is reliable
 
-- GitHub login, cloud-saved bots, immutable published bot versions, and public bot links.
+- Built (local workerd and D1, not deployed): Google sign-in, cloud-saved drafts, immutable published bot versions, public bot links, gallery, ranked play, leaderboard, and moderation, in one Worker. See `.kiro/specs/accounts-cloud-ranked/`.
 - Cloud synchronization of local drafts and published bot IDs.
 - Anonymous shared replays only if storage and abuse limits are implemented.
 - Server-verified matches, only after a runtime and cost benchmark passes.
 
 ### Explicitly deferred
+Server-side re-checks of ranked matches, private strategies, and deployment to production.
 
 Live matchmaking, WebSocket multiplayer, multiplayer lobbies, ranked ladders without authoritative execution, multiple monster classes, inventories, complex unlock systems, user-uploaded assets, arbitrary npm imports, arbitrary browser APIs, LLM-generated levels, AI hints, and mobile code editing as a first-class experience.
 

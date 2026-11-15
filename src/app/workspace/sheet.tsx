@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
+import { ModalDialog } from "./modal-dialog";
 
 export type SheetProps = {
   readonly label: string;
@@ -9,11 +10,11 @@ export type SheetProps = {
 
 export function Sheet({ label, onClose, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current?.showModal(), []);
+  useEffect(() => new ModalDialog(dialog).open(), []);
   return (
     <dialog ref={dialog} className="sheet" aria-label={label} onClose={onClose}>
       {children}
-      <button type="button" onClick={() => dialog.current?.close()}>
+      <button type="button" onClick={() => new ModalDialog(dialog).close()}>
         {EN.workbench.closeDialog}
       </button>
     </dialog>

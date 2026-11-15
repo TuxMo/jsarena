@@ -1,16 +1,16 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { Drawer } from "@src/app/workspace/drawer";
-import { DRAWER_TABS } from "@src/app/workspace/use-drawer-tab";
-import { EN } from "@src/core/ui/locale/en";
+import { DrawerPane } from "@src/app/workspace/drawer-pane";
+import EN from "@src/core/ui/locale/en.json";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 afterEach(unmountAll);
 
 const tabs = [
-  { id: DRAWER_TABS.results, label: EN.drawer.results, content: <p>The results</p> },
-  { id: DRAWER_TABS.problems, label: EN.drawer.problems, content: <p>The problems</p> },
-  { id: DRAWER_TABS.hints, label: EN.drawer.hints, content: <p>The hints</p> },
+  { id: DrawerPane.RESULTS.name, label: EN.drawer.results, content: <p>The results</p> },
+  { id: DrawerPane.PROBLEMS.name, label: EN.drawer.problems, content: <p>The problems</p> },
+  { id: DrawerPane.HINTS.name, label: EN.drawer.hints, content: <p>The hints</p> },
 ];
 
 describe("Drawer", () => {

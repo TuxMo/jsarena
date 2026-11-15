@@ -1,22 +1,27 @@
-import type { Direction } from "../../contracts/action";
+import { type DirectionName, Directions } from "../../contracts/action";
 import type { Coordinates } from "../../contracts/state";
-
-const OFFSETS: Readonly<Record<Direction, Coordinates>> = {
-  north: { x: 0, y: -1 },
-  east: { x: 1, y: 0 },
-  south: { x: 0, y: 1 },
-  west: { x: -1, y: 0 },
-};
-
-export function step(position: Coordinates, direction: Direction): Coordinates {
-  const offset = OFFSETS[direction];
-  return { x: position.x + offset.x, y: position.y + offset.y };
-}
-
-export function manhattanDistance(from: Coordinates, to: Coordinates): number {
-  return Math.abs(from.x - to.x) + Math.abs(from.y - to.y);
-}
-
-export function samePosition(first: Coordinates, second: Coordinates): boolean {
-  return first.x === second.x && first.y === second.y;
+export class Position {
+  private constructor(private readonly at: Coordinates) {}
+  static of(at: Coordinates): Position {
+    return new Position(at);
+  }
+  stepped(direction: DirectionName): Position {
+    const offset = Directions.ALL.offsetOf(direction);
+    return Position.of({ x: this.at.x + offset.x, y: this.at.y + offset.y });
+  }
+  distanceTo(other: Position): number {
+    return Math.abs(this.x() - other.x()) + Math.abs(this.y() - other.y());
+  }
+  equals(other: Position): boolean {
+    return this.x() === other.x() && this.y() === other.y();
+  }
+  coordinates(): Coordinates {
+    return this.at;
+  }
+  private x(): number {
+    return this.at.x;
+  }
+  private y(): number {
+    return this.at.y;
+  }
 }

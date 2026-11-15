@@ -1,0 +1,149 @@
+import {
+  botOf,
+  failureReply,
+  jsonReply,
+  type Recording,
+  recordingClient,
+} from "@specs/features/gallery/fixtures/bots";
+import { disposeServices } from "@specs/helpers/platform/services";
+import { renderInApp } from "@specs/helpers/ui/in-app";
+import { unmountAll } from "@specs/helpers/ui/render";
+import { Anonymous } from "@src/app/account/session/state";
+import { BotPage } from "@src/features/gallery/bot/bot-page";
+import { useLocation } from "react-router";
+import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+afterEach(async () => {
+  await unmountAll();
+  disposeServices();
+});
+
+const signedOut = new Anonymous();
+
+function Where() {
+  const location = useLocation();
+  return <p data-testid="where">{location.pathname + location.search}</p>;
+}
+
+async function open(recording: Recording) {
+  return renderInApp(
+    <>
+      <BotPage client={recording.client} itemId="bot-1" />
+      <Where />
+    </>,
+  );
+}
+
+describe("BotPage", () => {
+  it("loads the bot without a session", async () => {
+    const recording = recordingClient(() => jsonReply(botOf()), signedOut);
+    await open(recording);
+    await expect.element(page.getByRole("heading", { level: 1, name: "Gloom" })).toBeVisible();
+    expect(recording.requests.map((request) => request.path)).toEqual(["/api/published/bot-1"]);
+  });
+
+  it("shows the owner, the first-published date, and the latest revision's rating", async () => {
+    await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByText("by ada")).toBeVisible();
+    await expect.element(page.getByText("First published Oct 31, 2026")).toBeVisible();
+    await expect.element(page.getByText("Rating 1234")).toBeVisible();
+  });
+
+  it("links to the bot it was forked from", async () => {
+    const forkedFrom = { link: { itemId: "bot-0", handle: "bob" } };
+    await open(recordingClient(() => jsonReply(botOf({ forkedFrom }))));
+    const link = page.getByRole("link", { name: "Forked from bob" });
+    await expect.element(link).toHaveAttribute("href", "/gallery/bot-0");
+  });
+
+  it("says the fork source is gone when it is unavailable", async () => {
+    const forkedFrom = { unavailable: true };
+    await open(recordingClient(() => jsonReply(botOf({ forkedFrom }))));
+    await expect
+      .element(page.getByText("forked from a bot that is no longer available"))
+      .toBeVisible();
+  });
+
+  it("draws the monster from a local data image", async () => {
+    const { container } = await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    const sources = [...container.querySelectorAll("img")].map((image) => image.src);
+    expect(sources.every((source) => source.startsWith("data:"))).toBe(true);
+  });
+
+  it("explains a failed load and retries on request", async () => {
+    let healthy = false;
+    const recording = recordingClient(() =>
+      healthy ? jsonReply(botOf()) : failureReply("not-found", 404),
+    );
+    await open(recording);
+    await expect.element(page.getByText("This monster could not be loaded.")).toBeVisible();
+    healthy = true;
+    await userEvent.click(page.getByRole("button", { name: "Try again" }));
+    await expect.element(page.getByRole("heading", { level: 1, name: "Gloom" })).toBeVisible();
+  });
+
+  it("keeps a level-one heading on the page when the load fails", async () => {
+    await open(recordingClient(() => failureReply("not-found", 404)));
+    await expect
+      .element(page.getByRole("heading", { level: 1, name: "Published monster" }))
+      .toBeVisible();
+  });
+
+  it("starts a draft from the bot with no session and opens it in Battle", async () => {
+    const recording = recordingClient(() => jsonReply(botOf()), signedOut);
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Start from this bot" }));
+    await expect
+      .poll(() => document.querySelector("[data-testid=where]")?.textContent)
+      .toMatch(/^\/battle\?draft=.+/);
+    expect(recording.requests.map((request) => request.method)).toEqual(["GET"]);
+  });
+
+  it("creates no draft and says so when the source is not public", async () => {
+    const { source, ...withheld } = botOf();
+    void source;
+    await open(recordingClient(() => jsonReply(withheld)));
+    await userEvent.click(page.getByRole("button", { name: "Start from this bot" }));
+    await expect
+      .element(page.getByText("That bot could not be copied. No draft was created."))
+      .toBeVisible();
+    expect(document.querySelector("[data-testid=where]")?.textContent).toBe("/");
+  });
+
+  it("sends a report with the chosen reason", async () => {
+    const recording = recordingClient((_path, method) =>
+      method === "POST" ? jsonReply({ reportId: "r1" }) : jsonReply(botOf()),
+    );
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Report this bot" }));
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Reason" }), "copied");
+    await userEvent.click(page.getByRole("button", { name: "Send report" }));
+    await expect.element(page.getByText(/Report sent/)).toBeVisible();
+    expect(recording.requests.at(-1)).toEqual({
+      path: "/api/reports",
+      method: "POST",
+      body: { kind: "item", target: "bot-1", reason: "copied" },
+    });
+  });
+
+  it("explains a duplicate report", async () => {
+    const recording = recordingClient((_path, method) =>
+      method === "POST" ? failureReply("report.duplicate", 409) : jsonReply(botOf()),
+    );
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Report this bot" }));
+    await userEvent.click(page.getByRole("button", { name: "Send report" }));
+    await expect.element(page.getByText("You already reported this.")).toBeVisible();
+  });
+
+  it("asks a signed-out player to sign in instead of sending a report", async () => {
+    const recording = recordingClient(() => jsonReply(botOf()), signedOut);
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Report this bot" }));
+    await userEvent.click(page.getByRole("button", { name: "Send report" }));
+    await expect.element(page.getByText(/Sign in again to use cloud features/)).toBeVisible();
+    expect(recording.requests).toHaveLength(1);
+  });
+});

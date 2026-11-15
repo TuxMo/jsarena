@@ -1,55 +1,49 @@
-import { CURRENT_GENERATOR_VERSION } from "../appearance/catalog";
+import { GeneratorVersion } from "../appearance/catalog";
 import type { AppearanceIdentity } from "../contracts/appearance";
 import type { LocalStore } from "./local-store";
-import { isAppearanceIdentity, isRecord } from "./validation";
+import { SchemaRecordShape } from "./shapes/schema-record";
+import { AppearanceIdentityShape } from "./shapes/strategy";
 
-const PROFILE_KEY = "profile";
-const PROFILE_SCHEMA_VERSION = 1;
-
-type Lookup = () => Promise<AppearanceIdentity>;
-
+class SingleFlight<Value> {
+  #pending: Promise<Value> | undefined;
+  constructor(private readonly task: () => Promise<Value>) {}
+  run(): Promise<Value> {
+    this.#pending ??= this.task().catch((error: unknown) => {
+      this.#pending = undefined;
+      throw error;
+    });
+    return this.#pending;
+  }
+}
 export class ProfileBook {
+  private static readonly KEY = "profile";
+  private static readonly VERSION = 1;
   readonly #store: LocalStore;
-  #lookup: Lookup;
-
+  #flight: SingleFlight<AppearanceIdentity>;
   constructor(store: LocalStore, entropy: () => number) {
     this.#store = store;
-    this.#lookup = singleFlight(() => this.#readOrCreate(entropy));
+    this.#flight = new SingleFlight(() => this.#readOrCreate(entropy));
   }
-
   appearance(): Promise<AppearanceIdentity> {
-    return this.#lookup();
+    return this.#flight.run();
   }
-
   saveAppearance(appearance: AppearanceIdentity): Promise<boolean> {
-    this.#lookup = () => Promise.resolve(appearance);
-    return this.#store.write(PROFILE_KEY, { schemaVersion: PROFILE_SCHEMA_VERSION, appearance });
+    this.#flight = new SingleFlight(() => Promise.resolve(appearance));
+    const record = { schemaVersion: ProfileBook.VERSION, appearance };
+    return this.#store.write(ProfileBook.KEY, record);
   }
-
   async #readOrCreate(entropy: () => number): Promise<AppearanceIdentity> {
-    const stored = storedAppearance(await this.#store.read(PROFILE_KEY));
+    const stored = this.#stored(await this.#store.read(ProfileBook.KEY));
     return stored ?? this.#create(entropy);
   }
-
   async #create(entropy: () => number): Promise<AppearanceIdentity> {
-    const created = { seed: entropy() >>> 0, generatorVersion: CURRENT_GENERATOR_VERSION };
+    const created = { seed: entropy() >>> 0, generatorVersion: GeneratorVersion.CURRENT.value() };
     await this.saveAppearance(created);
     return created;
   }
-}
-
-function singleFlight(lookup: Lookup): Lookup {
-  let pending: Promise<AppearanceIdentity> | undefined;
-  return () => {
-    pending ??= lookup().catch((error: unknown) => {
-      pending = undefined;
-      throw error;
-    });
-    return pending;
-  };
-}
-
-function storedAppearance(record: unknown): AppearanceIdentity | undefined {
-  const current = isRecord(record) && record.schemaVersion === PROFILE_SCHEMA_VERSION;
-  return current && isAppearanceIdentity(record.appearance) ? record.appearance : undefined;
+  #stored(raw: unknown): AppearanceIdentity | undefined {
+    const carried = new SchemaRecordShape(ProfileBook.VERSION).field(raw, "appearance");
+    const parsed = new AppearanceIdentityShape().parse(carried);
+    return parsed.isAccepted() ? parsed.value() : undefined;
+  }
 }

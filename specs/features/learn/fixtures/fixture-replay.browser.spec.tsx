@@ -3,8 +3,8 @@ import { FAILED_EDGE, PASSED_CRYPT, specFixtureResult } from "@specs/helpers/gam
 import { disposeServices } from "@specs/helpers/platform/services";
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
-import { HERO_ID } from "@src/core/challenges/objectives";
-import { createReplay } from "@src/core/replay/record";
+import { Hero } from "@src/core/challenges/objectives";
+import { ReplayBuilder } from "@src/core/replay/record";
 import { FixtureReplay } from "@src/features/learn/fixtures/fixture-replay";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -25,9 +25,12 @@ describe("FixtureReplay", () => {
     const base = specFixtureResult(PASSED_CRYPT);
     const initial = specArena(
       ["..."],
-      [specActor(HERO_ID, { x: 0, y: 0 }), specActor("bat", { x: 2, y: 0 }, { team: "dummies" })],
+      [
+        specActor(Hero.ACTOR.id, { x: 0, y: 0 }),
+        specActor("bat", { x: 2, y: 0 }, { team: "dummies" }),
+      ],
     );
-    const replay = createReplay({
+    const replay = new ReplayBuilder({
       scenario: base.replay.scenario,
       seed: 1,
       combatants: [
@@ -40,7 +43,7 @@ describe("FixtureReplay", () => {
         },
       ],
       match: { initial, turns: [], final: initial, verdict: base.verdict },
-    });
+    }).build();
     await renderInApp(<FixtureReplay result={{ ...base, replay }} />);
     await expect.element(page.getByText(/^Bat at column 2, row 0/)).toBeInTheDocument();
   });

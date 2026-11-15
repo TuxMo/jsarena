@@ -1,30 +1,31 @@
-import { CHALLENGES } from "../../../core/challenges/catalog";
 import type { Challenge } from "../../../core/challenges/types";
-import { DEFAULT_LANGUAGE } from "../../../core/contracts/strategy";
-import { completionKey } from "../../../core/storage/progress";
-
+import { Language } from "../../../core/contracts/strategy";
+import { CompletionKey, type ProgressBook } from "../../../core/storage/progress";
+import { Course } from "./course";
 export class CourseProgress {
-  readonly #completed: ReadonlySet<string>;
-
-  constructor(completed: ReadonlySet<string>) {
-    this.#completed = completed;
-  }
-
+  constructor(private readonly completed: ReadonlySet<string>) {}
   isDone(challenge: Challenge): boolean {
-    return this.#completed.has(completionKey(challenge, DEFAULT_LANGUAGE));
+    return this.completed.has(this.keyOf(challenge));
   }
-
   doneCount(): number {
-    return CHALLENGES.filter((challenge) => this.isDone(challenge)).length;
+    return Course.STANDARD.where((challenge) => this.isDone(challenge)).length;
   }
-
   next(): Challenge | undefined {
-    return CHALLENGES.find((challenge) => !this.isDone(challenge));
+    return Course.STANDARD.firstWhere((challenge) => !this.isDone(challenge));
   }
-
   withPassed(challengeId: string): CourseProgress {
-    const passed = CHALLENGES.filter((challenge) => challenge.id === challengeId);
-    const keys = passed.map((challenge) => completionKey(challenge, DEFAULT_LANGUAGE));
-    return new CourseProgress(new Set([...this.#completed, ...keys]));
+    const passed = Course.STANDARD.where((challenge) => challenge.id === challengeId);
+    const keys = passed.map((challenge) => this.keyOf(challenge));
+    return new CourseProgress(new Set([...this.completed, ...keys]));
+  }
+  private keyOf(challenge: Challenge): string {
+    return CompletionKey.of(challenge, Language.JAVASCRIPT.name).value();
+  }
+}
+export class CompletionLoader {
+  constructor(private readonly progress: ProgressBook) {}
+  start(deliver: (completed: ReadonlySet<string>) => void): void {
+    const completed = this.progress.completed();
+    void completed.then(deliver);
   }
 }

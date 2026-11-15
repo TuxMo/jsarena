@@ -7,10 +7,12 @@ function linked() {
   const workers: FakeWorker[] = [];
   const onResult = vi.fn();
   const link = new WorkerLink({
-    createWorker: () => {
-      const worker = new FakeWorker();
-      workers.push(worker);
-      return worker.asWorker();
+    workers: {
+      create: () => {
+        const worker = new FakeWorker();
+        workers.push(worker);
+        return worker.asWorker();
+      },
     },
     startupMilliseconds: 1_000,
     onResult,

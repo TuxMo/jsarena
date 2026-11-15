@@ -1,4 +1,5 @@
-export type ExecutionLimits = {
+import { ByteSize } from "../limits/byte-size";
+export type LimitSettings = {
   readonly sourceBytes: number;
   readonly memoryBytes: number;
   readonly stackBytes: number;
@@ -8,34 +9,39 @@ export type ExecutionLimits = {
   readonly logBytes: number;
   readonly diagnosticCharacters: number;
 };
-
-export const DEFAULT_LIMITS: ExecutionLimits = {
-  sourceBytes: 32 * 1024,
-  memoryBytes: 16 * 1024 * 1024,
-  stackBytes: 256 * 1024,
-  guestMilliseconds: 100,
-  resultBytes: 4 * 1024,
-  logEntries: 100,
-  logBytes: 8 * 1024,
-  diagnosticCharacters: 500,
-};
-
-export const BYTES_PER_KIBIBYTE = 1024;
-
-export const BYTES_PER_MEBIBYTE = BYTES_PER_KIBIBYTE * BYTES_PER_KIBIBYTE;
-
-export const LOG_TRUNCATION_MARKER = "[jsarena:logs-truncated]";
-
-const encoder = new TextEncoder();
-
-export function byteLength(text: string): number {
-  return encoder.encode(text).length;
+export class ExecutionLimits {
+  static readonly DEFAULT = new ExecutionLimits({
+    sourceBytes: ByteSize.kibibytes(32).bytes(),
+    memoryBytes: ByteSize.mebibytes(16).bytes(),
+    stackBytes: ByteSize.kibibytes(256).bytes(),
+    guestMilliseconds: 100,
+    resultBytes: ByteSize.kibibytes(4).bytes(),
+    logEntries: 100,
+    logBytes: ByteSize.kibibytes(8).bytes(),
+    diagnosticCharacters: 500,
+  });
+  constructor(private readonly settings: LimitSettings) {}
+  values(): LimitSettings {
+    return this.settings;
+  }
+  sourceSize(): ByteSize {
+    return ByteSize.bytes(this.settings.sourceBytes);
+  }
+  admitsLogs(lines: readonly string[]): boolean {
+    const { logEntries, logBytes } = this.settings;
+    const bytes = lines.reduce((total, line) => total + ByteSize.ofText(line).bytes(), 0);
+    return lines.length <= logEntries && bytes <= logBytes;
+  }
 }
-
-const CUT_MARKER = "…";
-
-export function shortenDetail(detail: string, limits: ExecutionLimits): string {
-  return detail.length <= limits.diagnosticCharacters
-    ? detail
-    : detail.slice(0, limits.diagnosticCharacters - CUT_MARKER.length) + CUT_MARKER;
+export class ShortenedText {
+  private static readonly CUT_MARKER = "…";
+  constructor(
+    private readonly original: string,
+    private readonly limit: number,
+  ) {}
+  text(): string {
+    const marker = ShortenedText.CUT_MARKER;
+    const fits = this.original.length <= this.limit;
+    return fits ? this.original : this.original.slice(0, this.limit - marker.length) + marker;
+  }
 }

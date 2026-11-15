@@ -1,10 +1,11 @@
 import { LocalStore } from "@src/core/storage/local-store";
-import { completionKey, ProgressBook } from "@src/core/storage/progress";
-import { describe, expect, it } from "vitest";
+import { CompletionKey, ProgressBook } from "@src/core/storage/progress";
+import { describe, expect, it, vi } from "vitest";
 
-async function progressBook(): Promise<{ progress: ProgressBook; store: LocalStore }> {
+async function progressBook() {
   const store = await LocalStore.open({ name: `jsarena-spec-${crypto.randomUUID()}` });
-  return { progress: new ProgressBook(store), store };
+  const saved = vi.fn();
+  return { progress: new ProgressBook(store, saved), store, saved };
 }
 
 const skeleton = { id: "wandering-skeleton", version: 1 };
@@ -18,20 +19,26 @@ describe("ProgressBook", () => {
   it("remembers a lesson version completed in a language", async () => {
     const { progress } = await progressBook();
     await progress.markCompleted(skeleton, "javascript");
-    expect((await progress.completed()).has(completionKey(skeleton, "javascript"))).toBe(true);
+    expect((await progress.completed()).has(CompletionKey.of(skeleton, "javascript").value())).toBe(
+      true,
+    );
   });
 
   it("keeps each language's completion separate", async () => {
     const { progress } = await progressBook();
     await progress.markCompleted(skeleton, "javascript");
-    expect((await progress.completed()).has(completionKey(skeleton, "python"))).toBe(false);
+    expect((await progress.completed()).has(CompletionKey.of(skeleton, "python").value())).toBe(
+      false,
+    );
   });
 
   it("does not count a lesson completed at an older version", async () => {
     const { progress } = await progressBook();
     await progress.markCompleted(skeleton, "javascript");
     expect(
-      (await progress.completed()).has(completionKey({ ...skeleton, version: 2 }, "javascript")),
+      (await progress.completed()).has(
+        CompletionKey.of({ ...skeleton, version: 2 }, "javascript").value(),
+      ),
     ).toBe(false);
   });
 
@@ -64,10 +71,40 @@ describe("ProgressBook", () => {
   });
 });
 
-describe("completionKey", () => {
+describe("CompletionKey", () => {
   it("joins the lesson ID, version, and language", () => {
-    expect(completionKey({ id: "endless-patrol", version: 3 }, "javascript")).toBe(
+    expect(CompletionKey.of({ id: "endless-patrol", version: 3 }, "javascript").value()).toBe(
       "endless-patrol@3:javascript",
     );
+  });
+});
+
+describe("ProgressBook save notices", () => {
+  it("names the lesson version key once a completion is stored", async () => {
+    const { progress, saved } = await progressBook();
+    await progress.markCompleted(skeleton, "javascript");
+    expect(saved).toHaveBeenCalledExactlyOnceWith("progress:wandering-skeleton@1");
+  });
+  it("stays silent when the completion did not reach storage", async () => {
+    const store = await LocalStore.open({ name: "unused", factory: undefined });
+    const saved = vi.fn();
+    await new ProgressBook(store, saved).markCompleted(skeleton, "javascript");
+    expect(saved).not.toHaveBeenCalled();
+  });
+});
+describe("ProgressBook adoption", () => {
+  it("adds completions learned elsewhere without losing local ones", async () => {
+    const { progress } = await progressBook();
+    await progress.markCompleted(skeleton, "javascript");
+    await progress.adopt([CompletionKey.of(skeleton, "python").value()]);
+    expect([...(await progress.completed())].sort()).toEqual([
+      "wandering-skeleton@1:javascript",
+      "wandering-skeleton@1:python",
+    ]);
+  });
+  it("does not announce an adopted completion as a local change", async () => {
+    const { progress, saved } = await progressBook();
+    await progress.adopt([CompletionKey.of(skeleton, "python").value()]);
+    expect(saved).not.toHaveBeenCalled();
   });
 });

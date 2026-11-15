@@ -1,0 +1,11 @@
+export class PortraitSize {
+  static readonly ROSTER = new PortraitSize(40);
+  static readonly GALLERY_CELL = new PortraitSize(60);
+  static readonly GALLERY_ENTRY = new PortraitSize(80);
+  static readonly DEFAULT = new PortraitSize(112);
+  static readonly BOT_PAGE = new PortraitSize(160);
+  private constructor(private readonly side: number) {}
+  pixels(): number {
+    return this.side;
+  }
+}

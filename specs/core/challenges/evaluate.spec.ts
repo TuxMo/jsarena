@@ -1,5 +1,5 @@
-import { evaluateChallenge } from "@src/core/challenges/evaluate";
-import { HERO_ID } from "@src/core/challenges/objectives";
+import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
+import { Hero } from "@src/core/challenges/objectives";
 import type { Challenge } from "@src/core/challenges/types";
 import type { DecisionResult } from "@src/core/contracts/decision";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
@@ -59,26 +59,26 @@ const strategy = { language: "javascript", source: "code" };
 
 describe("evaluateChallenge", () => {
   it("evaluates every fixture in order", async () => {
-    const run = await evaluateChallenge(
+    const run = await new ChallengeEvaluation(
       { challenge, strategy, appearance },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect(run.results.map((result) => result.fixtureId)).toEqual(["short", "long"]);
   });
 
   it("names each result after its fixture", async () => {
-    const run = await evaluateChallenge(
+    const run = await new ChallengeEvaluation(
       { challenge, strategy, appearance },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect(run.results.map((result) => result.title)).toEqual(["Short hall", "Long hall"]);
   });
 
   it("passes only when every fixture passes", async () => {
-    const run = await evaluateChallenge(
+    const run = await new ChallengeEvaluation(
       { challenge, strategy, appearance },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect([run.passed, run.results.map((result) => result.verdict.passed)]).toEqual([
       false,
       [false, false],
@@ -87,46 +87,46 @@ describe("evaluateChallenge", () => {
 
   it("runs the player's strategy for the hero and lets dummies wait without the sandbox", async () => {
     const runner = runnerReturning(moveEast);
-    await evaluateChallenge({ challenge, strategy, appearance }, runner);
+    await new ChallengeEvaluation({ challenge, strategy, appearance }, runner).run();
     expect(
       runner.decide.mock.calls.every(
-        ([request]) => request.strategy === strategy && request.view.self.id === HERO_ID,
+        ([request]) => request.strategy === strategy && request.view.self.id === Hero.ACTOR.id,
       ),
     ).toBe(true);
   });
 
   it("records a replay with the hero's appearance and language and each dummy's fixed appearance", async () => {
-    const run = await evaluateChallenge(
+    const run = await new ChallengeEvaluation(
       { challenge, strategy, appearance },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect(run.results[0]?.replay.combatants).toEqual([
-      { actorId: HERO_ID, role: "player", appearance, language: "javascript" },
+      { actorId: Hero.ACTOR.id, role: "player", appearance, language: "javascript" },
       { actorId: "bat", role: "dummy", appearance: { seed: 9, generatorVersion: 1 }, name: "Bat" },
     ]);
   });
 
   it("names the lesson and its version in each replay", async () => {
-    const run = await evaluateChallenge(
+    const run = await new ChallengeEvaluation(
       { challenge, strategy, appearance },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect(run.results[1]?.replay.scenario).toEqual({ id: "corridor/long", version: 2 });
   });
 
   it("propagates a stopped run", async () => {
     const runner = { decide: vi.fn().mockRejectedValue(new Error("The run was stopped")) };
-    await expect(evaluateChallenge({ challenge, strategy, appearance }, runner)).rejects.toThrow(
-      "The run was stopped",
-    );
+    await expect(
+      new ChallengeEvaluation({ challenge, strategy, appearance }, runner).run(),
+    ).rejects.toThrow("The run was stopped");
   });
 
   it("reports progress as each fixture finishes", async () => {
     const onFixture = vi.fn();
-    await evaluateChallenge(
+    await new ChallengeEvaluation(
       { challenge, strategy, appearance, onFixture },
       runnerReturning(moveEast),
-    );
+    ).run();
     expect(onFixture.mock.calls.map(([result]) => result.fixtureId)).toEqual(["short", "long"]);
   });
 });

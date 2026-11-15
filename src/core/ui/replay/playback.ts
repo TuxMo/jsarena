@@ -1,91 +1,109 @@
-import { type Replay, type ReplayFrame, replayFrames } from "../../replay/record";
+import type { TurnRecord } from "../../contracts/turn";
+import type { Stage } from "../../renderer/arena-scene";
+import { FramePresentation, type Presentation } from "../../renderer/presentation";
+import { ReplayFrames } from "../../replay/frames";
+import type { Replay, ReplayFrame } from "../../replay/record";
+import { CombatantLanguages } from "../text/languages";
+import { PlaybackSpeed, Position } from "./position";
 
-const STEP_MILLISECONDS = 700;
+export type ReplayEnding = { readonly winnerId: string | undefined };
 
-const ANIMATED_SHARE = 0.8;
+export class Film {
+  private constructor(
+    private readonly source: Replay<unknown>,
+    private readonly frames: readonly ReplayFrame[],
+  ) {}
 
-export const SPEEDS = [1, 2, 4] as const;
+  static of(replay: Replay<unknown>): Film {
+    return new Film(replay, ReplayFrames.of(replay).all());
+  }
 
-export const PLAYBACK_ACTIONS = {
-  restart: "restart",
-  previous: "previous",
-  next: "next",
-  play: "play",
-  pause: "pause",
-  tick: "tick",
-  speed: "speed",
-  load: "load",
-} as const;
+  replay(): Replay<unknown> {
+    return this.source;
+  }
 
-type StepAction = Exclude<
-  (typeof PLAYBACK_ACTIONS)[keyof typeof PLAYBACK_ACTIONS],
-  typeof PLAYBACK_ACTIONS.speed | typeof PLAYBACK_ACTIONS.load
->;
+  shows(replay: Replay<unknown>): boolean {
+    return this.source === replay;
+  }
 
-export type Playback = {
-  readonly replay: Replay<unknown>;
-  readonly frames: readonly ReplayFrame[];
-  readonly index: number;
-  readonly playing: boolean;
-  readonly speed: number;
-};
+  last(): number {
+    return this.frames.length - 1;
+  }
 
-export type PlaybackStart = { readonly replay: Replay<unknown>; readonly autoPlay: boolean };
+  frameAt(index: number): ReplayFrame {
+    return this.frames[index] as ReplayFrame;
+  }
 
-export type PlaybackAction =
-  | { readonly type: StepAction }
-  | { readonly type: typeof PLAYBACK_ACTIONS.speed; readonly speed: number }
-  | ({ readonly type: typeof PLAYBACK_ACTIONS.load } & PlaybackStart);
+  turnsBefore(index: number): TurnRecord[] {
+    const { turns } = this.source;
+    return turns.slice(0, index);
+  }
 
-type ActionOf<Type extends PlaybackAction["type"]> = Extract<PlaybackAction, { type: Type }>;
+  languages(): CombatantLanguages {
+    return new CombatantLanguages(this.source.combatants);
+  }
 
-type Transitions = {
-  readonly [Type in PlaybackAction["type"]]: (
-    playback: Playback,
-    action: ActionOf<Type>,
-  ) => Playback;
-};
+  stage(): Stage {
+    const { initial, combatants } = this.source;
+    return { board: initial.board, combatants };
+  }
 
-const TRANSITIONS: Transitions = {
-  restart: (playback) => ({ ...playback, index: 0 }),
-  previous: (playback) => ({ ...playback, index: Math.max(playback.index - 1, 0) }),
-  next: (playback) => ({ ...playback, index: Math.min(playback.index + 1, lastIndex(playback)) }),
-  play: (playback) => ({ ...playback, index: replayFrom(playback), playing: true }),
-  pause: (playback) => ({ ...playback, playing: false }),
-  tick: (playback) => ({
-    ...playback,
-    index: Math.min(playback.index + 1, lastIndex(playback)),
-    playing: playback.index + 1 < lastIndex(playback),
-  }),
-  speed: (playback, { speed }) => ({ ...playback, speed }),
-  load: (playback, start) => ({ ...startPlayback(start), speed: playback.speed }),
-};
-
-export function startPlayback({ replay, autoPlay }: PlaybackStart): Playback {
-  return { replay, frames: replayFrames(replay), index: 0, playing: autoPlay, speed: 1 };
+  present(
+    frame: ReplayFrame,
+    labels: ReadonlyMap<string, string>,
+    outcome: ReplayEnding | undefined,
+  ): Presentation {
+    const { combatants } = this.source;
+    const ending = outcome === undefined ? {} : { outcome };
+    return FramePresentation.of({ frame, combatants, labels, ...ending }).present();
+  }
 }
 
-export function playbackReducer(playback: Playback, action: PlaybackAction): Playback {
-  const transition = TRANSITIONS[action.type] as (
-    playback: Playback,
-    action: PlaybackAction,
-  ) => Playback;
-  return transition(playback, action);
-}
+export class Playback {
+  private constructor(
+    readonly film: Film,
+    readonly position: Position,
+  ) {}
 
-export function lastIndex(playback: Playback): number {
-  return playback.frames.length - 1;
-}
+  static start(replay: Replay<unknown>, autoPlay: boolean): Playback {
+    return new Playback(Film.of(replay), Position.start(autoPlay, PlaybackSpeed.NORMAL));
+  }
 
-export function stepDelay(speed: number): number {
-  return STEP_MILLISECONDS / speed;
-}
+  loaded(replay: Replay<unknown>, autoPlay: boolean): Playback {
+    return new Playback(Film.of(replay), Position.start(autoPlay, this.speed()));
+  }
 
-export function animationMilliseconds(speed: number): number {
-  return (STEP_MILLISECONDS * ANIMATED_SHARE) / speed;
-}
+  moved(position: Position): Playback {
+    return new Playback(this.film, position);
+  }
 
-function replayFrom(playback: Playback): number {
-  const atEnd = playback.index === lastIndex(playback);
-  return atEnd ? Math.min(1, lastIndex(playback)) : playback.index;
+  frame(): ReplayFrame {
+    return this.film.frameAt(this.position.index);
+  }
+
+  atEnd(): boolean {
+    return this.position.index === this.film.last();
+  }
+
+  canStepBack(): boolean {
+    return this.position.index > 0;
+  }
+
+  canStepForward(): boolean {
+    return this.position.index < this.film.last();
+  }
+
+  isPlaying(): boolean {
+    const { pace } = this.position;
+    return pace.playing;
+  }
+
+  speed(): PlaybackSpeed {
+    const { pace } = this.position;
+    return pace.speed;
+  }
+
+  endingWhenFinished<Ending>(ending: Ending): Ending | undefined {
+    return this.atEnd() ? ending : undefined;
+  }
 }

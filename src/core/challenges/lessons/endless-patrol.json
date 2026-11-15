@@ -1,0 +1,63 @@
+{
+  "id": "endless-patrol",
+  "version": 1,
+  "title": "The Endless Patrol",
+  "concept": "Loops that never make progress",
+  "goal": "Follow the route to the exit, and wait calmly when the way is blocked.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This patrol checks each direction on its route until one is open. It works until the first wall. Run it, see where it stops answering, then make the loop finish.",
+      "hints": [
+        "The patrol freezes on the turn where east is blocked. What happens to the loop on that turn?",
+        "A while loop ends only when its condition becomes false. Does anything inside this loop ever change index?",
+        "Move on to the next direction when the current one is blocked: add index += 1; after the if block."
+      ],
+      "explanation": "When east was blocked, the loop checked east again and again, because index never changed. The loop condition could never become false. Every loop needs something that moves it toward its exit. Here, advancing index lets the patrol try south, and return a wait when nothing is open."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "corridor",
+      "title": "The corridor",
+      "board": ["...#", "##..", "##.E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 12
+    },
+    {
+      "id": "boxed-in",
+      "title": "Boxed in",
+      "board": [".#", "#."],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "stay-responsive"
+      },
+      "roundCap": 4
+    },
+    {
+      "id": "staircase",
+      "title": "The staircase",
+      "board": [".#..", "..#.", "#...", "##.E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 12
+    }
+  ]
+}

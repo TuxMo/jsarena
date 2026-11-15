@@ -1,10 +1,13 @@
-import { type DecisionResult, DIAGNOSTIC_KINDS } from "../../contracts/decision";
-import { faultResult } from "../fault";
+import { type DecisionResult, DiagnosticKind } from "../../contracts/decision";
+import { Fault } from "../fault";
 import type { ResultMessage, RunMessage } from "../protocol";
 import { WorkerConnection } from "./connection";
 
+export interface WorkerFactory {
+  create(): Worker;
+}
 export type WorkerLinkSettings = {
-  readonly createWorker: () => Worker;
+  readonly workers: WorkerFactory;
   readonly startupMilliseconds: number;
   readonly onResult: (message: ResultMessage) => void;
 };
@@ -37,11 +40,11 @@ export class WorkerLink {
 
   unavailable(): DecisionResult {
     const detail = String(this.#settings.startupMilliseconds);
-    return faultResult(DIAGNOSTIC_KINDS.runtimeUnavailable, detail);
+    return Fault.of(DiagnosticKind.RUNTIME_UNAVAILABLE.name, detail).toResult();
   }
 
   #connect(): WorkerConnection {
-    const { createWorker, startupMilliseconds, onResult } = this.#settings;
-    return new WorkerConnection(createWorker(), startupMilliseconds, onResult);
+    const { workers, startupMilliseconds, onResult } = this.#settings;
+    return new WorkerConnection(workers.create(), startupMilliseconds, onResult);
   }
 }

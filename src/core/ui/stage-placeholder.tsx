@@ -1,4 +1,4 @@
-import { EN } from "./locale/en";
+import EN from "./locale/en.json";
 
 export function StagePlaceholder() {
   return (

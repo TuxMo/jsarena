@@ -1,47 +1,49 @@
-import { BOARD_MARGIN, boardLayout, cellCenter } from "@src/core/renderer/layout";
+import { BoardGeometry } from "@src/core/renderer/layout";
 import { describe, expect, it } from "vitest";
 
 const CANVAS = { width: 480, height: 480 };
-
-describe("boardLayout", () => {
+function geometryOf(columns: number, rows: number) {
+  const geometry = BoardGeometry.of({ columns, rows }, CANVAS);
+  return {
+    cellSize: geometry.cellSize(),
+    originX: geometry.origin().x,
+    originY: geometry.origin().y,
+  };
+}
+describe("BoardGeometry.of", () => {
   it("fits an 8 by 8 duel inside the margin with whole-pixel cells", () => {
-    expect(boardLayout({ columns: 8, rows: 8 }, CANVAS)).toEqual({
+    expect(geometryOf(8, 8)).toEqual({
       cellSize: 54,
       originX: 24,
       originY: 24,
     });
   });
-
   it("leaves room for labels above the top row and numbers beside the last column", () => {
-    const layout = boardLayout({ columns: 8, rows: 8 }, CANVAS);
+    const layout = geometryOf(8, 8);
+    const margin = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS).margin();
     expect([
-      layout.originY >= BOARD_MARGIN,
-      CANVAS.width - (layout.originX + 8 * layout.cellSize) >= BOARD_MARGIN,
+      layout.originY >= margin,
+      CANVAS.width - (layout.originX + 8 * layout.cellSize) >= margin,
     ]).toEqual([true, true]);
   });
-
   it("caps cells for small lesson maps and centers the board", () => {
-    expect(boardLayout({ columns: 3, rows: 3 }, CANVAS)).toEqual({
+    expect(geometryOf(3, 3)).toEqual({
       cellSize: 96,
       originX: 96,
       originY: 96,
     });
   });
-
   it("uses the tighter dimension for wide boards", () => {
-    expect(boardLayout({ columns: 6, rows: 5 }, CANVAS)).toEqual({
+    expect(geometryOf(6, 5)).toEqual({
       cellSize: 72,
       originX: 24,
       originY: 60,
     });
   });
 });
-
-describe("cellCenter", () => {
+describe("BoardGeometry.cellCenter", () => {
   it("finds the pixel center of a cell", () => {
-    expect(cellCenter({ x: 2, y: 1 }, { cellSize: 60, originX: 10, originY: 20 })).toEqual({
-      x: 160,
-      y: 110,
-    });
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 159, y: 105 });
   });
 });

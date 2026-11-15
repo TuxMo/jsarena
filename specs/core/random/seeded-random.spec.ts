@@ -47,3 +47,28 @@ describe("SeededRandom", () => {
     expect(() => new SeededRandom(1).pick([])).toThrow(RangeError);
   });
 });
+
+describe("SeededRandom stream independence", () => {
+  it("leaves a stream of the same seed unchanged by any draws from another stream", () => {
+    fc.assert(
+      fc.property(
+        fc.integer(),
+        fc.integer(),
+        fc.integer({ min: 0, max: 200 }),
+        (seed, cosmeticSeed, draws) => {
+          const untouched = sequence(seed, 5);
+          const cosmetic = new SeededRandom(cosmeticSeed);
+          Array.from({ length: draws }, () => cosmetic.nextUint32());
+          expect(sequence(seed, 5)).toEqual(untouched);
+        },
+      ),
+    );
+  });
+  it("repeats its stream for every seed, whatever its length", () => {
+    fc.assert(
+      fc.property(fc.integer(), fc.integer({ min: 0, max: 50 }), (seed, length) => {
+        expect(sequence(seed, length)).toEqual(sequence(seed, length));
+      }),
+    );
+  });
+});

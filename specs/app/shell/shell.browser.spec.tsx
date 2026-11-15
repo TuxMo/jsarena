@@ -2,8 +2,10 @@ import { disposeServices, specServices } from "@specs/helpers/platform/services"
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
-import { createServices, ServicesContext } from "@src/app/services";
-import { MotionProvider } from "@src/app/settings";
+import { AccountProvider } from "@src/app/account/account-context";
+import { MotionProvider } from "@src/app/motion/motion-provider";
+import { ServiceComposer } from "@src/app/services/composer";
+import { ServicesScope } from "@src/app/services/services-scope";
 import { Shell } from "@src/app/shell/shell";
 import { lazy, type ReactElement } from "react";
 import { Link, MemoryRouter, Route, Routes, useSearchParams } from "react-router";
@@ -34,23 +36,26 @@ function Home() {
 }
 
 async function visit(path: string) {
+  const services = await specServices();
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <ServicesContext.Provider value={await specServices()}>
+      <ServicesScope.HERE.context.Provider value={ServicesScope.HERE.held(services)}>
         <MotionProvider>
-          <Routes>
-            <Route element={<Shell />}>
-              <Route index element={<Home />} />
-              <Route path="next" element={<Link to="/">Back home</Link>} />
-              <Route path="learn" element={<h1>Lessons here</h1>} />
-              <Route path="broken" element={<Broken />} />
-              <Route path="loading" element={<Forever />} />
-              <Route path="picky" element={<Picky />} />
-            </Route>
-          </Routes>
-          <Link to="/picky">Picky without the query</Link>
+          <AccountProvider session={services.account}>
+            <Routes>
+              <Route element={<Shell />}>
+                <Route index element={<Home />} />
+                <Route path="next" element={<Link to="/">Back home</Link>} />
+                <Route path="learn" element={<h1>Lessons here</h1>} />
+                <Route path="broken" element={<Broken />} />
+                <Route path="loading" element={<Forever />} />
+                <Route path="picky" element={<Picky />} />
+              </Route>
+            </Routes>
+            <Link to="/picky">Picky without the query</Link>
+          </AccountProvider>
         </MotionProvider>
-      </ServicesContext.Provider>
+      </ServicesScope.HERE.context.Provider>
     </MemoryRouter>,
   );
 }
@@ -82,7 +87,7 @@ describe("Shell", () => {
   });
 
   it("warns when saves are off", async () => {
-    const services = await createServices({ indexedDB: undefined });
+    const services = await new ServiceComposer({ indexedDB: undefined }).compose();
     await renderInApp(<Shell />, { services });
     await expect.element(page.getByText(/Saves are off in this browser/)).toBeVisible();
     services.runtimes.dispose();

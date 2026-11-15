@@ -1,115 +1,132 @@
-import { CURRENT_GENERATOR_VERSION } from "../appearance/catalog";
-import { WAIT } from "../contracts/action";
+import { GeneratorVersion } from "../appearance/catalog";
+import { ActionType } from "../contracts/action";
 import type { AppearanceIdentity } from "../contracts/appearance";
-import { DECISION_KINDS } from "../contracts/decision";
+import { DecisionKind, type DecisionResult } from "../contracts/decision";
+import type { ArenaState } from "../contracts/state";
 import type { Strategy } from "../contracts/strategy";
-import { type Decider, runMatch } from "../engine/match/loop";
-import { createArena, DEFAULT_RULES } from "../engine/match/setup";
-import { COMBATANT_ROLES, type Combatant, createReplay, type Replay } from "../replay/record";
-import { type StrategyRuntime, strategyDecider } from "../sandbox/strategy";
-import { HERO_ID, objectiveReferee } from "./objectives";
+import { type Decider, Match, type MatchRecord } from "../engine/match/loop";
+import { ArenaRules, ArenaSetup } from "../engine/match/setup";
+import { type Combatant, CombatantRole, type Replay, ReplayBuilder } from "../replay/record";
+import { StrategyDecider, type StrategyRuntime } from "../sandbox/strategy";
+import { Hero, ObjectiveReferees } from "./objectives";
 import type { Challenge, ChallengeFixture, ChallengeVerdict } from "./types";
-
-const PLAYER_TEAM = "player";
-const HAUNT_TEAM = "haunt";
-const FIXTURE_SEED = 1;
-
 export type FixtureResult = {
   readonly fixtureId: string;
   readonly title: string;
   readonly verdict: ChallengeVerdict;
   readonly replay: Replay<ChallengeVerdict>;
 };
-
 export type ChallengeRun = { readonly passed: boolean; readonly results: readonly FixtureResult[] };
-
 export type ChallengeAttempt = {
   readonly challenge: Challenge;
   readonly strategy: Strategy;
   readonly appearance: AppearanceIdentity;
   readonly onFixture?: (result: FixtureResult) => void;
 };
-
-const waiting: Decider = {
-  decide: async () => ({ decision: { kind: DECISION_KINDS.action, action: WAIT }, logs: [] }),
-};
-
-export async function evaluateChallenge(
-  attempt: ChallengeAttempt,
-  runtime: StrategyRuntime,
-): Promise<ChallengeRun> {
-  const results: FixtureResult[] = [];
-  for (const fixture of attempt.challenge.fixtures) {
-    results.push(await reportedFixture(attempt, fixture, runtime));
+class WaitingDecider implements Decider {
+  async decide(): Promise<DecisionResult> {
+    const action = { type: ActionType.WAIT.name };
+    return { decision: { kind: DecisionKind.ACTION.name, action }, logs: [] };
   }
-  return { passed: results.every((result) => result.verdict.passed), results };
 }
-
-async function reportedFixture(
-  attempt: ChallengeAttempt,
-  fixture: ChallengeFixture,
-  runtime: StrategyRuntime,
-): Promise<FixtureResult> {
-  const result = await evaluateFixture(attempt, fixture, runtime);
-  attempt.onFixture?.(result);
-  return result;
+class FixtureDummies {
+  private static readonly TEAM = "haunt";
+  constructor(private readonly dummies: ChallengeFixture["dummies"]) {}
+  placements() {
+    return this.dummies.map(({ id, position, health }) => ({
+      id,
+      team: FixtureDummies.TEAM,
+      position,
+      health,
+    }));
+  }
+  deciders(): (readonly [string, Decider])[] {
+    return this.dummies.map((dummy) => [dummy.id, new WaitingDecider()] as const);
+  }
+  combatants(): Combatant[] {
+    return this.dummies.map((dummy) => ({
+      actorId: dummy.id,
+      role: CombatantRole.DUMMY.name,
+      appearance: {
+        seed: dummy.appearanceSeed,
+        generatorVersion: GeneratorVersion.CURRENT.value(),
+      },
+      name: dummy.name,
+    }));
+  }
 }
-
-async function evaluateFixture(
-  attempt: ChallengeAttempt,
-  fixture: ChallengeFixture,
-  runtime: StrategyRuntime,
-): Promise<FixtureResult> {
-  const deciders = decidersFor(attempt, fixture, runtime);
-  const referee = objectiveReferee(fixture.objective);
-  const match = await runMatch({ initial: arenaFor(fixture), deciders, referee });
-  const replay = createReplay({
-    scenario: { id: `${attempt.challenge.id}/${fixture.id}`, version: attempt.challenge.version },
-    seed: FIXTURE_SEED,
-    combatants: combatantsOf(attempt, fixture),
-    match,
-  });
-  return { fixtureId: fixture.id, title: fixture.title, verdict: match.verdict, replay };
+class FixtureSetup {
+  private static readonly PLAYER_TEAM = "player";
+  private static readonly SEED = 1;
+  constructor(
+    private readonly attempt: ChallengeAttempt,
+    private readonly fixture: ChallengeFixture,
+  ) {}
+  seed(): number {
+    return FixtureSetup.SEED;
+  }
+  arena(): ArenaState {
+    const { board, hero, roundCap, dummies } = this.fixture;
+    const player = { id: Hero.ACTOR.id, team: FixtureSetup.PLAYER_TEAM, position: hero };
+    const placements = [player, ...new FixtureDummies(dummies).placements()];
+    const rules = ArenaRules.DEFAULT.withRoundCap(roundCap);
+    return new ArenaSetup({
+      board: { rows: board },
+      placements,
+      rules,
+      seed: FixtureSetup.SEED,
+    }).create();
+  }
+  deciders(runtime: StrategyRuntime): Map<string, Decider> {
+    const hero = new StrategyDecider(runtime, this.attempt.strategy);
+    const dummies = new FixtureDummies(this.fixture.dummies).deciders();
+    return new Map<string, Decider>([[Hero.ACTOR.id, hero], ...dummies]);
+  }
+  combatants(): Combatant[] {
+    const { appearance, strategy } = this.attempt;
+    const role = CombatantRole.PLAYER.name;
+    const hero = { actorId: Hero.ACTOR.id, role, appearance, language: strategy.language };
+    return [hero, ...new FixtureDummies(this.fixture.dummies).combatants()];
+  }
 }
-
-function arenaFor(fixture: ChallengeFixture) {
-  const dummies = fixture.dummies.map((dummy) => ({
-    id: dummy.id,
-    team: HAUNT_TEAM,
-    position: dummy.position,
-    health: dummy.health,
-  }));
-  return createArena({
-    board: { rows: fixture.board },
-    placements: [{ id: HERO_ID, team: PLAYER_TEAM, position: fixture.hero }, ...dummies],
-    rules: { ...DEFAULT_RULES, roundCap: fixture.roundCap },
-    seed: FIXTURE_SEED,
-  });
-}
-
-function decidersFor(
-  attempt: ChallengeAttempt,
-  fixture: ChallengeFixture,
-  runtime: StrategyRuntime,
-): Map<string, Decider> {
-  return new Map<string, Decider>([
-    [HERO_ID, strategyDecider(runtime, attempt.strategy)],
-    ...fixture.dummies.map((dummy) => [dummy.id, waiting] as const),
-  ]);
-}
-
-function combatantsOf(attempt: ChallengeAttempt, fixture: ChallengeFixture): Combatant[] {
-  const hero = {
-    actorId: HERO_ID,
-    role: COMBATANT_ROLES.player,
-    appearance: attempt.appearance,
-    language: attempt.strategy.language,
-  };
-  const dummies = fixture.dummies.map((dummy) => ({
-    actorId: dummy.id,
-    role: COMBATANT_ROLES.dummy,
-    appearance: { seed: dummy.appearanceSeed, generatorVersion: CURRENT_GENERATOR_VERSION },
-    name: dummy.name,
-  }));
-  return [hero, ...dummies];
+export class ChallengeEvaluation {
+  constructor(
+    private readonly attempt: ChallengeAttempt,
+    private readonly runtime: StrategyRuntime,
+  ) {}
+  async run(): Promise<ChallengeRun> {
+    const results: FixtureResult[] = [];
+    const { challenge } = this.attempt;
+    for (const fixture of challenge.fixtures) {
+      results.push(await this.reported(fixture));
+    }
+    return this.summary(results);
+  }
+  private summary(results: readonly FixtureResult[]): ChallengeRun {
+    const verdicts = results.map(({ verdict }) => verdict);
+    return { passed: verdicts.every(({ passed }) => passed), results };
+  }
+  private async reported(fixture: ChallengeFixture): Promise<FixtureResult> {
+    const result = await this.evaluate(fixture);
+    this.attempt.onFixture?.(result);
+    return result;
+  }
+  private async evaluate(fixture: ChallengeFixture): Promise<FixtureResult> {
+    const setup = new FixtureSetup(this.attempt, fixture);
+    const referee = ObjectiveReferees.ALL.refereeFor(fixture.objective);
+    const deciders = setup.deciders(this.runtime);
+    const match = await new Match({ initial: setup.arena(), deciders, referee }).run();
+    return this.result(fixture, setup, match);
+  }
+  private result(
+    fixture: ChallengeFixture,
+    setup: FixtureSetup,
+    match: MatchRecord<ChallengeVerdict>,
+  ): FixtureResult {
+    const { challenge } = this.attempt;
+    const scenario = { id: `${challenge.id}/${fixture.id}`, version: challenge.version };
+    const combatants = setup.combatants();
+    const replay = new ReplayBuilder({ scenario, seed: setup.seed(), combatants, match }).build();
+    return { fixtureId: fixture.id, title: fixture.title, verdict: match.verdict, replay };
+  }
 }

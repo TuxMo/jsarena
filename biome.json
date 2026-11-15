@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!docs", "!.kiro"]
+    "includes": ["**", "!docs", "!.kiro", "!**/guest"]
   },
   "formatter": {
     "enabled": true,

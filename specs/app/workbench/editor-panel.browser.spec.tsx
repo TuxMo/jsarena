@@ -2,7 +2,7 @@ import { specController } from "@specs/helpers/game/draft-controller";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { EditorPanel } from "@src/app/workbench/editor-panel";
-import { newDraft } from "@src/core/storage/draft";
+import { LocalDraft } from "@src/core/storage/draft";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -10,11 +10,11 @@ afterEach(unmountAll);
 
 describe("EditorPanel", () => {
   it("explains when an edit would make the strategy too long", async () => {
-    const draft = newDraft(
+    const draft = LocalDraft.fresh(
       { language: "javascript", source: "x".repeat(32 * 1024) },
       { seed: 1, generatorVersion: 1 },
       1,
-    );
+    ).record();
     await render(<EditorPanel controller={specController({ draft })} diagnostic={undefined} />);
     await userEvent.click(page.getByRole("textbox", { name: "Strategy code" }));
     await userEvent.keyboard("{Control>}{End}{/Control}y");

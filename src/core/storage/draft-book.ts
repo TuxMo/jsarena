@@ -1,34 +1,37 @@
 import type { LanguageId } from "../contracts/strategy";
-import { type Draft, readDraft } from "./draft";
+import { DraftKey } from "../versions/draft-key";
+import type { Draft } from "./draft";
 import type { LocalStore } from "./local-store";
-
-const LEARN_PREFIX = "learn:";
-const BATTLE_PREFIX = "battle:";
-
+import type { SavedListener } from "./saved-listener";
+import { LocalDraftShape } from "./shapes/draft";
 export class DraftBook {
   readonly #store: LocalStore;
-
-  constructor(store: LocalStore) {
+  readonly #saved: SavedListener;
+  constructor(store: LocalStore, saved: SavedListener) {
     this.#store = store;
+    this.#saved = saved;
   }
-
-  async learnDraft(challengeId: string, language: LanguageId): Promise<Draft | undefined> {
-    return readDraft(await this.#store.read(learnKey(challengeId, language)));
+  learnDraft(challengeId: string, language: LanguageId): Promise<Draft | undefined> {
+    return this.#read(DraftKey.learn(challengeId, language).value());
   }
-
   saveLearnDraft(challengeId: string, draft: Draft): Promise<boolean> {
-    return this.#store.write(learnKey(challengeId, draft.strategy.language), draft);
+    const { strategy } = draft;
+    return this.#save(DraftKey.learn(challengeId, strategy.language).value(), draft);
   }
-
-  async battleDraft(draftId: string): Promise<Draft | undefined> {
-    return readDraft(await this.#store.read(BATTLE_PREFIX + draftId));
+  battleDraft(draftId: string): Promise<Draft | undefined> {
+    return this.#read(DraftKey.battle(draftId).value());
   }
-
   saveBattleDraft(draftId: string, draft: Draft): Promise<boolean> {
-    return this.#store.write(BATTLE_PREFIX + draftId, draft);
+    return this.#save(DraftKey.battle(draftId).value(), draft);
   }
-}
-
-function learnKey(challengeId: string, language: LanguageId): string {
-  return `${LEARN_PREFIX}${challengeId}:${language}`;
+  async #read(key: string): Promise<Draft | undefined> {
+    return new LocalDraftShape().stored(await this.#store.read(key));
+  }
+  async #save(key: string, draft: Draft): Promise<boolean> {
+    const stored = await this.#store.write(key, draft);
+    if (stored) {
+      this.#saved(key);
+    }
+    return stored;
+  }
 }

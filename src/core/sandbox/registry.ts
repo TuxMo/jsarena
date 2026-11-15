@@ -1,18 +1,21 @@
-import { type DecisionResult, DIAGNOSTIC_KINDS } from "../contracts/decision";
+import { type DecisionResult, DiagnosticKind } from "../contracts/decision";
 import type { LanguageId } from "../contracts/strategy";
 import { CheckedSandbox } from "./checked-sandbox";
-import { faultResult } from "./fault";
-import { DEFAULT_LIMITS } from "./limits";
+import { Fault } from "./fault";
+import { ExecutionLimits } from "./limits";
 import type { SourceSandbox } from "./protocol";
-import type { StrategyRequest, StrategyRuntime } from "./strategy";
+import type { LanguageRuntimes, StrategyRequest } from "./strategy";
 
-export class RuntimeRegistry implements StrategyRuntime {
+export class RuntimeRegistry implements LanguageRuntimes {
   readonly #runtimes: ReadonlyMap<LanguageId, CheckedSandbox>;
 
   constructor(factories: ReadonlyMap<LanguageId, () => SourceSandbox>) {
     const checked = [...factories].map(
       ([language, factory]) =>
-        [language, new CheckedSandbox({ language, factory, limits: DEFAULT_LIMITS })] as const,
+        [
+          language,
+          new CheckedSandbox({ language, factory, limits: ExecutionLimits.DEFAULT }),
+        ] as const,
     );
     this.#runtimes = new Map(checked);
   }
@@ -28,7 +31,7 @@ export class RuntimeRegistry implements StrategyRuntime {
   async decide({ strategy, view }: StrategyRequest): Promise<DecisionResult> {
     const runtime = this.#runtimes.get(strategy.language);
     return runtime === undefined
-      ? faultResult(DIAGNOSTIC_KINDS.unsupportedLanguage, strategy.language)
+      ? Fault.of(DiagnosticKind.UNSUPPORTED_LANGUAGE.name, strategy.language).toResult()
       : runtime.decide({ source: strategy.source, view });
   }
 

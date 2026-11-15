@@ -1,34 +1,34 @@
 import { useMemo } from "react";
-import { bodySvg } from "../appearance/body-layer";
-import { EXPRESSION, type Expression } from "../appearance/catalog";
-import { faceSvg } from "../appearance/face-layer";
-import { generateAppearance } from "../appearance/generator";
+import { BodyLayer } from "../appearance/body-layer";
+import { Expression, type ExpressionName } from "../appearance/expression";
+import { FaceLayer } from "../appearance/face-layer";
+import { AppearanceGenerator } from "../appearance/generator";
 import type { AppearanceIdentity } from "../contracts/appearance";
-import { svgDataUrl } from "../renderer/textures";
-import { EN } from "./locale/en";
-import { describeLook, uiText } from "./text";
-
-export const PORTRAIT_SIZE = 112;
+import { SvgDataUrl } from "../renderer/textures";
+import EN from "./locale/en.json";
+import { PortraitSize } from "./portrait-size";
+import { LookDescriber } from "./text/look";
+import { Template } from "./text/template";
 
 export type MonsterPortraitProps = {
   readonly appearance: AppearanceIdentity;
   readonly name: string;
-  readonly expression?: Expression;
+  readonly expression?: ExpressionName;
   readonly size?: number;
 };
 
 export function MonsterPortrait({
   appearance,
   name,
-  expression = EXPRESSION.neutral,
-  size = PORTRAIT_SIZE,
+  expression = Expression.NEUTRAL.name,
+  size = PortraitSize.DEFAULT.pixels(),
 }: MonsterPortraitProps) {
   const { seed, generatorVersion } = appearance;
   const look = useMemo(
-    () => generateAppearance({ seed, generatorVersion }),
+    () => AppearanceGenerator.CURRENT.generate({ seed, generatorVersion }),
     [seed, generatorVersion],
   );
-  const label = uiText(EN.look.portrait, { name, look: describeLook(look) });
+  const label = new Template(EN.look.portrait).fill({ name, look: new LookDescriber(look).text() });
   return (
     <span
       className="monster-portrait"
@@ -36,8 +36,18 @@ export function MonsterPortrait({
       aria-label={label}
       style={{ width: size, height: size }}
     >
-      <img src={svgDataUrl(bodySvg(look))} alt="" width={size} height={size} />
-      <img src={svgDataUrl(faceSvg(look, expression))} alt="" width={size} height={size} />
+      <img
+        src={new SvgDataUrl(new BodyLayer(look).svg()).text()}
+        alt=""
+        width={size}
+        height={size}
+      />
+      <img
+        src={new SvgDataUrl(new FaceLayer(look).svg(expression)).text()}
+        alt=""
+        width={size}
+        height={size}
+      />
     </span>
   );
 }

@@ -1,31 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-
-export type BudgetCheck = {
-  readonly used: number;
-  readonly limit: number;
-  readonly within: boolean;
-  readonly percent: number;
-};
-
-const BUDGET_FILE = "size-budget.json";
-
-const WHOLE = 100;
-
-export function readBudget(root: string): number {
-  const file = join(root, BUDGET_FILE);
-  if (!existsSync(file)) {
-    throw new Error(`${BUDGET_FILE} is missing`);
+import { BudgetCheck } from "./budget/check.ts";
+export class Budget {
+  private readonly limit: number;
+  constructor(limit: number) {
+    this.limit = limit;
   }
-  const { landingGzipBytes } = JSON.parse(readFileSync(file, "utf8")) as {
-    landingGzipBytes?: unknown;
-  };
-  if (!Number.isInteger(landingGzipBytes) || (landingGzipBytes as number) <= 0) {
-    throw new Error(`${BUDGET_FILE} needs landingGzipBytes as a positive whole number`);
+  check(used: number): BudgetCheck {
+    return new BudgetCheck(used, this.limit);
   }
-  return landingGzipBytes as number;
-}
-
-export function checkBudget(used: number, limit: number): BudgetCheck {
-  return { used, limit, within: used <= limit, percent: Math.round((used / limit) * WHOLE) };
 }

@@ -1,6 +1,6 @@
 import { GoalBar } from "../../app/workspace/goal-bar";
 import type { Lesson } from "../../core/challenges/catalog";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 import { LessonStepper } from "./navigation/lesson-stepper";
 
 export type LessonGoalProps = {

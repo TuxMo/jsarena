@@ -1,7 +1,7 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { ArenaRenderer } from "@src/core/renderer/arena-renderer";
-import { presentFrame } from "@src/core/renderer/presentation";
+import { FramePresentation } from "@src/core/renderer/presentation";
 import type { Combatant } from "@src/core/replay/record";
 import { ArenaCanvas } from "@src/core/ui/replay/arena-canvas";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,11 +14,11 @@ const combatants: Combatant[] = [
 ];
 const state = specArena(["...", ".^E"], [specActor("hero", { x: 0, y: 0 }, { health: 7 })]);
 const stage = { board: state.board, combatants };
-const presentation = presentFrame({
+const presentation = FramePresentation.of({
   frame: { turn: undefined, state },
   combatants,
   labels: new Map([["hero", "You"]]),
-});
+}).present();
 
 describe("ArenaCanvas", () => {
   it("draws the arena into a canvas", async () => {

@@ -18,7 +18,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
     "format": "biome check --write .",
     "lint": "biome ci --error-on-warnings .",
     "test": "vitest run",
@@ -27,7 +27,8 @@
     "size:report": "node scripts/size/report.ts",
     "e2e": "playwright test",
     "check:release": "node scripts/release/check.ts",
-    "quality": "pnpm format && pnpm typecheck && pnpm lint && pnpm coverage"
+    "standards": "node scripts/standards/check.ts",
+    "quality": "pnpm format && pnpm typecheck && pnpm lint && pnpm standards && pnpm coverage"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.1",
@@ -37,7 +38,11 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "better-auth": "1.7.23",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.18",
     "phaser": "4.2.1",
+    "pino": "10.4.0",
     "quickjs-emscripten-core": "0.32.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -46,6 +51,8 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@biomejs/biome": "2.6.6",
+    "@cloudflare/vitest-plugin": "1.8.2",
+    "@cloudflare/workers-types": "5.20261113.1",
     "@playwright/test": "1.65.0",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
@@ -53,10 +60,13 @@
     "@vitejs/plugin-react": "6.3.0",
     "@vitest/browser-playwright": "5.1.0",
     "@vitest/coverage-v8": "5.1.0",
+    "drizzle-kit": "0.31.11",
     "fast-check": "4.10.2",
+    "oxc-parser": "0.158.0",
     "playwright": "1.65.0",
     "typescript": "7.0.2",
     "vite": "8.3.6",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "wrangler": "4.162.0"
   }
 }

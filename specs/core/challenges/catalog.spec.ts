@@ -1,6 +1,6 @@
 import { realSandbox } from "@specs/helpers/platform/sandbox";
-import { CHALLENGES, findChallenge, findLesson, variantFor } from "@src/core/challenges/catalog";
-import { evaluateChallenge } from "@src/core/challenges/evaluate";
+import { Challenges } from "@src/core/challenges/catalog";
+import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
 import type { Challenge, LessonVariant } from "@src/core/challenges/types";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -14,10 +14,10 @@ beforeAll(async () => {
 const appearance = { seed: 3, generatorVersion: 1 };
 
 function evaluate(challenge: Challenge, variant: LessonVariant, source: string) {
-  return evaluateChallenge(
+  return new ChallengeEvaluation(
     { challenge, strategy: { language: variant.language, source }, appearance },
     runtime,
-  );
+  ).run();
 }
 
 const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
@@ -26,7 +26,7 @@ const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "blind-hunter": "attack-rejected",
 };
 
-const VARIANTS = CHALLENGES.flatMap((challenge) =>
+const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
   challenge.variants.map(
     (variant) => [`${challenge.id} in ${variant.language}`, challenge, variant] as const,
   ),
@@ -34,7 +34,7 @@ const VARIANTS = CHALLENGES.flatMap((challenge) =>
 
 describe("challenge catalog", () => {
   it("offers three lessons in order", () => {
-    expect(CHALLENGES.map((challenge) => challenge.id)).toEqual([
+    expect(Challenges.ALL.all().map((challenge) => challenge.id)).toEqual([
       "wandering-skeleton",
       "endless-patrol",
       "blind-hunter",
@@ -42,54 +42,58 @@ describe("challenge catalog", () => {
   });
 
   it("finds a lesson by ID", () => {
-    expect(findChallenge("blind-hunter")?.title).toBe("The Blind Hunter");
+    expect(Challenges.ALL.find("blind-hunter")?.title).toBe("The Blind Hunter");
   });
 
   it("finds nothing for an unknown ID", () => {
-    expect(findChallenge("missing")).toBeUndefined();
+    expect(Challenges.ALL.find("missing")).toBeUndefined();
   });
 
   it("finds a lesson's variant for a language", () => {
-    expect(variantFor(CHALLENGES[0] as Challenge, "javascript")?.language).toBe("javascript");
+    expect(
+      Challenges.ALL.variantFor(Challenges.ALL.all()[0] as Challenge, "javascript")?.language,
+    ).toBe("javascript");
   });
 
   it("finds no variant for a language the lesson has not been written in", () => {
-    expect(variantFor(CHALLENGES[0] as Challenge, "python")).toBeUndefined();
+    expect(
+      Challenges.ALL.variantFor(Challenges.ALL.all()[0] as Challenge, "python"),
+    ).toBeUndefined();
   });
 
   it("finds a lesson together with its variant for a language", () => {
-    const found = findLesson(CHALLENGES, "endless-patrol", "javascript");
+    const found = Challenges.ALL.lesson("endless-patrol", "javascript");
     expect([found?.challenge.id, found?.variant.language]).toEqual([
       "endless-patrol",
       "javascript",
     ]);
   });
   it("finds no lesson without an ID", () => {
-    expect(findLesson(CHALLENGES, undefined, "javascript")).toBeUndefined();
+    expect(Challenges.ALL.lesson(undefined, "javascript")).toBeUndefined();
   });
   it("finds no lesson for an unknown ID", () => {
-    expect(findLesson(CHALLENGES, "missing", "javascript")).toBeUndefined();
+    expect(Challenges.ALL.lesson("missing", "javascript")).toBeUndefined();
   });
   it("finds no lesson that has not been written in the language", () => {
-    const javascriptOnly = CHALLENGES[0] as Challenge;
-    expect(findLesson([javascriptOnly], javascriptOnly.id, "python")).toBeUndefined();
+    const javascriptOnly = Challenges.ALL.all()[0] as Challenge;
+    expect(Challenges.ALL.lesson(javascriptOnly.id, "python")).toBeUndefined();
   });
   it("gives every lesson at least two fixtures, each with its own ID", () => {
     expect(
-      CHALLENGES.map((challenge) => {
+      Challenges.ALL.all().map((challenge) => {
         const ids = challenge.fixtures.map((fixture) => fixture.id);
         return [challenge.id, ids.length >= 2, new Set(ids).size === ids.length];
       }),
-    ).toEqual(CHALLENGES.map((challenge) => [challenge.id, true, true]));
+    ).toEqual(Challenges.ALL.all().map((challenge) => [challenge.id, true, true]));
   });
 
   it("never offers two variants of a lesson in the same language", () => {
     expect(
-      CHALLENGES.map((challenge) => {
+      Challenges.ALL.all().map((challenge) => {
         const languages = challenge.variants.map((variant) => variant.language);
         return [challenge.id, new Set(languages).size === languages.length];
       }),
-    ).toEqual(CHALLENGES.map((challenge) => [challenge.id, true]));
+    ).toEqual(Challenges.ALL.all().map((challenge) => [challenge.id, true]));
   });
 });
 

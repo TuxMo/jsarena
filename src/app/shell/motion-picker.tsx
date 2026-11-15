@@ -1,17 +1,19 @@
-import { MOTION_PREFERENCES, type MotionPreference } from "../../core/storage/settings";
-import { EN } from "../../core/ui/locale/en";
-import { useMotion } from "../settings";
+import { MotionPreferences } from "../../core/storage/settings";
+import EN from "../../core/ui/locale/en.json";
+import { useMotion } from "../motion/use-motion";
+import { SelectedPreference } from "./selected-preference";
 
 export function MotionPicker() {
   const motion = useMotion();
+  const preferences = MotionPreferences.ALL.names();
   return (
     <label className="motion-setting">
       {EN.app.motion}
       <select
-        value={motion.preference}
-        onChange={(event) => motion.choose(event.target.value as MotionPreference)}
+        value={motion.preference()}
+        onChange={(event) => motion.choose(new SelectedPreference(event).name())}
       >
-        {MOTION_PREFERENCES.map((preference) => (
+        {preferences.map((preference) => (
           <option key={preference} value={preference}>
             {EN.app.motionOptions[preference]}
           </option>

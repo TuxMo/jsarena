@@ -1,19 +1,22 @@
 import { fileURLToPath } from "node:url";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 const BROWSER_SPECS = "specs/**/*.browser.spec.{ts,tsx}";
+const WORKER_SPECS = "specs/**/*.worker.spec.ts";
+const ALIASES = {
+  "@src": fileURLToPath(new URL("./src", import.meta.url)),
+  "@specs": fileURLToPath(new URL("./specs", import.meta.url)),
+};
 
 const SLOW_RUNNER_MILLISECONDS = 30_000;
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      "@src": fileURLToPath(new URL("./src", import.meta.url)),
-      "@specs": fileURLToPath(new URL("./specs", import.meta.url)),
-    },
+    alias: ALIASES,
   },
   worker: {
     format: "es",
@@ -46,7 +49,7 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["specs/**/*.spec.{ts,tsx}"],
-          exclude: [BROWSER_SPECS, "specs/journeys/**"],
+          exclude: [BROWSER_SPECS, WORKER_SPECS, "specs/journeys/**"],
         },
       },
       {
@@ -61,6 +64,17 @@ export default defineConfig({
             instances: [{ browser: "chromium" }],
             viewport: { width: 1280, height: 900 },
           },
+        },
+      },
+      {
+        resolve: { alias: ALIASES },
+        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.test.jsonc" } })],
+        test: {
+          name: "worker",
+          include: [WORKER_SPECS],
+          setupFiles: ["specs/helpers/platform/worker-setup.ts"],
+          testTimeout: SLOW_RUNNER_MILLISECONDS,
+          hookTimeout: SLOW_RUNNER_MILLISECONDS,
         },
       },
     ],

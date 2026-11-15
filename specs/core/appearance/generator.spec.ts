@@ -1,8 +1,14 @@
-import { CURRENT_GENERATOR_VERSION, SILHOUETTE_PARTS } from "@src/core/appearance/catalog";
-import { generateAppearance, rerollAppearance } from "@src/core/appearance/generator";
+import { GeneratorVersion } from "@src/core/appearance/catalog";
+import { AppearanceGenerator } from "@src/core/appearance/generator";
+import { Silhouettes } from "@src/core/appearance/silhouette";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+const CURRENT_GENERATOR_VERSION = GeneratorVersion.CURRENT.value();
+const generateAppearance = (identity: { seed: number; generatorVersion: number }) =>
+  AppearanceGenerator.CURRENT.generate(identity);
+const rerollAppearance = (identity: { seed: number; generatorVersion: number }, entropy: number) =>
+  AppearanceGenerator.CURRENT.reroll(identity, entropy);
 const seeds = Array.from({ length: 240 }, (_, index) => index * 7919 + 13);
 
 describe("generateAppearance", () => {
@@ -43,11 +49,11 @@ describe("generateAppearance", () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
         const appearance = generateAppearance({ seed, generatorVersion: 1 });
-        const parts = SILHOUETTE_PARTS[appearance.silhouette];
+        const silhouette = Silhouettes.ALL.find(appearance.silhouette);
         expect([
-          parts.eyes.includes(appearance.eyes),
-          parts.mouths.includes(appearance.mouth),
-          parts.accessories.includes(appearance.accessory),
+          silhouette.eyes().includes(appearance.eyes),
+          silhouette.mouths().includes(appearance.mouth),
+          silhouette.accessories().includes(appearance.accessory),
         ]).toEqual([true, true, true]);
       }),
     );

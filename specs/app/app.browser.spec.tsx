@@ -3,7 +3,8 @@ import { ErrorCatcher } from "@specs/helpers/ui/error-boundary";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
-import { createServices, type Services, useServices } from "@src/app/services";
+import { ServiceComposer } from "@src/app/services/composer";
+import { type Services, useServices } from "@src/app/services/services";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -104,7 +105,7 @@ describe("motion setting", () => {
 
 describe("without local storage", () => {
   it("tells the player that saves are off", async () => {
-    const services = await createServices({ indexedDB: undefined });
+    const services = await new ServiceComposer({ indexedDB: undefined }).compose();
     await visit("/", services);
     await expect
       .element(page.getByText("Saves are off in this browser. Export your strategy to keep it."))
@@ -113,7 +114,7 @@ describe("without local storage", () => {
   });
 
   it("keeps a lesson playable with the code in the editor", async () => {
-    const services = await createServices({ indexedDB: undefined });
+    const services = await new ServiceComposer({ indexedDB: undefined }).compose();
     await visit("/learn/wandering-skeleton", services);
     await expectText(
       page.getByRole("textbox", { name: "Strategy code" }),

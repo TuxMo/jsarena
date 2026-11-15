@@ -1,34 +1,39 @@
 import type { Coordinates } from "../contracts/state";
-
-const MAX_CELL_SIZE = 96;
-
-export const BOARD_MARGIN = 24;
-
 export type BoardSize = { readonly columns: number; readonly rows: number };
-
 export type CanvasSize = { readonly width: number; readonly height: number };
-
-export type BoardLayout = {
-  readonly cellSize: number;
-  readonly originX: number;
-  readonly originY: number;
-};
-
-export function boardLayout(board: BoardSize, canvas: CanvasSize): BoardLayout {
-  const fitted = Math.min(
-    Math.floor((canvas.width - BOARD_MARGIN * 2) / board.columns),
-    Math.floor((canvas.height - BOARD_MARGIN * 2) / board.rows),
-  );
-  const cellSize = Math.min(fitted, MAX_CELL_SIZE);
-  const originX = Math.floor((canvas.width - cellSize * board.columns) / 2);
-  const originY = Math.floor((canvas.height - cellSize * board.rows) / 2);
-  return { cellSize, originX, originY };
-}
-
-export function cellCenter(cell: Coordinates, layout: BoardLayout): Coordinates {
-  const half = layout.cellSize / 2;
-  return {
-    x: layout.originX + cell.x * layout.cellSize + half,
-    y: layout.originY + cell.y * layout.cellSize + half,
-  };
+export class BoardGeometry {
+  private static readonly MARGIN = 24;
+  private static readonly BORDER = BoardGeometry.MARGIN * 2;
+  private static readonly MAX_CELL_SIZE = 96;
+  private constructor(
+    private readonly size: number,
+    private readonly corner: Coordinates,
+  ) {}
+  static of(board: BoardSize, canvas: CanvasSize): BoardGeometry {
+    const columns = Math.floor((canvas.width - BoardGeometry.BORDER) / board.columns);
+    const rows = Math.floor((canvas.height - BoardGeometry.BORDER) / board.rows);
+    const size = Math.min(columns, rows, BoardGeometry.MAX_CELL_SIZE);
+    const x = Math.floor((canvas.width - size * board.columns) / 2);
+    return new BoardGeometry(size, { x, y: Math.floor((canvas.height - size * board.rows) / 2) });
+  }
+  margin(): number {
+    return BoardGeometry.MARGIN;
+  }
+  cellSize(): number {
+    return this.size;
+  }
+  origin(): Coordinates {
+    return this.corner;
+  }
+  cellOrigin(cell: Coordinates): Coordinates {
+    return {
+      x: this.corner.x + cell.x * this.size,
+      y: this.corner.y + cell.y * this.size,
+    };
+  }
+  cellCenter(cell: Coordinates): Coordinates {
+    const half = this.size / 2;
+    const origin = this.cellOrigin(cell);
+    return { x: origin.x + half, y: origin.y + half };
+  }
 }

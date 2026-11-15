@@ -1,44 +1,43 @@
 import type { LanguageId } from "../contracts/strategy";
+import { ProgressKey } from "../versions/progress-key";
+import { CompletedLessons } from "./completed-lessons";
 import type { LocalStore } from "./local-store";
-import { isRecord } from "./validation";
-
-const PROGRESS_KEY = "progress";
-const PROGRESS_SCHEMA_VERSION = 2;
+import type { SavedListener } from "./saved-listener";
 
 export type LessonVersion = { readonly id: string; readonly version: number };
 
-export function completionKey(lesson: LessonVersion, language: LanguageId): string {
-  return `${lesson.id}@${lesson.version}:${language}`;
+export class CompletionKey {
+  private constructor(private readonly text: string) {}
+  static of(lesson: LessonVersion, language: LanguageId): CompletionKey {
+    return new CompletionKey(`${lesson.id}@${lesson.version}:${language}`);
+  }
+  value(): string {
+    return this.text;
+  }
 }
 
 export class ProgressBook {
-  readonly #store: LocalStore;
-  #writes: Promise<boolean> = Promise.resolve(true);
+  readonly #lessons: CompletedLessons;
+  readonly #saved: SavedListener;
 
-  constructor(store: LocalStore) {
-    this.#store = store;
+  constructor(store: LocalStore, saved: SavedListener) {
+    this.#lessons = new CompletedLessons(store);
+    this.#saved = saved;
   }
 
-  async completed(): Promise<ReadonlySet<string>> {
-    const record = await this.#store.read(PROGRESS_KEY);
-    const current =
-      isRecord(record) &&
-      record.schemaVersion === PROGRESS_SCHEMA_VERSION &&
-      Array.isArray(record.completed);
-    const keys = current ? (record.completed as unknown[]) : [];
-    return new Set(keys.filter((key): key is string => typeof key === "string"));
+  completed(): Promise<ReadonlySet<string>> {
+    return this.#lessons.read();
   }
 
-  markCompleted(lesson: LessonVersion, language: LanguageId): Promise<boolean> {
-    this.#writes = this.#writes.then(() => this.#record(completionKey(lesson, language)));
-    return this.#writes;
+  async markCompleted(lesson: LessonVersion, language: LanguageId): Promise<boolean> {
+    const stored = await this.adopt([CompletionKey.of(lesson, language).value()]);
+    if (stored) {
+      this.#saved(ProgressKey.of(lesson).value());
+    }
+    return stored;
   }
 
-  async #record(key: string): Promise<boolean> {
-    const completed = new Set(await this.completed()).add(key);
-    return this.#store.write(PROGRESS_KEY, {
-      schemaVersion: PROGRESS_SCHEMA_VERSION,
-      completed: [...completed],
-    });
+  adopt(keys: readonly string[]): Promise<boolean> {
+    return this.#lessons.adopt(keys);
   }
 }

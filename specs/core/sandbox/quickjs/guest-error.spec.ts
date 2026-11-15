@@ -1,18 +1,18 @@
-import { diagnoseGuestError } from "@src/core/sandbox/quickjs/guest-error";
+import { GuestErrorReport } from "@src/core/sandbox/quickjs/guest-error";
 import { describe, expect, it } from "vitest";
 
-describe("diagnoseGuestError for interpreter limits", () => {
+describe("GuestErrorReport for interpreter limits", () => {
   it.each([
     ["interrupted", "timeout"],
     ["out of memory", "out-of-memory"],
     ["stack overflow", "stack-overflow"],
   ])("maps InternalError %s to %s", (message, kind) => {
     expect(
-      diagnoseGuestError({
+      new GuestErrorReport({
         name: "InternalError",
         message,
         stack: "    at decide (strategy.js:4:1)\n",
-      }),
+      }).diagnostic(),
     ).toEqual({
       kind,
       detail: message,
@@ -20,14 +20,16 @@ describe("diagnoseGuestError for interpreter limits", () => {
   });
 
   it("treats any other InternalError as a runtime error", () => {
-    expect(diagnoseGuestError({ name: "InternalError", message: "too many arguments" })).toEqual({
+    expect(
+      new GuestErrorReport({ name: "InternalError", message: "too many arguments" }).diagnostic(),
+    ).toEqual({
       kind: "runtime-error",
       detail: "InternalError: too many arguments",
     });
   });
 });
 
-describe("diagnoseGuestError for player errors", () => {
+describe("GuestErrorReport for player errors", () => {
   it("labels a parse failure in the strategy as a syntax error with its line", () => {
     const error = {
       name: "SyntaxError",
@@ -35,7 +37,7 @@ describe("diagnoseGuestError for player errors", () => {
       fileName: "strategy.js",
       lineNumber: 7,
     };
-    expect(diagnoseGuestError(error)).toEqual({
+    expect(new GuestErrorReport(error).diagnostic()).toEqual({
       kind: "syntax-error",
       detail: "SyntaxError: expecting ')'",
       line: 7,
@@ -48,7 +50,7 @@ describe("diagnoseGuestError for player errors", () => {
       message: "unexpected token",
       stack: "    at parse (native)\n    at decide (strategy.js:2:10)\n",
     };
-    expect(diagnoseGuestError(error)).toEqual({
+    expect(new GuestErrorReport(error).diagnostic()).toEqual({
       kind: "runtime-error",
       detail: "SyntaxError: unexpected token",
       line: 2,
@@ -58,18 +60,19 @@ describe("diagnoseGuestError for player errors", () => {
   it("takes the line from the first strategy frame of the stack", () => {
     const stack =
       "    at helper (jsarena-prelude.js:9:3)\n    at decide (strategy.js:12:5)\n    at <eval> (strategy.js:20:1)\n";
-    expect(diagnoseGuestError({ name: "TypeError", message: "x is undefined", stack }).line).toBe(
-      12,
-    );
+    expect(
+      new GuestErrorReport({ name: "TypeError", message: "x is undefined", stack }).diagnostic()
+        .line,
+    ).toBe(12);
   });
 
   it("omits the line when no strategy frame is present", () => {
     expect(
-      diagnoseGuestError({
+      new GuestErrorReport({
         name: "TypeError",
         message: "circular",
         stack: "    at stringify (native)\n",
-      }),
+      }).diagnostic(),
     ).toEqual({
       kind: "runtime-error",
       detail: "TypeError: circular",
@@ -77,7 +80,7 @@ describe("diagnoseGuestError for player errors", () => {
   });
 });
 
-describe("diagnoseGuestError for thrown values that are not errors", () => {
+describe("GuestErrorReport for thrown values that are not errors", () => {
   it.each([
     ["a string", "lost", "lost"],
     ["a number", 42, "42"],
@@ -91,7 +94,7 @@ describe("diagnoseGuestError for thrown values that are not errors", () => {
     ],
   ])("describes %s as runtime-error text", (_description, thrown, detail) => {
     void _description;
-    expect(diagnoseGuestError(thrown)).toEqual({ kind: "runtime-error", detail });
+    expect(new GuestErrorReport(thrown).diagnostic()).toEqual({ kind: "runtime-error", detail });
   });
   it("takes the line from the strategy's stack frame when the error came from parsing other text", () => {
     const thrown = {
@@ -101,7 +104,7 @@ describe("diagnoseGuestError for thrown values that are not errors", () => {
       lineNumber: 1,
       stack: "    at parse (native)\n    at decide (strategy.js:4:30)\n",
     };
-    expect(diagnoseGuestError(thrown)).toEqual({
+    expect(new GuestErrorReport(thrown).diagnostic()).toEqual({
       kind: "runtime-error",
       detail: "SyntaxError: unexpected end of JSON",
       line: 4,
@@ -115,6 +118,9 @@ describe("diagnoseGuestError for thrown values that are not errors", () => {
   ])("ignores a line number that is %s", (_name, lineNumber) => {
     void _name;
     const thrown = { name: "Error", message: "odd", fileName: "strategy.js", lineNumber };
-    expect(diagnoseGuestError(thrown)).toEqual({ kind: "runtime-error", detail: "Error: odd" });
+    expect(new GuestErrorReport(thrown).diagnostic()).toEqual({
+      kind: "runtime-error",
+      detail: "Error: odd",
+    });
   });
 });

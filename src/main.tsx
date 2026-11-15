@@ -1,5 +1,5 @@
-import { createServices } from "./app/services";
-import { boot } from "./app/shell/boot";
+import { ServiceComposer } from "./app/services/composer";
+import { Application } from "./app/shell/application";
 import "./app/styles.css";
 
-void boot(document, () => createServices());
+void new Application(document, () => new ServiceComposer().compose()).start();

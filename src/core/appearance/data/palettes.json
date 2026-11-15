@@ -1,0 +1,8 @@
+{
+  "bone": { "body": "#e8e2cf", "shade": "#b9b29b", "outline": "#1b1726", "accent": "#7c5cff" },
+  "ectoplasm": { "body": "#a8f0d6", "shade": "#6cc7a8", "outline": "#102a24", "accent": "#ff7ab8" },
+  "pumpkin": { "body": "#ff9a3c", "shade": "#d96f1c", "outline": "#2a1406", "accent": "#3ddc84" },
+  "moonlight": { "body": "#b8c4ff", "shade": "#8592e0", "outline": "#141a3a", "accent": "#ffd166" },
+  "bog": { "body": "#9ccc65", "shade": "#6e9a3c", "outline": "#1a2610", "accent": "#ff6b6b" },
+  "ember": { "body": "#ff8f7a", "shade": "#d65f4a", "outline": "#2b0d0d", "accent": "#ffe66d" }
+}

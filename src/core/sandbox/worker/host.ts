@@ -1,42 +1,41 @@
-import { type DecisionResult, DIAGNOSTIC_KINDS } from "../../contracts/decision";
-import { faultResult } from "../fault";
-import { MESSAGE_TYPES, type RunMessage, type RunRequest, type SandboxMessage } from "../protocol";
-
-const ENTRY_POINT = "decide";
-
-export type SandboxPort = {
+import { type DecisionResult, DiagnosticKind } from "../../contracts/decision";
+import { Fault } from "../fault";
+import {
+  EntryPoint,
+  MessageType,
+  type RunMessage,
+  type RunRequest,
+  type SandboxMessage,
+} from "../protocol";
+export interface SandboxPort {
   postMessage(message: SandboxMessage): void;
   addEventListener(type: "message", listener: (event: MessageEvent<RunMessage>) => void): void;
-};
-
-export type SourceRunner = { run(request: RunRequest): DecisionResult };
-
-export async function serveSandbox(
-  port: SandboxPort,
-  createRunner: () => Promise<SourceRunner>,
-): Promise<void> {
-  try {
-    listen(port, await createRunner());
-  } catch {
-    port.postMessage({ type: MESSAGE_TYPES.failed });
+}
+export interface SourceRunner {
+  run(request: RunRequest): DecisionResult;
+}
+export class SandboxHost {
+  constructor(private readonly port: SandboxPort) {}
+  async serve(createRunner: () => Promise<SourceRunner>): Promise<void> {
+    try {
+      this.listen(await createRunner());
+    } catch {
+      this.port.postMessage({ type: MessageType.FAILED.name });
+    }
   }
-}
-
-function listen(port: SandboxPort, runner: SourceRunner): void {
-  port.addEventListener("message", ({ data }) => {
-    port.postMessage({
-      type: MESSAGE_TYPES.result,
-      runId: data.runId,
-      result: answer(runner, data.request),
-    });
-  });
-  port.postMessage({ type: MESSAGE_TYPES.ready });
-}
-
-function answer(runner: SourceRunner, request: RunRequest): DecisionResult {
-  try {
-    return runner.run(request);
-  } catch {
-    return faultResult(DIAGNOSTIC_KINDS.invalidResponse, ENTRY_POINT);
+  private listen(runner: SourceRunner): void {
+    this.port.addEventListener("message", ({ data }) => this.reply(runner, data));
+    this.port.postMessage({ type: MessageType.READY.name });
+  }
+  private reply(runner: SourceRunner, message: RunMessage): void {
+    const result = this.answer(runner, message.request);
+    this.port.postMessage({ type: MessageType.RESULT.name, runId: message.runId, result });
+  }
+  private answer(runner: SourceRunner, request: RunRequest): DecisionResult {
+    try {
+      return runner.run(request);
+    } catch {
+      return Fault.of(DiagnosticKind.INVALID_RESPONSE.name, EntryPoint.DECIDE.name).toResult();
+    }
   }
 }

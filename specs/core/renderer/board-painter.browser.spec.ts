@@ -1,18 +1,29 @@
 import { isNear, pixelAt } from "@specs/helpers/ui/canvas";
 import { ArenaRenderer } from "@src/core/renderer/arena-renderer";
-import { ARENA_SIZE } from "@src/core/renderer/arena-scene";
-import { BOARD_COLORS } from "@src/core/renderer/board-painter";
-import { boardLayout } from "@src/core/renderer/layout";
+import { ArenaScene } from "@src/core/renderer/arena-scene";
+import { BoardGeometry } from "@src/core/renderer/layout";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+const BOARD_COLORS = {
+  floor: 0x221c33,
+  wall: 0x4a4064,
+  trap: 0x3d1f2e,
+  spike: 0xff6b6b,
+  door: 0x3ddc84,
+  highlight: 0xffd166,
+} as const;
 const BOARD = { rows: ["..#^E"] };
-const LAYOUT = boardLayout({ columns: 5, rows: 1 }, { width: ARENA_SIZE, height: ARENA_SIZE });
-const CELL = LAYOUT.cellSize;
+const ARENA_SIZE = new ArenaScene().size();
+const GEOMETRY = BoardGeometry.of(
+  { columns: 5, rows: 1 },
+  { width: ARENA_SIZE, height: ARENA_SIZE },
+);
+const CELL = GEOMETRY.cellSize();
 
 function cellPoint(column: number, fractionX: number, fractionY: number): [number, number] {
   return [
-    Math.round(LAYOUT.originX + (column + fractionX) * CELL),
-    Math.round(LAYOUT.originY + fractionY * CELL),
+    Math.round(GEOMETRY.origin().x + (column + fractionX) * CELL),
+    Math.round(GEOMETRY.origin().y + fractionY * CELL),
   ];
 }
 
@@ -39,7 +50,7 @@ function sample(column: number, fractionX: number, fractionY: number): readonly 
   return pixelAt(parent, ...cellPoint(column, fractionX, fractionY));
 }
 
-describe("paintBoard", () => {
+describe("BoardPainter.paintBoard", () => {
   it("paints floor cells in the floor color", () => {
     expect(isNear(sample(0, 0.5, 0.5), BOARD_COLORS.floor, 4)).toBe(true);
   });
@@ -64,7 +75,7 @@ describe("paintBoard", () => {
   });
 });
 
-describe("paintHighlights", () => {
+describe("BoardPainter.paintHighlights", () => {
   it("outlines a highlighted cell", () => {
     const [x, y] = cellPoint(1, 0, 0.4);
     expect(isNear(pixelAt(parent, x + 4, y), BOARD_COLORS.highlight)).toBe(true);

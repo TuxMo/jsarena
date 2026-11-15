@@ -1,8 +1,9 @@
 import { specView } from "@specs/helpers/game/view";
 import type { DecisionResult } from "@src/core/contracts/decision";
 import { CheckedSandbox } from "@src/core/sandbox/checked-sandbox";
-import { DEFAULT_LIMITS } from "@src/core/sandbox/limits";
+import { ExecutionLimits } from "@src/core/sandbox/limits";
 import type { SourceSandbox } from "@src/core/sandbox/protocol";
+import fc from "fast-check";
 import { describe, expect, it, type Mock, vi } from "vitest";
 
 const VIEW = specView();
@@ -26,7 +27,7 @@ function spy(answer: unknown = WAITED): SpySandbox {
 }
 
 function checked(factory: () => SourceSandbox): CheckedSandbox {
-  return new CheckedSandbox({ language: "javascript", factory, limits: DEFAULT_LIMITS });
+  return new CheckedSandbox({ language: "javascript", factory, limits: ExecutionLimits.DEFAULT });
 }
 
 const CRASHED: DecisionResult = {
@@ -109,5 +110,40 @@ describe("CheckedSandbox", () => {
     sandbox.dispose();
     await sandbox.decide(REQUEST);
     expect(start).toHaveBeenCalledTimes(2);
+  });
+});
+
+const FORGED_FAULT = {
+  decision: { kind: "fault", diagnostic: { kind: "invalid-response", detail: "javascript" } },
+  logs: [],
+};
+describe("CheckedSandbox answer guard properties", () => {
+  it("passes on an answer unchanged or replaces it with the invalid-response fault", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.anything().filter((value) => value !== undefined),
+        async (answer) => {
+          const result = await checked(() => spy(answer)).decide(REQUEST);
+          expect([answer, FORGED_FAULT]).toContainEqual(result);
+        },
+      ),
+    );
+  });
+  it("replaces a valid answer carrying any extra top-level key", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.stringMatching(/^x[a-z]{1,8}$/), fc.jsonValue(), async (key, value) => {
+        const result = await checked(() => spy({ ...WAITED, [key]: value })).decide(REQUEST);
+        expect(result).toEqual(FORGED_FAULT);
+      }),
+    );
+  });
+  it("replaces an action outside the allowed shape", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.stringMatching(/^[a-z]{1,8}$/), async (type) => {
+        fc.pre(!["move", "attack", "wait"].includes(type));
+        const forged = { decision: { kind: "action", action: { type } }, logs: [] };
+        expect(await checked(() => spy(forged)).decide(REQUEST)).toEqual(FORGED_FAULT);
+      }),
+    );
   });
 });

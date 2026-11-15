@@ -1,12 +1,16 @@
 export type LanguageId = string;
 
-export const LANGUAGES = {
-  javascript: "javascript",
-} as const;
+export class Language<Name extends string = string> {
+  static readonly JAVASCRIPT = new Language("javascript");
 
-export type KnownLanguage = (typeof LANGUAGES)[keyof typeof LANGUAGES];
+  private constructor(readonly name: Name) {}
 
-export const DEFAULT_LANGUAGE: LanguageId = LANGUAGES.javascript;
+  equals(other: Language): boolean {
+    return this.name === other.name;
+  }
+}
+
+export type KnownLanguageName = typeof Language.JAVASCRIPT.name;
 
 export type Strategy = {
   readonly language: LanguageId;

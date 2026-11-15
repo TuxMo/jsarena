@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { EN } from "./locale/en";
-import { uiText } from "./text";
+import EN from "./locale/en.json";
+import { Template } from "./text/template";
 
 export type PageHeaderProps = { readonly title: string; readonly concept: string };
 
@@ -15,7 +15,7 @@ export function PageHeader({ title, concept }: PageHeaderProps) {
 
 export function PageHeading({ title }: { readonly title: string }) {
   useEffect(() => {
-    document.title = uiText(EN.app.documentTitle, { page: title });
+    document.title = new Template(EN.app.documentTitle).fill({ page: title });
   }, [title]);
   return <h1>{title}</h1>;
 }

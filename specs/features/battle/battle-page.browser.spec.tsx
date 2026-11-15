@@ -1,11 +1,12 @@
+import { disposeLaunched, launch } from "@specs/app/online";
 import { javascript } from "@specs/helpers/platform/sandbox";
 import { disposeServices, specServices } from "@specs/helpers/platform/services";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
-import type { Services } from "@src/app/services";
-import { newDraft } from "@src/core/storage/draft";
-import { exportStrategy } from "@src/core/storage/transfer";
+import type { Services } from "@src/app/services/services";
+import { LocalDraft } from "@src/core/storage/draft";
+import { StrategyExport } from "@src/core/storage/transfer";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -13,6 +14,7 @@ import { page, userEvent } from "vitest/browser";
 afterEach(async () => {
   await unmountAll();
   disposeServices();
+  disposeLaunched();
 });
 
 const RUN_TIMEOUT = { timeout: 30_000 };
@@ -61,11 +63,11 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "walls",
-      newDraft(
+      LocalDraft.fresh(
         javascript("function decide() { return { type: 'move', direction: 'north' }; }"),
         { seed: 5, generatorVersion: 1 },
         1,
-      ),
+      ).record(),
     );
     await openPit("/battle?draft=walls", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -85,7 +87,7 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "legal",
-      newDraft(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openPit("/battle?draft=legal", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -98,11 +100,11 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "walls",
-      newDraft(
+      LocalDraft.fresh(
         javascript("function decide() { return { type: 'move', direction: 'north' }; }"),
         { seed: 5, generatorVersion: 1 },
         1,
-      ),
+      ).record(),
     );
     await openPit("/battle?draft=walls", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -118,7 +120,7 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "passive",
-      newDraft(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openPit("/battle?draft=passive", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -133,13 +135,16 @@ describe("Monster Pit", () => {
       "function decide() { let total = 0; for (let i = 0; i < 300000; i++) total += i; return { type: 'wait' }; }";
     await services.drafts.saveBattleDraft(
       "slow",
-      newDraft(javascript(slow), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript(slow), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openPit("/battle?draft=slow", services);
     await userEvent.click(page.getByRole("radio", { name: /The Lantern Patrol/ }));
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
     await userEvent.click(page.getByRole("button", { name: "Stop" }));
-    await expectText(page.getByRole("status"), /Stopped\. Your code is unchanged\./);
+    await expectText(
+      page.getByRole("main").getByRole("status"),
+      /Stopped\. Your code is unchanged\./,
+    );
   });
 });
 
@@ -181,7 +186,7 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "from-lesson",
-      newDraft(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openPit("/battle?draft=from-lesson&from=wandering-skeleton", services);
     await expect
@@ -194,7 +199,7 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "edit-me",
-      newDraft(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openPit("/battle?draft=edit-me", services);
     await userEvent.click(
@@ -213,7 +218,11 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "elsewhere",
-      newDraft({ language: "cobol", source: "MOVE EAST." }, { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(
+        { language: "cobol", source: "MOVE EAST." },
+        { seed: 5, generatorVersion: 1 },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=elsewhere", services);
     await expectText(page.getByRole("alert"), /This language cannot play here yet/);
@@ -225,16 +234,20 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "elsewhere",
-      newDraft({ language: "cobol", source: "MOVE EAST." }, { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(
+        { language: "cobol", source: "MOVE EAST." },
+        { seed: 5, generatorVersion: 1 },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=elsewhere", services);
     const file = new File(
       [
-        exportStrategy({
+        new StrategyExport({
           name: "Back home",
           strategy: javascript(WAIT),
           appearance: { seed: 1, generatorVersion: 1 },
-        }),
+        }).text(),
       ],
       "s.json",
       { type: "application/json" },
@@ -270,11 +283,11 @@ describe("export and import", () => {
     await openPit();
     const file = new File(
       [
-        exportStrategy({
+        new StrategyExport({
           name: "Imported",
           strategy: javascript(WAIT),
           appearance: { seed: 4242, generatorVersion: 1 },
-        }),
+        }).text(),
       ],
       "strategy.json",
       { type: "application/json" },
@@ -289,18 +302,18 @@ describe("export and import", () => {
     await openPit();
     const file = new File(
       [
-        exportStrategy({
+        new StrategyExport({
           name: "Elsewhere",
           strategy: { language: "cobol", source: "MOVE EAST." },
           appearance: { seed: 1, generatorVersion: 1 },
-        }),
+        }).text(),
       ],
       "s.json",
       { type: "application/json" },
     );
     await userEvent.upload(page.getByLabelText("Import strategy"), file);
     await expectText(
-      page.getByRole("status"),
+      page.getByRole("main").getByRole("status"),
       /That strategy is written in a language this arena cannot run yet\./,
     );
     await expectText(
@@ -317,24 +330,24 @@ describe("export and import", () => {
       page.getByRole("textbox", { name: "Strategy code" }),
       /function decide\(state\)/,
     );
-    expect(page.getByRole("status").element().textContent).toBe("");
+    expect(page.getByRole("main").getByRole("status").element().textContent).toBe("");
   });
 
   it("confirms an import by name", async () => {
     await openPit();
     const file = new File(
       [
-        exportStrategy({
+        new StrategyExport({
           name: "Lantern Trick",
           strategy: javascript(WAIT),
           appearance: { seed: 1, generatorVersion: 1 },
-        }),
+        }).text(),
       ],
       "s.json",
       { type: "application/json" },
     );
     await userEvent.upload(page.getByLabelText("Import strategy"), file);
-    await expectText(page.getByRole("status"), /Imported Lantern Trick\./);
+    await expectText(page.getByRole("main").getByRole("status"), /Imported Lantern Trick\./);
   });
 
   it("explains a file that is not a strategy", async () => {
@@ -343,7 +356,7 @@ describe("export and import", () => {
       page.getByLabelText("Import strategy"),
       new File(["{oops"], "bad.json", { type: "application/json" }),
     );
-    await expectText(page.getByRole("status"), /That file is not valid JSON\./);
+    await expectText(page.getByRole("main").getByRole("status"), /That file is not valid JSON\./);
   });
 });
 
@@ -356,5 +369,24 @@ describe("appearance", () => {
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
     await userEvent.click(page.getByRole("button", { name: "Undo reroll" }));
     expect(portrait.element().getAttribute("aria-label")).toBe(original);
+  });
+});
+
+describe("Monster Pit online actions", () => {
+  it("offers sign-in in place of publishing while signed out", async () => {
+    await openPit();
+    await expect.element(page.getByText("Sign in to publish your monster.")).toBeVisible();
+  });
+  it("offers publishing to a signed-in player", async () => {
+    const { services } = await launch({ hinted: true });
+    await openPit("/battle", services);
+    await expect
+      .element(page.getByRole("button", { name: "Publish monster", exact: true }))
+      .toBeVisible();
+  });
+  it("keeps ranked play on its own tab and asks a signed-out player to sign in", async () => {
+    await openPit();
+    await userEvent.click(page.getByRole("button", { name: "Ranked", exact: true }));
+    await expect.element(page.getByText("Sign in to play ranked battles.")).toBeVisible();
   });
 });

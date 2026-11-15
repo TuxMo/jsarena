@@ -1,6 +1,6 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import type { TurnRecord } from "@src/core/contracts/turn";
-import { presentFrame } from "@src/core/renderer/presentation";
+import { FramePresentation } from "@src/core/renderer/presentation";
 import type { Combatant, ReplayFrame } from "@src/core/replay/record";
 import { describe, expect, it } from "vitest";
 
@@ -30,15 +30,15 @@ function turnOf(events: TurnRecord["events"]): TurnRecord {
 }
 
 function present(frame: ReplayFrame, outcomeWinnerId?: string) {
-  return presentFrame({
+  return FramePresentation.of({
     frame,
     combatants,
     labels,
     ...(outcomeWinnerId === undefined ? {} : { outcome: { winnerId: outcomeWinnerId } }),
-  });
+  }).present();
 }
 
-describe("presentFrame", () => {
+describe("FramePresentation", () => {
   it("shows every combatant at its position with its health, role, and label", () => {
     expect(
       present({ turn: undefined, state }).actors.map((actor) => [
@@ -189,11 +189,11 @@ describe("presentFrame", () => {
   });
 
   it("falls back to the actor ID when no label is given", () => {
-    const unlabeled = presentFrame({
+    const unlabeled = FramePresentation.of({
       frame: { turn: undefined, state },
       combatants,
       labels: new Map(),
-    });
+    }).present();
     expect(unlabeled.actors[1]?.label).toBe("ghost");
   });
 });

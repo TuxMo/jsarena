@@ -1,27 +1,26 @@
 import Phaser from "phaser";
-import { ARENA_SIZE, ArenaScene, type Stage } from "./arena-scene";
+import { ArenaScene, type Stage } from "./arena-scene";
 import type { Presentation } from "./presentation";
-
 export type PresentOptions = { readonly animate: boolean; readonly durationMilliseconds?: number };
-
-export const DEFAULT_TURN_MILLISECONDS = 320;
-
-export class ArenaRenderer {
-  readonly #game: Phaser.Game;
-  readonly #scene: ArenaScene;
-
-  private constructor(game: Phaser.Game, scene: ArenaScene) {
-    this.#game = game;
-    this.#scene = scene;
+export class TurnDuration {
+  static readonly DEFAULT = new TurnDuration(320);
+  private constructor(private readonly value: number) {}
+  milliseconds(): number {
+    return this.value;
   }
-
+}
+export class ArenaRenderer {
+  private constructor(
+    private readonly game: Phaser.Game,
+    private readonly scene: ArenaScene,
+  ) {}
   static async create(parent: HTMLElement): Promise<ArenaRenderer> {
     const scene = new ArenaScene();
     const game = new Phaser.Game({
       type: Phaser.CANVAS,
       parent,
-      width: ARENA_SIZE,
-      height: ARENA_SIZE,
+      width: scene.size(),
+      height: scene.size(),
       transparent: true,
       banner: false,
       audio: { noAudio: true },
@@ -30,26 +29,32 @@ export class ArenaRenderer {
     await scene.ready;
     return new ArenaRenderer(game, scene);
   }
-
   load(stage: Stage): Promise<void> {
-    return this.#scene.stage(stage);
+    return this.scene.stage(stage);
   }
-
   present(presentation: Presentation, options: PresentOptions): Promise<void> {
-    this.#scene.show(presentation, {
-      animate: options.animate,
-      durationMilliseconds: options.durationMilliseconds ?? DEFAULT_TURN_MILLISECONDS,
-    });
+    const { animate, durationMilliseconds } = options;
+    const duration = durationMilliseconds ?? TurnDuration.DEFAULT.milliseconds();
+    this.scene.show(presentation, { animate, durationMilliseconds: duration });
+    return this.#afterRender();
+  }
+  destroy(): Promise<void> {
+    const destroyed = this.#afterDestroy();
+    this.game.destroy(true);
+    return destroyed;
+  }
+  #afterRender(): Promise<void> {
+    const { events } = this.game;
+    const { Events } = Phaser.Core;
     return new Promise((resolve) => {
-      this.#game.events.once(Phaser.Core.Events.POST_RENDER, () => resolve());
+      events.once(Events.POST_RENDER, () => resolve());
     });
   }
-
-  destroy(): Promise<void> {
-    const destroyed = new Promise<void>((resolve) => {
-      this.#game.events.once(Phaser.Core.Events.DESTROY, () => queueMicrotask(resolve));
+  #afterDestroy(): Promise<void> {
+    const { events } = this.game;
+    const { Events } = Phaser.Core;
+    return new Promise((resolve) => {
+      events.once(Events.DESTROY, () => queueMicrotask(resolve));
     });
-    this.#game.destroy(true);
-    return destroyed;
   }
 }

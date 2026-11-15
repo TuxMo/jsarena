@@ -1,9 +1,18 @@
-import { EXPRESSIONS, SVG_SIZE } from "@src/core/appearance/catalog";
-import { faceSvg } from "@src/core/appearance/face-layer";
-import { generateAppearance } from "@src/core/appearance/generator";
+import type { Appearance } from "@src/core/appearance/catalog";
+import { type ExpressionName, Expressions } from "@src/core/appearance/expression";
+import { FaceLayer } from "@src/core/appearance/face-layer";
+import { AppearanceGenerator } from "@src/core/appearance/generator";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+const SVG_SIZE = 64;
+const EXPRESSIONS = Expressions.ALL.names();
+function faceSvg(look: Appearance, expression: ExpressionName): string {
+  return new FaceLayer(look).svg(expression);
+}
+function generateAppearance(identity: { seed: number; generatorVersion: number }): Appearance {
+  return AppearanceGenerator.CURRENT.generate(identity);
+}
 const appearance = generateAppearance({ seed: 8, generatorVersion: 1 });
 
 describe("faceSvg", () => {

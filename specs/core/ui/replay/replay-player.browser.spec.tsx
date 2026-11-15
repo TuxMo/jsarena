@@ -1,7 +1,7 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import type { TurnRecord } from "@src/core/contracts/turn";
-import { createReplay } from "@src/core/replay/record";
+import { ReplayBuilder } from "@src/core/replay/record";
 import { ReplayPlayer } from "@src/core/ui/replay/replay-player";
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -29,7 +29,7 @@ function moveTurn(round: number): TurnRecord {
   };
 }
 
-const replay = createReplay({
+const replay = new ReplayBuilder({
   scenario: { id: "spec", version: 1 },
   seed: 1,
   combatants: [{ actorId: "hero", role: "player", appearance: { seed: 5, generatorVersion: 1 } }],
@@ -39,7 +39,7 @@ const replay = createReplay({
     final: initial,
     verdict: { winnerId: "hero" },
   },
-});
+}).build();
 
 const labels = new Map([["hero", "You"]]);
 function buttonNames(container: HTMLElement): string[] {

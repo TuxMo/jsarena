@@ -1,5 +1,5 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
-import { applyEvent, applyEvents } from "@src/core/engine/turn/reducer";
+import { ArenaReducer } from "@src/core/engine/turn/reducer";
 import { describe, expect, it } from "vitest";
 
 const arena = specArena(
@@ -11,9 +11,9 @@ function actor(state: typeof arena, id: string) {
   return state.actors.find((candidate) => candidate.id === id);
 }
 
-describe("applyEvent", () => {
+describe("ArenaReducer apply", () => {
   it("relocates a moved actor", () => {
-    const next = applyEvent(arena, {
+    const next = new ArenaReducer(arena).apply({
       kind: "moved",
       actorId: "hero",
       direction: "south",
@@ -24,7 +24,7 @@ describe("applyEvent", () => {
   });
 
   it("sets the health reported by a trap", () => {
-    const next = applyEvent(arena, {
+    const next = new ArenaReducer(arena).apply({
       kind: "trap-triggered",
       actorId: "hero",
       cell: { x: 0, y: 0 },
@@ -35,7 +35,7 @@ describe("applyEvent", () => {
   });
 
   it("sets the target's health after an attack, not the attacker's", () => {
-    const next = applyEvent(arena, {
+    const next = new ArenaReducer(arena).apply({
       kind: "attacked",
       actorId: "hero",
       targetId: "ghost",
@@ -46,13 +46,13 @@ describe("applyEvent", () => {
   });
 
   it("marks a defeated actor", () => {
-    expect(actor(applyEvent(arena, { kind: "defeated", actorId: "ghost" }), "ghost")?.status).toBe(
-      "defeated",
-    );
+    expect(
+      actor(new ArenaReducer(arena).apply({ kind: "defeated", actorId: "ghost" }), "ghost")?.status,
+    ).toBe("defeated");
   });
 
   it("marks a faulted actor", () => {
-    const next = applyEvent(arena, {
+    const next = new ArenaReducer(arena).apply({
       kind: "faulted",
       actorId: "hero",
       diagnostic: { kind: "timeout", detail: "slow" },
@@ -76,13 +76,13 @@ describe("applyEvent", () => {
       diagnostic: { kind: "invalid-result", detail: "bad" },
     },
   ] as const)("leaves state untouched for $kind", (event) => {
-    expect(applyEvent(arena, event)).toBe(arena);
+    expect(new ArenaReducer(arena).apply(event)).toBe(arena);
   });
 });
 
-describe("applyEvents", () => {
+describe("ArenaReducer applyAll", () => {
   it("applies events in order", () => {
-    const next = applyEvents(arena, [
+    const next = new ArenaReducer(arena).applyAll([
       { kind: "attacked", actorId: "hero", targetId: "ghost", damage: 2, health: 0 },
       { kind: "defeated", actorId: "ghost" },
     ]);
@@ -90,7 +90,7 @@ describe("applyEvents", () => {
   });
 
   it("does not mutate the original state", () => {
-    applyEvents(arena, [{ kind: "defeated", actorId: "ghost" }]);
+    new ArenaReducer(arena).applyAll([{ kind: "defeated", actorId: "ghost" }]);
     expect(actor(arena, "ghost")?.status).toBe("active");
   });
 });

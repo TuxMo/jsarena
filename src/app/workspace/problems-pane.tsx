@@ -1,7 +1,7 @@
 import type { Diagnostic } from "../../core/contracts/decision";
 import type { LanguageId } from "../../core/contracts/strategy";
 import { DiagnosticPanel } from "../../core/ui/diagnostic-panel";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 
 export type ProblemsPaneProps = {
   readonly diagnostic: Diagnostic | undefined;

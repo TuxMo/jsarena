@@ -33,6 +33,7 @@ class FakeTransaction {
           ? this.#failed()
           : this.#settled(this.behavior === "abort-writes"),
       get: () => this.#settled(false),
+      getAllKeys: () => this.#settled(false),
     };
   }
 

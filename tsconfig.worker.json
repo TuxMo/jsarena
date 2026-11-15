@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": [
+    "src/server",
+    "specs/server",
+    "specs/journeys/harness/worker.ts",
+    "specs/journeys/harness/google-double.ts",
+    "specs/journeys/harness/address.ts",
+    "specs/helpers/platform/network-guard.ts",
+    "specs/helpers/platform/network-guard.worker.spec.ts",
+    "specs/helpers/platform/expected-routes.worker.spec.ts",
+    "specs/helpers/platform/worker-setup.ts",
+    "specs/helpers/platform/cloudflare-globals.d.ts"
+  ],
+  "exclude": []
+}

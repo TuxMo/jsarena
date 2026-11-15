@@ -2,7 +2,7 @@ import { MessageChannel, type MessagePort } from "node:worker_threads";
 import { specView } from "@specs/helpers/game/view";
 import type { DecisionResult } from "@src/core/contracts/decision";
 import type { RunRequest, SandboxMessage } from "@src/core/sandbox/protocol";
-import { type SandboxPort, serveSandbox } from "@src/core/sandbox/worker/host";
+import { SandboxHost, type SandboxPort } from "@src/core/sandbox/worker/host";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const VIEW = specView();
@@ -26,17 +26,17 @@ function nextMessage(port: MessagePort): Promise<SandboxMessage> {
 async function servedPort(run: (request: RunRequest) => DecisionResult): Promise<MessagePort> {
   channel = new MessageChannel();
   const ready = nextMessage(channel.port1);
-  await serveSandbox(channel.port2 as unknown as SandboxPort, async () => ({ run }));
+  await new SandboxHost(channel.port2 as unknown as SandboxPort).serve(async () => ({ run }));
   channel.port2.start();
   await ready;
   return channel.port1;
 }
 
-describe("serveSandbox", () => {
+describe("SandboxHost serve", () => {
   it("announces readiness once the runtime has loaded", async () => {
     channel = new MessageChannel();
     const ready = nextMessage(channel.port1);
-    await serveSandbox(channel.port2 as unknown as SandboxPort, async () => ({
+    await new SandboxHost(channel.port2 as unknown as SandboxPort).serve(async () => ({
       run: () => WAITED,
     }));
     expect(await ready).toEqual({ type: "ready" });
@@ -80,7 +80,7 @@ describe("serveSandbox", () => {
   it("reports that it failed to start when the runtime cannot load", async () => {
     channel = new MessageChannel();
     const first = nextMessage(channel.port1);
-    await serveSandbox(channel.port2 as unknown as SandboxPort, async () => {
+    await new SandboxHost(channel.port2 as unknown as SandboxPort).serve(async () => {
       throw new Error("no wasm");
     });
     expect(await first).toEqual({ type: "failed" });

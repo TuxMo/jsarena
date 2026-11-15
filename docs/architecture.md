@@ -58,7 +58,7 @@ A strategy is `{ language, source }`. Everything that crosses the sandbox bounda
 
 `RuntimeRegistry` maps a language ID to a factory for a `SourceSandbox` (`decide`, `cancel`, `dispose`). A runtime starts the first time a strategy in its language runs.
 
-The registry wraps each language's runtime in a `CheckedSandbox`, which starts it lazily and treats every answer as untrusted. On the main thread it checks the whole `DecisionResult` with `readDecisionResult`: the decision kind, the exact action shape, a known diagnostic kind with bounded detail and a positive line, and logs within the entry and byte limits. An answer that fails is replaced by an `invalid-response` fault, and that runtime is disposed and started fresh on its next use. This matters for runtimes whose guest can reach the worker's own JavaScript (Pyodide can), because such a guest could post a forged message.
+The registry wraps each language's runtime in a `CheckedSandbox`, which starts it lazily and treats every answer as untrusted. On the main thread it checks the whole `DecisionResult` with `ResultReader`: the decision kind, the exact action shape, a known diagnostic kind with bounded detail and a positive line, and logs within the entry and byte limits. An answer that fails is replaced by an `invalid-response` fault, and that runtime is disposed and started fresh on its next use. This matters for runtimes whose guest can reach the worker's own JavaScript (Pyodide can), because such a guest could post a forged message.
 
 A strategy in a language with no runtime faults with the `unsupported-language` diagnostic. An import in such a language is refused before it reaches a draft. A saved draft in such a language still opens, so the player's code is never discarded; the workbench explains the problem and Run stays disabled until a supported strategy replaces it.
 
@@ -69,7 +69,7 @@ Player-facing copy is language-neutral by default. `EN.languageCopy` holds, per 
 ### Adding a runtime
 
 1. Add the language ID to `LANGUAGES` in `core/contracts/strategy.ts`, and an entry to `EN.languageCopy` with its name, its log label, and diagnostic wording that uses the language's own terms.
-2. Put the runtime in its own folder under `core/sandbox/` (for example `core/sandbox/pyodide/`). It implements `SourceRunner.run({ source, view })`, enforces the limits in `core/sandbox/limits.ts` (including `shortenDetail` for error text), and reads the guest's action with `readDecision`. Serve it with `serveSandbox` inside a dedicated Web Worker, so `SandboxClient` gives it the same hard deadline, Stop, and recovery. Never rely on the worker's own checks alone: `CheckedSandbox` re-checks every answer on the main thread.
+2. Put the runtime in its own folder under `core/sandbox/` (for example `core/sandbox/pyodide/`). It implements `SourceRunner.run({ source, view })`, enforces the `ExecutionLimits` in `core/sandbox/limits.ts` (including `ShortenedText` for error text), and reads the guest's action with `DecisionReader`. Serve it with `SandboxHost` inside a dedicated Web Worker, so `SandboxClient` gives it the same hard deadline, Stop, and recovery. Never rely on the worker's own checks alone: `CheckedSandbox` re-checks every answer on the main thread.
 3. Register the factory in `app/services.ts`.
 4. Add an editor grammar to `GRAMMARS` in `core/ui/code-editor.tsx` (optional; without one the editor shows plain text).
 5. Add a `LessonVariant` per lesson. The catalog spec runs every variant's starter and solution through the real runtime.

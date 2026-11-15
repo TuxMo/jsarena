@@ -9,10 +9,10 @@ afterEach(async () => {
 });
 
 function Probe() {
-  const { open, toggle } = useLessonList();
+  const list = useLessonList();
   return (
-    <button type="button" onClick={toggle}>
-      {open ? "open" : "closed"}
+    <button type="button" onClick={() => list.toggle()}>
+      {list.isOpen() ? "open" : "closed"}
     </button>
   );
 }

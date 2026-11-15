@@ -1,7 +1,7 @@
 import { disposeServices, specServices } from "@specs/helpers/platform/services";
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
-import { CHALLENGES } from "@src/core/challenges/catalog";
+import { Challenges } from "@src/core/challenges/catalog";
 import type { Challenge } from "@src/core/challenges/types";
 import { LessonSidebar } from "@src/features/learn/navigation/lesson-sidebar";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 function challengeAt(index: number): Challenge {
-  const challenge = CHALLENGES[index];
+  const challenge = Challenges.ALL.all()[index];
   if (challenge === undefined) {
     throw new Error(`No lesson at ${index}`);
   }
@@ -27,7 +27,7 @@ describe("LessonSidebar", () => {
   it("lists every lesson in order with a link to it", async () => {
     const { container } = await renderInApp(<LessonSidebar currentId={first.id} />);
     const links = [...container.querySelectorAll("a")].map((link) => link.getAttribute("href"));
-    expect(links).toEqual(CHALLENGES.map((challenge) => `/learn/${challenge.id}`));
+    expect(links).toEqual(Challenges.ALL.all().map((challenge) => `/learn/${challenge.id}`));
   });
 
   it("names its navigation the lessons", async () => {

@@ -43,13 +43,14 @@ These record how the copied standards apply to this repository. The standards fi
 - `nodejs.md` references the private `@tuxmo/*` GitHub Packages registry. JS Arena has no private packages; do not add an `.npmrc` or token requirement.
 - `nodejs.md` requires Pino for logging. It applies to server code (for example a Worker API) once one exists. Browser code must not use `console` in production paths.
 - **Owner override of `nodejs.md` colocation:** every spec lives under `specs/`, mirroring the `src/` path of the module it specifies (`src/core/engine/turn/rules.ts` → `specs/core/engine/turn/rules.spec.ts`). Never put specs in `src/`. Never create `test/`, `tests/`, or `__tests__/`.
-- Spec kinds: `*.spec.ts` runs in Node; `*.browser.spec.ts` runs in real Chrome through Vitest browser mode; `specs/journeys/` holds Playwright journeys; `specs/helpers/` holds owner-approved shared builders.
+- Spec kinds: `*.spec.ts` runs in Node; `*.worker.spec.ts` runs in local workerd with local D1 through the Cloudflare Vitest plugin (the `worker` project, with a network guard that fails any connection to a Google or Cloudflare host); `*.browser.spec.ts` runs in real Chrome through Vitest browser mode; `specs/journeys/` holds Playwright journeys, served by a local Worker harness in `specs/journeys/harness/` (a second Worker entry with a Google provider double, configured by `wrangler.journeys.jsonc`, local workerd and local D1 only, never part of the production bundle); `specs/helpers/` holds owner-approved shared builders.
 - Every module with behavior has its own spec file. Type-only and constant-only contract modules have none, because `core.md` forbids tests of trivial constants.
 - Specs import production code through the `@src/` alias and helpers through `@specs/`.
 - Test names describe behavior and never start with "should".
 - `core.md` forbids comments in code. Explanations belong in `docs/`.
 - Where a standard and `docs/PROJECT-RULES.md` appear to conflict, stop and ask the owner. Do not choose silently.
 
+- **Owner rule:** except React function components, all production code is a class abstraction: a class, value object, first-class collection, state object, policy, gateway, or adapter that owns its behavior. React components are valid function abstractions; that never justifies other free functions. Custom React hooks (`use*`) are allowed only as thin bindings that connect React state or effects to a class owning all the logic; a decision or transformation inside a hook is a violation. Model the abstractions before writing code, and drive every one test-first. Free functions, static-helper classes, raw exported constants, and lookup-map type codes are not allowed outside React function components.
 - Size and shape limits in `core.md` apply to every production module, React components and hooks included: methods and components at most 5 executable lines, at most 3 parameters, one level of indentation, no `else`, classes at most 50 lines with at most two instance variables, folders at most 10 files. A component is composed from small, separately specified components and hooks; being a component is never a reason to relax a limit.
 - Coverage thresholds are 100% for lines, branches, functions, and statements. Untested code is either specified or removed.
 
@@ -65,11 +66,13 @@ Never write production code without a failing test that demands it. Browser beha
 
 ## Quality Gate & Verification
 
-Run `pnpm quality` before treating any work as complete: format, typecheck, lint (`--error-on-warnings`), and coverage across the `unit` (Node) and `browser` (Chrome) Vitest projects. Zero warnings, zero errors. Then run `pnpm build` and `pnpm e2e` (Playwright journeys against the production build in installed Chrome). `pnpm check:release` reports release readiness read-only. Do not claim a check passed without running it, and never run the gate in parallel with edits.
+Run `pnpm quality` before treating any work as complete: format, typecheck (`tsconfig.json` for browser and Node code, `tsconfig.worker.json` for `src/server` and worker specs), lint (`--error-on-warnings`), the standards checker (`pnpm standards`), and coverage across the `unit` (Node), `worker` (workerd), and `browser` (Chrome) Vitest projects, merged into one report. Zero warnings, zero errors. Then run `pnpm build` and `pnpm e2e` (Playwright journeys in installed Chrome against the production build served by local workerd with local D1, with the Google provider replaced by a test double). `pnpm check:release` reports release readiness read-only from tracked files; it fails and names what is missing when `docs/release.md` lacks the owner authorization, the production D1 `database_id` is still the placeholder, a credential shape is tracked, or the commit, engine version, and deployment are unrecorded. Deployment steps are manual and owner-authorized (`docs/deployment.md`); no agent performs them. `pnpm standards [path...]` runs the standards checker (default `src` and `scripts`), prints `file:line rule message` per violation of `docs/standards/core.md` and the owner rule, and exits non-zero on any. It runs inside `pnpm quality` (after lint, before coverage) and in the CI `static` job; its only allowlist is `scripts/standards/allowlist/allowlist.json` (exported React components in `.tsx` that render JSX, exported `use*` hooks that call a hook, entry-point files, and Drizzle `sqliteTable(...)` declarations under `src/server/db/schema`). Do not claim a check passed without running it, and never run the gate in parallel with edits.
 
 GitHub Actions runs the same gate on every push and pull request (`.github/workflows/ci.yml`), plus a dependency audit (`security.yml`) and a release-candidate check on tags (`release.yml`). CI uses `pnpm lint` and never `pnpm format` or `pnpm quality`, because those rewrite files and CI must fail on drift. `pnpm size:report` measures `dist/` against `size-budget.json` (landing page gzip budget) and, with a second folder, against the base build; it fails when the landing page is over budget. `pnpm coverage:report` turns the coverage data into `coverage/summary.md` and a single-page `coverage/report.html`, which CI shows in the run summary and in one pull request comment. `specs/journeys/accessibility.spec.ts` runs an axe scan of every page and the states that change the page most, and fails on any finding, whatever its severity. `specs/scripts/workflows.spec.ts` enforces the pipeline policy: every action pinned to a full commit SHA with a version comment, read-only permissions except the pull request comment write, a timeout on every job, Node taken from `.nvmrc`, `--frozen-lockfile`, only existing package scripts, and no secrets, deployments, or `pull_request_target`. Dependabot proposes updates weekly with a 7-day cooldown. A reusable workflow cannot be granted more than its caller allows, so `release.yml` repeats the one write permission `ci.yml` asks for, and says why in a comment; a spec checks this. Release candidates install without any cache (`fresh: true`). `vite.config.ts` gives every spec 30 seconds, because the sandbox and browser specs take 2 to 6 seconds on a slow shared runner. The workflows are also checked by `actionlint` and `zizmor`, which are not project dependencies. Run them from release downloads when you change a workflow. Workflows cannot be run locally: rehearse them by copying the tracked files to an empty directory and running the same commands with `CI=true`.
 
 Commands use Node 26 and pnpm 12. If the shell's default Node is older, prefix commands with the Node 26 path from nvm.
+
+`.kiro/hooks/standards-review-after-task.json` runs after each spec task (`PostTaskExec`): it runs `pnpm standards` on the changed `src` and `scripts` files and instructs the orchestrator not to complete the task until the check is clean and an agent other than the author has reviewed the diff against `docs/standards/core.md` and the Owner rule. Kiro offers no documented way for a post-task hook to block completion, so the second half is an instruction. The gate now enforces the checker on the whole tree on every run; the hook stays as the per-task check on changed files. See `docs/standards-checker.md`.
 
 ### Before handoff, verify:
 
@@ -117,20 +120,49 @@ docs/standards/            # Engineering standards (core.md, nodejs.md)
 src/core/                  # Engine, sandbox, replay, appearance, renderer, challenges, opponents, storage, ui
 src/core/contracts/        # Serializable types shared by every layer: actions, decisions, events, state, view, strategy, turn
 src/core/random/           # Seeded deterministic random generator
-src/core/sandbox/          # Language-neutral runtime registry, checked sandbox, protocol, limits, validator
-src/core/sandbox/worker/   # Worker transport: client, run slot, worker link, connection, host
+src/core/vocabulary/       # VocabularyTerm (a named term that equals only its own kind) and Vocabulary (the terms of one concept: names, termNamed); every named vocabulary extends them
+src/core/guest/            # GuestProgram: joins shared helper text into a guest program
+src/core/**/guest/         # Guest program text (`*.js`) imported with `?raw` and run only in the sandbox; the standards checker and Biome skip every `guest` folder
+src/core/sandbox/          # Language-neutral runtime registry, checked sandbox, protocol, limits, log book, fault, decision and result readers
+src/core/sandbox/worker/   # Worker transport: client, timing, run slot, worker link, connection, host
 src/core/sandbox/quickjs/  # The JavaScript runtime (QuickJS); one folder per language runtime
-src/core/ui/replay/        # Replay player, playback reducer and hook, controls, arena canvas
-src/features/              # learn, battle, gallery pages (features never import each other)
-src/app/                   # Routes, services wiring, settings, shared hooks; no specs in src/
-src/app/shell/             # Boot, page frame, route boundary, loading, landing, not-found, motion picker, media query hook
-src/app/workbench/         # Strategy pieces shared by Learn and Battle: editor panel, monster avatar and dialog, run controls, run toggle, Player API panel
-src/app/workspace/         # Page layout shared by Learn and Battle: goal bar, arena-beside-editor layout, tabbed details drawer, sheet dialog
-specs/                     # All specs, mirroring src/ paths (*.spec.ts, *.browser.spec.ts)
+src/core/ui/replay/        # Replay player, Playback state object and its actions, controls, arena canvas and drawing
+src/core/ui/text/          # Template, event, diagnostic, verdict, look and board describers, language text
+src/core/ui/locale/        # en.json (the English copy, data) and copy.ts (its types)
+src/features/              # learn, battle, gallery, leaderboard, ranked pages (features never import each other; Learn and Battle reach the gallery and ranked features through src/app/online-actions/)
+src/server/                # Worker adapters (Hono, auth, database, logging); imports core only; typechecked by tsconfig.worker.json
+src/server/platform/       # The one Clock, IdSource and SeedSource ports and the per-request composition root (Platform.over: environment, the one Database, and the three sources)
+src/server/problems/       # The one problem catalogue (ProblemCatalogue over three families), HttpStatus, Problem, ApiError.of(code), and the FailureMapper that turns domain exceptions into API errors at the HTTP edge
+src/server/app/access/     # The four access policies (public, optional session, required session, owner only), each holding its guard and built by Access; a route declares one, and it answers with the AccountId principal or refuses
+src/core/problems/         # ProblemCode, the one union of every error code the server sends; the client message table is typed against it
+src/core/shape/            # The one shape combinator set (exact, arrayShape, oneOf, nullable, numberShape, integerShape, stringShape, identifier, Parsed)
+src/core/responses/        # Response shapes for each API area, declared once and used by the server route and the client endpoint
+migrations/                # drizzle-kit SQL migrations for local D1 (config: drizzle.config.ts); generated, then formatted by biome
+src/app/                   # App component and styles; no specs in src/
+src/app/routes/            # AppRoute and RouteParameter (paths), BattleLink and DraftLink, LazyView, PageRoutes
+src/app/scope/             # Scope, Held, Provided, Absent: React context as a class
+src/app/services/          # Services type, ServicesScope, ServiceComposer with AccountParts and SaveParts; Deferred (load a module once, on first use) and DeferredRuntimes keep the sandbox off the landing page
+src/app/motion/            # MotionScope, MotionChoice, MotionSetting, MotionProvider, useMotion
+src/app/state/             # Flag and FlagControls, useFlag
+src/app/draft/             # DraftControls, DraftState (EmptyDraft, ReadyDraft), LoadedDraft, RerollMemory, DraftSender, useDraft
+src/app/run/               # RunState (Idle, Running, Stopped, Failed, Finished), RunLaunch, RunControls, useRun
+src/app/shell/             # Application (boot), page frame, route boundary, loading, landing, not-found, motion picker; media/ holds MediaQuery and its hook, navigation/ holds the header and focus-on-navigate
+src/app/workbench/         # Strategy pieces shared by Learn and Battle: editor panel, run controls, run toggle; confirm/, monster/, player-api/, diagnostic/ and restore/ hold the parts
+src/app/workspace/         # Page layout shared by Learn and Battle: goal bar, arena-beside-editor layout, tabbed details drawer (DrawerPane, DrawerChoice), sheet dialog (ModalDialog)
+src/app/account/           # Account session, sign-in and sign-out, handle prompt, requires-session and requires-handle gates
+src/app/api/               # ApiClient, Endpoint class, failure types, and player-facing error text; endpoints/ holds the typed endpoint definitions
+src/app/remote/            # Remote states (Pending, Failed, Ready), Latest and Turn, useRemote and LoadedRemote for one endpoint, RemoteState to show them; page/ holds usePages, Paged, PageLoader, PageState
+src/app/sync/              # Sync_Service, RecordSet (members plus the pending queue), SyncSession states, import offer, paged reads, backoff; loop/ holds SyncSchedule (timers) and SyncAttempt (one guarded run); progress/ maps lesson completions to per-lesson-version entries; panel/ shows sync status and the import offer; wiring/ passes saved keys to sync; deferred/ holds SyncPort and DeferredSyncService, which loads the sync composition on the first sign-in
+src/app/online-actions/    # Publish and ranked actions shared by Learn and Battle, composed from the gallery and ranked features
+src/app/pages/             # Route adapters that give the gallery, bot page, and leaderboard the shared client and account state
+specs/                     # All specs, mirroring src/ paths (*.spec.ts, *.worker.spec.ts, *.browser.spec.ts)
 specs/helpers/             # Owner-approved shared test builders (not production code), split into ui/, game/, platform/
+specs/app/online.ts        # Builds real services over a scripted server for specs of signed-in app behavior
 specs/journeys/            # Playwright browser journeys
+specs/journeys/harness/    # Journey Worker entry, Google provider double, player helpers (test-only)
 .github/                   # Workflows (ci, security, release) and Dependabot, checked by specs/scripts/workflows.spec.ts
-scripts/                   # Repository tooling, one folder per tool: release/ (check:release), coverage/ (report), size/ (bundle budget report)
+wrangler.jsonc             # Worker configuration for local workerd and local D1 (no deploy)
+scripts/                   # Repository tooling, one folder per tool, each with a one-line entry and a `cli.ts` class that returns the exit code; source/ holds the shared SourceTree walker used by standards/ and boundaries/: release/ (check:release: `check.ts` entry, `tool.ts` ReleaseTool, `facts/`, `checks/` one class per check, `results/`), coverage/ (report: `report.ts` entry, `tool.ts`, `model/`, `markdown/`, `html/`), size/ (bundle budget report: `report.ts` entry, `tool.ts`, `budget/`, `build/`, `markdown/`), standards/ (the standards checker behind `pnpm standards`: syntax/ with kinds/, module/, function/, report/, rules/ with folder/, hook/, limit/, measures/, module/, smell/, allowlist/ with proof/ and document/; design in `docs/standards-checker.md`), boundaries/ (import-boundary, console-ban, and query rules as `BoundaryRules` over `SourceFile`, enforced by `specs/scripts/boundaries/repository.spec.ts` through `SourceScan` over `src/`)
 ```
 
 ## Documentation Rules

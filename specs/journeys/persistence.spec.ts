@@ -104,7 +104,7 @@ test("a strategy can be exported as a file and imported back", async ({ page }, 
   await page.getByRole("textbox", { name: "Strategy code" }).locator(".cm-line").first().click();
   await page.keyboard.type("// changed ");
   await page.getByLabel("Import strategy").setInputFiles(saved);
-  await expect(page.getByRole("status")).toHaveText("Imported My pit strategy.");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("Imported My pit strategy.");
   await expect(page.getByRole("textbox", { name: "Strategy code" })).not.toContainText(
     "// changed",
   );

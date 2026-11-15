@@ -1,5 +1,5 @@
 import { RunToggle } from "../../app/workbench/run-toggle";
-import { EN } from "../../core/ui/locale/en";
+import EN from "../../core/ui/locale/en.json";
 
 export type LessonActionsProps = {
   readonly running: boolean;

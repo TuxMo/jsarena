@@ -1,7 +1,8 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { render, unmountAll } from "@specs/helpers/ui/render";
-import { createReplay, type Replay } from "@src/core/replay/record";
-import type { Playback, PlaybackAction } from "@src/core/ui/replay/playback";
+import { type Replay, ReplayBuilder } from "@src/core/replay/record";
+import type { Playback } from "@src/core/ui/replay/playback";
+import { Next, type PlaybackAction } from "@src/core/ui/replay/playback-actions";
 import { usePlayback } from "@src/core/ui/replay/use-playback";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,7 +19,7 @@ afterEach(async () => {
 const initial = specArena(["...."], [specActor("hero", { x: 0, y: 0 })]);
 
 function replayOf(turnCount: number): Replay<unknown> {
-  return createReplay({
+  return new ReplayBuilder({
     scenario: { id: "spec", version: 1 },
     seed: 1,
     combatants: [],
@@ -34,7 +35,7 @@ function replayOf(turnCount: number): Replay<unknown> {
       final: initial,
       verdict: undefined,
     },
-  });
+  }).build();
 }
 
 type Probe = { playback?: Playback; dispatch?: (action: PlaybackAction) => void };
@@ -59,16 +60,20 @@ describe("usePlayback", () => {
     const probe: Probe = {};
     await render(<Harness replay={replayOf(2)} autoPlay probe={probe} />);
     await act(async () => vi.advanceTimersByTime(700));
-    const middle = probe.playback?.index;
+    const middle = probe.playback?.position.index;
     await act(async () => vi.advanceTimersByTime(700));
-    expect([middle, probe.playback?.index, probe.playback?.playing]).toEqual([1, 2, false]);
+    expect([middle, probe.playback?.position.index, probe.playback?.isPlaying()]).toEqual([
+      1,
+      2,
+      false,
+    ]);
   });
 
   it("stays put when not playing", async () => {
     const probe: Probe = {};
     await render(<Harness replay={replayOf(2)} autoPlay={false} probe={probe} />);
     await act(async () => vi.advanceTimersByTime(2_000));
-    expect(probe.playback?.index).toBe(0);
+    expect(probe.playback?.position.index).toBe(0);
   });
 
   it("starts over when given a different replay", async () => {
@@ -76,9 +81,9 @@ describe("usePlayback", () => {
     const { rerender } = await render(
       <Harness replay={replayOf(2)} autoPlay={false} probe={probe} />,
     );
-    await act(async () => probe.dispatch?.({ type: "next" }));
+    await act(async () => probe.dispatch?.(new Next()));
     const next = replayOf(3);
     await rerender(<Harness replay={next} autoPlay={false} probe={probe} />);
-    expect([probe.playback?.replay, probe.playback?.index]).toEqual([next, 0]);
+    expect([probe.playback?.film.replay(), probe.playback?.position.index]).toEqual([next, 0]);
   });
 });

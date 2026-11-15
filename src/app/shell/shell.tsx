@@ -1,27 +1,28 @@
-import { type RefObject, Suspense, useEffect, useRef } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { EN } from "../../core/ui/locale/en";
-import { ROUTES } from "../routes";
-import { useServices } from "../services";
+import { Suspense, useRef } from "react";
+import { Outlet, useLocation } from "react-router";
+import EN from "../../core/ui/locale/en.json";
+import { LazyView } from "../routes/lazy-view";
+import { useServices } from "../services/services";
 import { Loading } from "./loading";
-import { MotionPicker } from "./motion-picker";
+import { AppHeader } from "./navigation/app-header";
+import { MainRegion } from "./navigation/main-region";
+import { useNavigationFocus } from "./navigation/use-navigation-focus";
 import { RouteBoundary } from "./route-boundary";
-
-const MAIN_ID = "main";
 
 export function Shell() {
   const { storageAvailable } = useServices();
   const { pathname, search } = useLocation();
   const main = useRef<HTMLElement>(null);
-  useFocusOnNavigate(main, pathname);
+  useNavigationFocus(main, pathname);
   return (
     <div className="app">
-      <a className="skip-link" href={`#${MAIN_ID}`}>
+      <a className="skip-link" href={MainRegion.SHELL.anchor()}>
         {EN.app.skip}
       </a>
       <AppHeader />
+      <Suspense fallback={null}>{LazyView.SYNC_PANEL.element()}</Suspense>
       {!storageAvailable && <p className="notice">{EN.app.savesOff}</p>}
-      <main id={MAIN_ID} ref={main} tabIndex={-1}>
+      <main id={MainRegion.SHELL.id()} ref={main} tabIndex={-1}>
         <RouteBoundary key={pathname + search}>
           <Suspense fallback={<Loading text={EN.app.loading} />}>
             <Outlet />
@@ -31,29 +32,4 @@ export function Shell() {
       <footer className="app-footer">{EN.app.footer}</footer>
     </div>
   );
-}
-
-function AppHeader() {
-  return (
-    <header className="app-header">
-      <Link to={ROUTES.home} className="brand">
-        {EN.app.brand}
-      </Link>
-      <nav aria-label={EN.app.navigation}>
-        <NavLink to={ROUTES.learn}>{EN.app.learn}</NavLink>
-        <NavLink to={ROUTES.battle}>{EN.app.battle}</NavLink>
-      </nav>
-      <MotionPicker />
-    </header>
-  );
-}
-
-function useFocusOnNavigate(main: RefObject<HTMLElement | null>, pathname: string): void {
-  const shown = useRef(pathname);
-  useEffect(() => {
-    if (pathname !== shown.current) {
-      shown.current = pathname;
-      main.current?.focus();
-    }
-  }, [main, pathname]);
 }

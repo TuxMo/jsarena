@@ -1,5 +1,7 @@
 import { SPEC_RULES } from "@specs/helpers/game/arena";
-import { createArena } from "@src/core/engine/match/setup";
+import { AppearanceGenerator } from "@src/core/appearance/generator";
+import { ArenaRules, ArenaSetup } from "@src/core/engine/match/setup";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 const placements = [
@@ -8,10 +10,15 @@ const placements = [
 ];
 
 function arenaFor(seed: number) {
-  return createArena({ board: { rows: ["...."] }, placements, rules: SPEC_RULES, seed });
+  return new ArenaSetup({
+    board: { rows: ["...."] },
+    placements,
+    rules: SPEC_RULES,
+    seed,
+  }).create();
 }
 
-describe("createArena", () => {
+describe("ArenaSetup create", () => {
   it("starts before the first round", () => {
     expect(arenaFor(1).round).toBe(0);
   });
@@ -24,12 +31,12 @@ describe("createArena", () => {
   });
 
   it("derives the same turn order from the same seed regardless of placement order", () => {
-    const reversed = createArena({
+    const reversed = new ArenaSetup({
       board: { rows: ["...."] },
       placements: [...placements].reverse(),
       rules: SPEC_RULES,
       seed: 9,
-    });
+    }).create();
     expect(reversed.order).toEqual(arenaFor(9).order);
   });
 
@@ -57,21 +64,80 @@ describe("createArena", () => {
   ])("refuses %s", (_name, invalid) => {
     void _name;
     expect(() =>
-      createArena({ board: { rows: [".#.."] }, placements: invalid, rules: SPEC_RULES, seed: 1 }),
+      new ArenaSetup({
+        board: { rows: [".#.."] },
+        placements: invalid,
+        rules: SPEC_RULES,
+        seed: 1,
+      }).create(),
     ).toThrow(RangeError);
   });
 
   it("refuses a board whose rows differ in width", () => {
     const one = [{ id: "a", team: "x", position: { x: 0, y: 0 } }];
     expect(() =>
-      createArena({ board: { rows: ["....", ".."] }, placements: one, rules: SPEC_RULES, seed: 1 }),
+      new ArenaSetup({
+        board: { rows: ["....", ".."] },
+        placements: one,
+        rules: SPEC_RULES,
+        seed: 1,
+      }).create(),
     ).toThrow(RangeError);
   });
 
   it("refuses an actor that would start with no health", () => {
     const fallen = [{ id: "a", team: "x", position: { x: 0, y: 0 }, health: 0 }];
     expect(() =>
-      createArena({ board: { rows: ["...."] }, placements: fallen, rules: SPEC_RULES, seed: 1 }),
+      new ArenaSetup({
+        board: { rows: ["...."] },
+        placements: fallen,
+        rules: SPEC_RULES,
+        seed: 1,
+      }).create(),
     ).toThrow(RangeError);
+  });
+});
+describe("ArenaRules", () => {
+  it("plays a hundred rounds with ten health, two attack damage, and one trap damage by default", () => {
+    expect(ArenaRules.DEFAULT.settings()).toEqual({
+      startingHealth: 10,
+      attackDamage: 2,
+      trapDamage: 1,
+      roundCap: 100,
+    });
+  });
+  it("reports the default round cap", () => {
+    expect(ArenaRules.DEFAULT.roundCap()).toBe(100);
+  });
+  it("changes only the round cap", () => {
+    expect(ArenaRules.DEFAULT.withRoundCap(12)).toEqual({
+      startingHealth: 10,
+      attackDamage: 2,
+      trapDamage: 1,
+      roundCap: 12,
+    });
+  });
+});
+
+describe("ArenaSetup create properties", () => {
+  const seeds = fc.integer({ min: 0, max: 2 ** 32 - 1 });
+  const identities = fc.record({ seed: seeds, generatorVersion: fc.integer({ min: 0, max: 3 }) });
+  it("derives the same arena from a seed however many appearances were generated before", () => {
+    fc.assert(
+      fc.property(seeds, fc.array(identities, { maxLength: 20 }), (seed, cosmetic) => {
+        const before = arenaFor(seed);
+        for (const identity of cosmetic) {
+          AppearanceGenerator.CURRENT.generate(identity);
+        }
+        expect(arenaFor(seed)).toEqual(before);
+      }),
+    );
+  });
+  it("orders turns as a permutation of the actors for every seed", () => {
+    fc.assert(
+      fc.property(seeds, (seed) => {
+        expect([...arenaFor(seed).order].sort()).toEqual(["hero", "zombie"]);
+      }),
+    );
   });
 });

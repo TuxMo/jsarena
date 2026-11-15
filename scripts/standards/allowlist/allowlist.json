@@ -1,0 +1,8 @@
+{
+  "components": { "path": "\\.tsx$", "name": "^[A-Z][A-Za-z0-9]*$" },
+  "hooks": { "path": "\\.tsx?$", "name": "^use[A-Z][A-Za-z0-9]*$" },
+  "entryPoints": {
+    "path": "^scripts/[a-z]+/(check|report)\\.ts$|^src/main\\.tsx$|^src/core/sandbox/quickjs/worker\\.ts$|^src/server/entry/worker\\.ts$"
+  },
+  "tables": { "path": "^src/server/db/schema/[a-z-]+\\.ts$" }
+}

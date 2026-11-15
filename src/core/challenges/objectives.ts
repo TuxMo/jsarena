@@ -1,113 +1,148 @@
-import { EVENT_KINDS } from "../contracts/event";
-import { ACTOR_STATUSES, type ArenaState, CELL_KINDS } from "../contracts/state";
+import { EventKind } from "../contracts/event";
+import { type ActorState, ActorStatus, type ArenaState, CellKind } from "../contracts/state";
 import type { TurnRecord } from "../contracts/turn";
 import type { Referee } from "../engine/match/loop";
 import { Board } from "../engine/space/board";
-import { requireActor } from "../engine/turn/roster";
-import { CHALLENGE_REASONS, type ChallengeVerdict, OBJECTIVE_KINDS, type Objective } from "./types";
-
-export const HERO_ID = "hero";
+import { Roster } from "../engine/turn/roster";
+import { ChallengeReason, type ChallengeVerdict, type Objective, ObjectiveKind } from "./types";
 
 type ObjectiveRules = Referee<ChallengeVerdict>;
-
-type ObjectiveOf<Kind extends Objective["kind"]> = Extract<Objective, { kind: Kind }>;
-
-type RefereeFactories = {
-  readonly [Kind in Objective["kind"]]: (objective: ObjectiveOf<Kind>) => ObjectiveRules;
-};
-
-export function objectiveReferee(objective: Objective): ObjectiveRules {
-  const factory = REFEREES[objective.kind] as (objective: Objective) => ObjectiveRules;
-  return factory(objective);
+export class Hero {
+  static readonly ACTOR = new Hero("hero");
+  private constructor(readonly id: string) {}
+  owns(actorId: string): boolean {
+    return this.id === actorId;
+  }
 }
-
-const reachExit: ObjectiveRules = {
-  judge: (state, turn) => faultVerdict(state) ?? trapVerdict(turn) ?? exitVerdict(state),
-  conclude: () => failed(CHALLENGE_REASONS.outOfRounds),
-};
-
-const stayResponsive: ObjectiveRules = {
-  judge: (state) => faultVerdict(state) ?? heroDefeatedVerdict(state),
-  conclude: () => passed(CHALLENGE_REASONS.stayedResponsive),
-};
-
-function defeatTargets(targetIds: readonly string[]): ObjectiveRules {
-  return {
-    judge: (state, turn) =>
-      faultVerdict(state) ??
-      rejectionVerdict(turn) ??
-      bystanderVerdict(turn, targetIds) ??
-      defeatedVerdict(state, targetIds),
-    conclude: () =>
-      targetIds.length === 0
-        ? passed(CHALLENGE_REASONS.heldBack)
-        : failed(CHALLENGE_REASONS.targetsRemaining),
-  };
+class ArenaWatch {
+  constructor(private readonly state: ArenaState) {}
+  isFaulted(): boolean {
+    return this.heroStatus() === ActorStatus.FAULTED.name;
+  }
+  isHeroDefeated(): boolean {
+    return this.heroStatus() === ActorStatus.DEFEATED.name;
+  }
+  isHeroOnExit(): boolean {
+    const { position } = this.hero();
+    return new Board(this.state.board).cellAt(position) === CellKind.EXIT.name;
+  }
+  allDefeated(targetIds: readonly string[]): boolean {
+    const defeated = (id: string) => this.actor(id).status === ActorStatus.DEFEATED.name;
+    return targetIds.length > 0 && targetIds.every(defeated);
+  }
+  private heroStatus(): string {
+    return this.hero().status;
+  }
+  private hero(): ActorState {
+    return this.actor(Hero.ACTOR.id);
+  }
+  private actor(actorId: string): ActorState {
+    return new Roster(this.state.actors).require(actorId);
+  }
 }
-
-const REFEREES: RefereeFactories = {
-  [OBJECTIVE_KINDS.reachExit]: () => reachExit,
-  [OBJECTIVE_KINDS.stayResponsive]: () => stayResponsive,
-  [OBJECTIVE_KINDS.defeatTargets]: (objective) => defeatTargets(objective.targetIds),
-};
-
-function defeatedVerdict(
-  state: ArenaState,
-  targetIds: readonly string[],
-): ChallengeVerdict | undefined {
-  const defeated = (id: string) => requireActor(state, id).status === ACTOR_STATUSES.defeated;
-  const done = targetIds.length > 0 && targetIds.every(defeated);
-  return done ? passed(CHALLENGE_REASONS.targetsDefeated) : undefined;
+class TurnWatch {
+  constructor(private readonly turn: TurnRecord) {}
+  sprungTrap(): boolean {
+    return this.heroEvents(EventKind.TRAP_TRIGGERED.name);
+  }
+  hadAttackRejected(): boolean {
+    return this.heroEvents(EventKind.ATTACK_REJECTED.name);
+  }
+  struckOutside(targetIds: readonly string[]): boolean {
+    const { events } = this.turn;
+    return events.some(
+      (event) =>
+        event.kind === EventKind.ATTACKED.name &&
+        Hero.ACTOR.owns(event.actorId) &&
+        !targetIds.includes(event.targetId),
+    );
+  }
+  private heroEvents(kind: string): boolean {
+    const { events } = this.turn;
+    return events.some((event) => event.kind === kind && Hero.ACTOR.owns(event.actorId));
+  }
 }
-
-function heroDefeatedVerdict(state: ArenaState): ChallengeVerdict | undefined {
-  const defeated = requireActor(state, HERO_ID).status === ACTOR_STATUSES.defeated;
-  return defeated ? failed(CHALLENGE_REASONS.heroDefeated) : undefined;
+class ReachExit implements ObjectiveRules {
+  judge(state: ArenaState, turn: TurnRecord): ChallengeVerdict | undefined {
+    const arena = new ArenaWatch(state);
+    return (
+      ChallengeReason.FAULTED.failedIf(arena.isFaulted()) ??
+      ChallengeReason.STEPPED_ON_TRAP.failedIf(new TurnWatch(turn).sprungTrap()) ??
+      ChallengeReason.REACHED_EXIT.passedIf(arena.isHeroOnExit())
+    );
+  }
+  conclude(): ChallengeVerdict {
+    return ChallengeReason.OUT_OF_ROUNDS.failed();
+  }
 }
-
-function bystanderVerdict(
-  turn: TurnRecord,
-  targetIds: readonly string[],
-): ChallengeVerdict | undefined {
-  const struck = turn.events.some(
-    (event) =>
-      event.kind === EVENT_KINDS.attacked &&
-      event.actorId === HERO_ID &&
-      !targetIds.includes(event.targetId),
-  );
-  return struck ? failed(CHALLENGE_REASONS.attackedBystander) : undefined;
+class StayResponsive implements ObjectiveRules {
+  judge(state: ArenaState): ChallengeVerdict | undefined {
+    const arena = new ArenaWatch(state);
+    return (
+      ChallengeReason.FAULTED.failedIf(arena.isFaulted()) ??
+      ChallengeReason.HERO_DEFEATED.failedIf(arena.isHeroDefeated())
+    );
+  }
+  conclude(): ChallengeVerdict {
+    return ChallengeReason.STAYED_RESPONSIVE.passed();
+  }
 }
-
-function faultVerdict(state: ArenaState): ChallengeVerdict | undefined {
-  return requireActor(state, HERO_ID).status === ACTOR_STATUSES.faulted
-    ? failed(CHALLENGE_REASONS.faulted)
-    : undefined;
+class DefeatTargets implements ObjectiveRules {
+  constructor(private readonly targetIds: readonly string[]) {}
+  judge(state: ArenaState, turn: TurnRecord): ChallengeVerdict | undefined {
+    const arena = new ArenaWatch(state);
+    const events = new TurnWatch(turn);
+    return (
+      ChallengeReason.FAULTED.failedIf(arena.isFaulted()) ??
+      ChallengeReason.ATTACK_REJECTED.failedIf(events.hadAttackRejected()) ??
+      ChallengeReason.ATTACKED_BYSTANDER.failedIf(events.struckOutside(this.targetIds)) ??
+      ChallengeReason.TARGETS_DEFEATED.passedIf(arena.allDefeated(this.targetIds))
+    );
+  }
+  conclude(): ChallengeVerdict {
+    return this.targetIds.length === 0
+      ? ChallengeReason.HELD_BACK.passed()
+      : ChallengeReason.TARGETS_REMAINING.failed();
+  }
 }
-
-function trapVerdict(turn: TurnRecord): ChallengeVerdict | undefined {
-  const sprung = turn.events.some(
-    (event) => event.kind === EVENT_KINDS.trapTriggered && event.actorId === HERO_ID,
-  );
-  return sprung ? failed(CHALLENGE_REASONS.steppedOnTrap) : undefined;
+interface Ruling {
+  handles(objective: Objective): boolean;
+  referee(objective: Objective): ObjectiveRules;
 }
-
-function rejectionVerdict(turn: TurnRecord): ChallengeVerdict | undefined {
-  const rejected = turn.events.some(
-    (event) => event.kind === EVENT_KINDS.attackRejected && event.actorId === HERO_ID,
-  );
-  return rejected ? failed(CHALLENGE_REASONS.attackRejected) : undefined;
+class ReachExitRuling implements Ruling {
+  handles(objective: Objective): boolean {
+    return ObjectiveKind.REACH_EXIT.describes(objective);
+  }
+  referee(): ObjectiveRules {
+    return new ReachExit();
+  }
 }
-
-function exitVerdict(state: ArenaState): ChallengeVerdict | undefined {
-  const hero = requireActor(state, HERO_ID);
-  const onExit = new Board(state.board).cellAt(hero.position) === CELL_KINDS.exit;
-  return onExit ? passed(CHALLENGE_REASONS.reachedExit) : undefined;
+class StayResponsiveRuling implements Ruling {
+  handles(objective: Objective): boolean {
+    return ObjectiveKind.STAY_RESPONSIVE.describes(objective);
+  }
+  referee(): ObjectiveRules {
+    return new StayResponsive();
+  }
 }
-
-function passed(reason: ChallengeVerdict["reason"]): ChallengeVerdict {
-  return { passed: true, reason };
+class DefeatTargetsRuling implements Ruling {
+  handles(objective: Objective): boolean {
+    return ObjectiveKind.DEFEAT_TARGETS.describes(objective);
+  }
+  referee(objective: Objective): ObjectiveRules {
+    const { targetIds } = objective as Extract<Objective, { targetIds: unknown }>;
+    return new DefeatTargets(targetIds);
+  }
 }
-
-function failed(reason: ChallengeVerdict["reason"]): ChallengeVerdict {
-  return { passed: false, reason };
+export class ObjectiveReferees {
+  static readonly ALL = new ObjectiveReferees([
+    new ReachExitRuling(),
+    new StayResponsiveRuling(),
+    new DefeatTargetsRuling(),
+  ]);
+  private constructor(private readonly rulings: readonly Ruling[]) {}
+  refereeFor(objective: Objective): ObjectiveRules {
+    const [ruling] = this.rulings.filter((candidate) => candidate.handles(objective));
+    return (ruling as Ruling).referee(objective);
+  }
 }

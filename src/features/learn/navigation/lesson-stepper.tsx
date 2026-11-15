@@ -1,46 +1,28 @@
-import { Link } from "react-router";
-import { lessonPath } from "../../../app/routes";
-import { CHALLENGES } from "../../../core/challenges/catalog";
 import type { Challenge } from "../../../core/challenges/types";
-import { EN } from "../../../core/ui/locale/en";
-import { uiText } from "../../../core/ui/text";
-
+import EN from "../../../core/ui/locale/en.json";
+import { Template } from "../../../core/ui/text/template";
+import { Course } from "./course";
+import { StepLink } from "./step-link";
 export type LessonStepperProps = { readonly challenge: Challenge };
-
-type StepLinkProps = {
-  readonly target: Challenge | undefined;
-  readonly label: string;
-  readonly arrow: string;
-};
-
 export function LessonStepper({ challenge }: LessonStepperProps) {
-  const index = CHALLENGES.indexOf(challenge);
-  const position = uiText(EN.learn.position, { position: index + 1, total: CHALLENGES.length });
+  const course = Course.STANDARD;
+  const position = new Template(EN.learn.position).fill({
+    position: course.positionOf(challenge),
+    total: course.count(),
+  });
   return (
     <div className="lesson-stepper button-row">
       <StepLink
-        target={CHALLENGES[index - 1]}
+        target={course.before(challenge)}
         label={EN.learn.previousStep}
         arrow={EN.learn.previousArrow}
       />
       <span className="pill">{position}</span>
       <StepLink
-        target={CHALLENGES[index + 1]}
+        target={course.after(challenge)}
         label={EN.learn.nextStep}
         arrow={EN.learn.nextArrow}
       />
     </div>
-  );
-}
-
-function StepLink({ target, label, arrow }: StepLinkProps) {
-  return target === undefined ? null : (
-    <Link
-      className="step-link"
-      to={lessonPath(target.id)}
-      aria-label={uiText(label, { title: target.title })}
-    >
-      {arrow}
-    </Link>
   );
 }

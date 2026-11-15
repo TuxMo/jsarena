@@ -1,71 +1,69 @@
 import type { AppearanceIdentity } from "../contracts/appearance";
 import type { Strategy } from "../contracts/strategy";
-import { hasExactKeys, isAppearanceIdentity, isRecord, isStrategy } from "./validation";
-
-export const DRAFT_SCHEMA_VERSION = 2;
-
-const HISTORY_LIMIT = 10;
-const DRAFT_KEYS = ["schemaVersion", "strategy", "appearance", "updatedAt", "history"];
-
+import type { ForkSource } from "../versions/draft";
+export class DraftSchema {
+  static readonly CURRENT = new DraftSchema(2);
+  private constructor(private readonly number: number) {}
+  version(): number {
+    return this.number;
+  }
+}
+export class HistoryLimit {
+  static readonly STANDARD = new HistoryLimit(10);
+  private constructor(private readonly entries: number) {}
+  count(): number {
+    return this.entries;
+  }
+}
 export type Draft = {
   readonly schemaVersion: number;
   readonly strategy: Strategy;
   readonly appearance: AppearanceIdentity;
   readonly updatedAt: number;
   readonly history: readonly Strategy[];
+  readonly forkSource?: ForkSource;
 };
-
-export function newDraft(strategy: Strategy, appearance: AppearanceIdentity, now: number): Draft {
-  return { schemaVersion: DRAFT_SCHEMA_VERSION, strategy, appearance, updatedAt: now, history: [] };
-}
-
-export function editDraft(draft: Draft, source: string, now: number): Draft {
-  return { ...draft, strategy: { ...draft.strategy, source }, updatedAt: now };
-}
-
-export function replaceSource(draft: Draft, source: string, now: number): Draft {
-  return replaceStrategy(draft, { ...draft.strategy, source }, now);
-}
-export function replaceStrategy(draft: Draft, strategy: Strategy, now: number): Draft {
-  if (strategy.language === draft.strategy.language && strategy.source === draft.strategy.source) {
-    return draft;
+export class LocalDraft {
+  readonly #record: Draft;
+  private constructor(record: Draft) {
+    this.#record = record;
   }
-  const history = [draft.strategy, ...draft.history].slice(0, HISTORY_LIMIT);
-  return { ...draft, strategy, history, updatedAt: now };
-}
-
-export function restorePrevious(draft: Draft, now: number): Draft {
-  const [previous, ...older] = draft.history;
-  if (previous === undefined) {
-    return draft;
+  static fresh(strategy: Strategy, appearance: AppearanceIdentity, now: number): LocalDraft {
+    const schemaVersion = DraftSchema.CURRENT.version();
+    return new LocalDraft({ schemaVersion, strategy, appearance, updatedAt: now, history: [] });
   }
-  return { ...draft, strategy: previous, history: older, updatedAt: now };
-}
-
-export function withAppearance(draft: Draft, appearance: AppearanceIdentity, now: number): Draft {
-  return { ...draft, appearance, updatedAt: now };
-}
-
-export function readDraft(value: unknown): Draft | undefined {
-  if (
-    !isRecord(value) ||
-    !hasExactKeys(value, DRAFT_KEYS) ||
-    value.schemaVersion !== DRAFT_SCHEMA_VERSION
-  ) {
-    return undefined;
+  static of(record: Draft): LocalDraft {
+    return new LocalDraft(record);
   }
-  const valid =
-    isStrategy(value.strategy) &&
-    isAppearanceIdentity(value.appearance) &&
-    Number.isFinite(value.updatedAt) &&
-    isHistory(value.history);
-  return valid ? (value as Draft) : undefined;
-}
-
-function isHistory(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length <= HISTORY_LIMIT &&
-    value.every((entry) => isStrategy(entry))
-  );
+  record(): Draft {
+    return this.#record;
+  }
+  edited(source: string, now: number): LocalDraft {
+    const strategy = { ...this.#record.strategy, source };
+    return this.#changed({ strategy }, now);
+  }
+  withSource(source: string, now: number): LocalDraft {
+    return this.withStrategy({ ...this.#record.strategy, source }, now);
+  }
+  withStrategy(strategy: Strategy, now: number): LocalDraft {
+    const { strategy: current, history } = this.#record;
+    const unchanged = strategy.language === current.language && strategy.source === current.source;
+    const kept = [current, ...history].slice(0, HistoryLimit.STANDARD.count());
+    return unchanged ? this : this.#changed({ strategy, history: kept }, now);
+  }
+  restoredPrevious(now: number): LocalDraft {
+    const [previous, ...older] = this.#record.history;
+    return previous === undefined
+      ? this
+      : this.#changed({ strategy: previous, history: older }, now);
+  }
+  withAppearance(appearance: AppearanceIdentity, now: number): LocalDraft {
+    return this.#changed({ appearance }, now);
+  }
+  withFork(forkSource: ForkSource): LocalDraft {
+    return new LocalDraft({ ...this.#record, forkSource });
+  }
+  #changed(changes: Partial<Draft>, now: number): LocalDraft {
+    return new LocalDraft({ ...this.#record, ...changes, updatedAt: now });
+  }
 }

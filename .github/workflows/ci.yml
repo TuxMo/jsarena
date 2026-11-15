@@ -44,6 +44,8 @@ jobs:
         run: pnpm lint
       - name: TypeScript
         run: pnpm typecheck
+      - name: Standards checker, zero violations
+        run: pnpm standards
 
   specs:
     name: Specs and coverage

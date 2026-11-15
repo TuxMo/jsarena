@@ -1,8 +1,8 @@
-import { type ExecutionLimits, LOG_TRUNCATION_MARKER } from "@src/core/sandbox/limits";
-import { LogBook } from "@src/core/sandbox/log-book";
+import { ExecutionLimits } from "@src/core/sandbox/limits";
+import { LogBook, LogMarker } from "@src/core/sandbox/log-book";
 import { describe, expect, it } from "vitest";
 
-const LIMITS: ExecutionLimits = {
+const LIMITS = new ExecutionLimits({
   sourceBytes: 1024,
   memoryBytes: 1024,
   stackBytes: 1024,
@@ -11,7 +11,7 @@ const LIMITS: ExecutionLimits = {
   logEntries: 2,
   logBytes: 10,
   diagnosticCharacters: 60,
-};
+});
 
 function bookWith(lines: readonly string[]): LogBook {
   const book = new LogBook(LIMITS);
@@ -27,25 +27,37 @@ describe("LogBook", () => {
   });
 
   it("replaces lines beyond the entry limit with one truncation marker", () => {
-    expect(bookWith(["a", "b", "c", "d"]).entries()).toEqual(["a", "b", LOG_TRUNCATION_MARKER]);
+    expect(bookWith(["a", "b", "c", "d"]).entries()).toEqual([
+      "a",
+      "b",
+      LogMarker.TRUNCATED.text(),
+    ]);
   });
 
   it("truncates when a line would exceed the byte budget", () => {
-    expect(bookWith(["12345678901"]).entries()).toEqual([LOG_TRUNCATION_MARKER]);
+    expect(bookWith(["12345678901"]).entries()).toEqual([LogMarker.TRUNCATED.text()]);
   });
 
   it("measures the byte budget in UTF-8 bytes, not characters", () => {
     expect(bookWith(["ghost👻"]).entries()).toEqual(["ghost👻"]);
-    expect(bookWith(["ghosts👻👻"]).entries()).toEqual([LOG_TRUNCATION_MARKER]);
+    expect(bookWith(["ghosts👻👻"]).entries()).toEqual([LogMarker.TRUNCATED.text()]);
   });
 
   it("drops everything after truncation, even lines that would fit", () => {
-    expect(bookWith(["12345678901", "ok"]).entries()).toEqual([LOG_TRUNCATION_MARKER]);
+    expect(bookWith(["12345678901", "ok"]).entries()).toEqual([LogMarker.TRUNCATED.text()]);
   });
 
   it("returns a copy that callers cannot use to alter the record", () => {
     const book = bookWith(["kept"]);
     (book.entries() as string[]).push("forged");
     expect(book.entries()).toEqual(["kept"]);
+  });
+});
+describe("LogMarker", () => {
+  it("recognises only the truncation marker text", () => {
+    expect([
+      LogMarker.TRUNCATED.matches(LogMarker.TRUNCATED.text()),
+      LogMarker.TRUNCATED.matches("ok"),
+    ]).toEqual([true, false]);
   });
 });

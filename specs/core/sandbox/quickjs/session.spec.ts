@@ -1,5 +1,5 @@
 import variant from "@jitl/quickjs-wasmfile-release-sync";
-import type { ExecutionLimits } from "@src/core/sandbox/limits";
+import { ExecutionLimits } from "@src/core/sandbox/limits";
 import { LogBook } from "@src/core/sandbox/log-book";
 import { GuestSession } from "@src/core/sandbox/quickjs/session";
 import {
@@ -10,7 +10,7 @@ import {
 } from "quickjs-emscripten-core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
-const LIMITS: ExecutionLimits = {
+const LIMITS = new ExecutionLimits({
   sourceBytes: 4096,
   memoryBytes: 4 * 1024 * 1024,
   stackBytes: 128 * 1024,
@@ -19,7 +19,7 @@ const LIMITS: ExecutionLimits = {
   logEntries: 10,
   logBytes: 200,
   diagnosticCharacters: 60,
-};
+});
 
 let quickjs: QuickJSWASMModule;
 let session: GuestSession;
@@ -68,7 +68,7 @@ describe("GuestSession.evaluate", () => {
 
   it("stops code that outlasts the guest budget once the clock has started", () => {
     const started = openSession();
-    started.startClock(LIMITS.guestMilliseconds);
+    started.startClock(LIMITS.values().guestMilliseconds);
     expect(started.evaluate("while (true) {}", "spec.js")).toMatchObject({
       succeeded: false,
       error: { name: "InternalError", message: "interrupted" },
@@ -77,8 +77,8 @@ describe("GuestSession.evaluate", () => {
 
   it("measures the guest budget from the clock start, not from session creation", async () => {
     const delayed = openSession();
-    await new Promise((resolve) => setTimeout(resolve, LIMITS.guestMilliseconds * 2));
-    delayed.startClock(LIMITS.guestMilliseconds);
+    await new Promise((resolve) => setTimeout(resolve, LIMITS.values().guestMilliseconds * 2));
+    delayed.startClock(LIMITS.values().guestMilliseconds);
     expect(delayed.evaluate("1 + 1", "spec.js")).toEqual({ succeeded: true, value: 2 });
   });
 });

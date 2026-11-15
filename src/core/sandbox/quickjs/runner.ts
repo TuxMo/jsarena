@@ -1,35 +1,31 @@
 import type { QuickJSWASMModule } from "quickjs-emscripten-core";
-import {
-  DECISION_KINDS,
-  type Decision,
-  type DecisionResult,
-  DIAGNOSTIC_KINDS,
-  type Diagnostic,
-} from "../../contracts/decision";
-import { byteLength, type ExecutionLimits, shortenDetail } from "../limits";
+import { type Decision, type DecisionResult, DiagnosticKind } from "../../contracts/decision";
+import { Fault } from "../fault";
+import { type ExecutionLimits, ShortenedText } from "../limits";
 import { LogBook } from "../log-book";
 import type { RunRequest } from "../protocol";
 import type { SourceRunner } from "../worker/host";
-import { diagnoseGuestError, STRATEGY_FILE } from "./guest-error";
-import { invocationDecision } from "./invocation";
-import { HOST_FILE, INVOCATION } from "./prelude";
+import { GuestErrorReport } from "./guest-error";
+import { GuestFile } from "./guest-files";
+import { Invocation } from "./invocation";
+import { HostBinding } from "./prelude";
 import { GuestSession } from "./session";
-
-const NEWLINE = "\n";
-
+import { StrategySource } from "./strategy-source";
 export class GuestRunner implements SourceRunner {
   readonly #quickjs: QuickJSWASMModule;
   readonly #limits: ExecutionLimits;
-
   constructor(quickjs: QuickJSWASMModule, limits: ExecutionLimits) {
     this.#quickjs = quickjs;
     this.#limits = limits;
   }
-
   run(request: RunRequest): DecisionResult {
-    return oversized(request, this.#limits) ?? this.#execute(request);
+    const fits = new StrategySource(request.source).fitsWithin(this.#limits);
+    return fits ? this.#execute(request) : this.#oversized();
   }
-
+  #oversized(): DecisionResult {
+    const { sourceBytes } = this.#limits.values();
+    return Fault.of(DiagnosticKind.SOURCE_TOO_LARGE.name, String(sourceBytes)).toResult();
+  }
   #execute(request: RunRequest): DecisionResult {
     const logBook = new LogBook(this.#limits);
     const session = new GuestSession({ quickjs: this.#quickjs, limits: this.#limits, logBook });
@@ -39,42 +35,26 @@ export class GuestRunner implements SourceRunner {
       session.dispose();
     }
   }
-
   #decide(session: GuestSession, request: RunRequest): Decision {
+    const { guestMilliseconds } = this.#limits.values();
     session.prepare(request.view, this.#limits);
-    session.startClock(this.#limits.guestMilliseconds);
-    const loaded = session.evaluate(request.source, STRATEGY_FILE);
-    const lines = lineCount(request.source);
+    session.startClock(guestMilliseconds);
+    const loaded = session.evaluate(request.source, GuestFile.STRATEGY.name);
     return loaded.succeeded
-      ? this.#invoke(session, lines)
-      : faultFrom(loaded.error, this.#limits, lines);
+      ? this.#invoke(session, request)
+      : this.#faultFrom(loaded.error, request);
   }
-
-  #invoke(session: GuestSession, lines: number): Decision {
-    const evaluation = session.evaluate(INVOCATION, HOST_FILE);
+  #invoke(session: GuestSession, request: RunRequest): Decision {
+    const evaluation = session.evaluate(HostBinding.INVOKE.call(), GuestFile.HOST.name);
     return evaluation.succeeded
-      ? invocationDecision(evaluation.value, this.#limits)
-      : faultFrom(evaluation.error, this.#limits, lines);
+      ? new Invocation(evaluation.value).decision(this.#limits)
+      : this.#faultFrom(evaluation.error, request);
   }
-}
-
-function oversized(request: RunRequest, limits: ExecutionLimits): DecisionResult | undefined {
-  const tooLarge = byteLength(request.source) > limits.sourceBytes;
-  const decision = fault(DIAGNOSTIC_KINDS.sourceTooLarge, String(limits.sourceBytes));
-  return tooLarge ? { decision, logs: [] } : undefined;
-}
-
-function faultFrom(thrown: unknown, limits: ExecutionLimits, lines: number): Decision {
-  const { line, ...diagnostic } = diagnoseGuestError(thrown);
-  const detail = shortenDetail(diagnostic.detail, limits);
-  const located = line !== undefined && line <= lines ? { line } : {};
-  return { kind: DECISION_KINDS.fault, diagnostic: { ...diagnostic, detail, ...located } };
-}
-
-function lineCount(source: string): number {
-  return source.split(NEWLINE).length;
-}
-
-function fault(kind: Diagnostic["kind"], detail: string): Decision {
-  return { kind: DECISION_KINDS.fault, diagnostic: { kind, detail } };
+  #faultFrom(thrown: unknown, request: RunRequest): Decision {
+    const { line, ...diagnostic } = new GuestErrorReport(thrown).diagnostic();
+    const { diagnosticCharacters } = this.#limits.values();
+    const detail = new ShortenedText(diagnostic.detail, diagnosticCharacters).text();
+    const located = new StrategySource(request.source).contains(line) ? { line } : {};
+    return new Fault({ ...diagnostic, detail, ...located }).toDecision();
+  }
 }

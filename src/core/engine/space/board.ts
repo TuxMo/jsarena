@@ -1,66 +1,43 @@
 import {
   type BoardLayout,
-  CELL_KINDS,
-  CELL_SYMBOLS,
-  type CellKind,
+  type CellKindName,
+  CellKinds,
   type Coordinates,
 } from "../../contracts/state";
-
-export type PlacedCell = { readonly position: Coordinates; readonly kind: CellKind };
-
-const KIND_BY_SYMBOL: ReadonlyMap<string, CellKind> = new Map([
-  [CELL_SYMBOLS.floor, CELL_KINDS.floor],
-  [CELL_SYMBOLS.wall, CELL_KINDS.wall],
-  [CELL_SYMBOLS.trap, CELL_KINDS.trap],
-  [CELL_SYMBOLS.exit, CELL_KINDS.exit],
-]);
-
+export type PlacedCell = { readonly position: Coordinates; readonly kind: CellKindName };
 export class Board {
-  readonly #layout: BoardLayout;
-
-  constructor(layout: BoardLayout) {
-    this.#layout = layout;
-  }
-
+  constructor(private readonly layout: BoardLayout) {}
   width(): number {
-    return this.#layout.rows[0]?.length ?? 0;
+    return this.rows()[0]?.length ?? 0;
   }
-
   height(): number {
-    return this.#layout.rows.length;
+    return this.rows().length;
   }
-
-  cellAt(position: Coordinates): CellKind | undefined {
-    const symbol = this.#layout.rows[position.y]?.[position.x];
-    return symbol === undefined ? undefined : KIND_BY_SYMBOL.get(symbol);
+  cellAt(position: Coordinates): CellKindName | undefined {
+    const symbol = this.rows()[position.y]?.[position.x];
+    return symbol === undefined ? undefined : CellKinds.ALL.nameOf(symbol);
   }
-
-  cells(): CellKind[][] {
-    return this.#layout.rows.map(rowKinds);
+  cells(): CellKindName[][] {
+    return this.rows().map((row) => [...row].map((symbol) => this.kindOf(symbol)));
   }
-
   placedCells(): PlacedCell[] {
-    return this.#layout.rows.flatMap(placedRow);
+    return this.rows().flatMap((row, y) => this.placedRow(row, y));
   }
-
-  positionsOf(kind: CellKind): Coordinates[] {
+  positionsOf(kind: CellKindName): Coordinates[] {
     const matching = this.placedCells().filter((cell) => cell.kind === kind);
     return matching.map((cell) => cell.position);
   }
-}
-
-function rowKinds(row: string): CellKind[] {
-  return [...row].map(toKind);
-}
-
-function placedRow(row: string, y: number): PlacedCell[] {
-  return [...row].map((symbol, x) => ({ position: { x, y }, kind: toKind(symbol) }));
-}
-
-function toKind(symbol: string): CellKind {
-  const kind = KIND_BY_SYMBOL.get(symbol);
-  if (kind === undefined) {
-    throw new RangeError(`Unknown board symbol "${symbol}"`);
+  private rows(): readonly string[] {
+    return this.layout.rows;
   }
-  return kind;
+  private placedRow(row: string, y: number): PlacedCell[] {
+    return [...row].map((symbol, x) => ({ position: { x, y }, kind: this.kindOf(symbol) }));
+  }
+  private kindOf(symbol: string): CellKindName {
+    const kind = CellKinds.ALL.nameOf(symbol);
+    if (kind === undefined) {
+      throw new RangeError(`Unknown board symbol "${symbol}"`);
+    }
+    return kind;
+  }
 }

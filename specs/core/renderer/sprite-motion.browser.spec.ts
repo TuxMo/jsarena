@@ -1,6 +1,8 @@
 import { type SpecScene, specScene } from "@specs/helpers/ui/scene";
+import { RestingLooks } from "@src/core/renderer/motion/resting-looks";
+import type { Movable } from "@src/core/renderer/motion/types";
 import type { PresentedActor } from "@src/core/renderer/presentation";
-import { type Movable, moveSprite, restingLook } from "@src/core/renderer/sprite-motion";
+import { SpriteMotion } from "@src/core/renderer/sprite-motion";
 import type Phaser from "phaser";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -38,21 +40,20 @@ function tweenedKeys(target: object): string[] {
     .flatMap((tween) => tween.data.map((entry) => (entry as Phaser.Tweens.TweenData).key));
 }
 
-describe("restingLook", () => {
+describe("RestingLooks.of", () => {
   it.each([
     [undefined, { alpha: 1, scaleY: 1 }],
     ["collapse", { alpha: 0.4, scaleY: 0.6 }],
     ["slump", { alpha: 0.85, scaleY: 0.9 }],
     ["lunge", { alpha: 1, scaleY: 1 }],
   ] as const)("rests a %s monster at %o", (pose, look) => {
-    expect(restingLook(pose)).toEqual(look);
+    expect(RestingLooks.ALL.of(pose)).toEqual(look);
   });
 });
 
 describe("moveSprite without animation", () => {
   it("jumps straight to the cell with its resting look", () => {
-    moveSprite(
-      movable,
+    new SpriteMotion(movable).move(
       { ...actor, pose: "collapse" },
       {
         target: TARGET,
@@ -70,13 +71,13 @@ describe("moveSprite with animation", () => {
   const motion = { animate: true, durationMilliseconds: 300 };
 
   it("glides to the cell", () => {
-    moveSprite(movable, actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
     expect(tweenedKeys(movable.container)).toEqual(["x", "y", "alpha", "scaleY"]);
   });
 
   it("stops an earlier glide before starting a new one", () => {
-    moveSprite(movable, actor, { target: TARGET, motion });
-    moveSprite(movable, actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
     expect(spec.scene.tweens.getTweensOf(movable.container)).toHaveLength(1);
   });
 
@@ -85,22 +86,22 @@ describe("moveSprite with animation", () => {
     ["bump", ["x", "y"]],
     ["hit", ["alpha"]],
   ] as const)("adds a %s flourish to the body", (pose, keys) => {
-    moveSprite(movable, { ...actor, pose }, { target: TARGET, motion });
+    new SpriteMotion(movable).move({ ...actor, pose }, { target: TARGET, motion });
     expect(tweenedKeys(movable.body)).toEqual(keys);
   });
 
   it("hops the monster in victory", () => {
-    moveSprite(movable, { ...actor, pose: "victory" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move({ ...actor, pose: "victory" }, { target: TARGET, motion });
     expect(tweenedKeys(movable.body)).toEqual(["y"]);
   });
 
   it("lets a winning move still arrive on its target cell", () => {
-    moveSprite(movable, { ...actor, pose: "victory" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move({ ...actor, pose: "victory" }, { target: TARGET, motion });
     expect(tweenedKeys(movable.container).filter((key) => key === "y")).toEqual(["y"]);
   });
 
   it("adds no flourish without a pose", () => {
-    moveSprite(movable, actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
     expect(tweenedKeys(movable.body)).toEqual([]);
   });
 });
@@ -108,9 +109,9 @@ describe("moveSprite with animation", () => {
 describe("moveSprite between steps", () => {
   it("stops an earlier flourish and returns the body to rest before the next step", () => {
     const motion = { animate: true, durationMilliseconds: 300 };
-    moveSprite(movable, { ...actor, pose: "lunge" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move({ ...actor, pose: "lunge" }, { target: TARGET, motion });
     movable.body.setPosition(12, 9).setAlpha(0.3);
-    moveSprite(movable, actor, {
+    new SpriteMotion(movable).move(actor, {
       target: TARGET,
       motion: { animate: false, durationMilliseconds: 300 },
     });

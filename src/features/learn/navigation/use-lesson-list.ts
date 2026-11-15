@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { NARROW_SCREEN_QUERY, useMediaQuery } from "../../../app/shell/use-media-query";
-
-export type LessonList = { readonly open: boolean; readonly toggle: () => void };
-
-export function useLessonList(): LessonList {
-  const narrow = useMediaQuery(NARROW_SCREEN_QUERY);
-  const [open, setOpen] = useState(!narrow);
-  return { open, toggle: () => setOpen(!open) };
+import { MediaQuery } from "../../../app/shell/media/media-query";
+import { useMediaQuery } from "../../../app/shell/media/use-media-query";
+import { LessonListControls, LessonListVisibility } from "./lesson-list-visibility";
+export function useLessonList(): LessonListControls {
+  const narrow = useMediaQuery(MediaQuery.NARROW);
+  const [visibility, change] = useState(() => LessonListVisibility.initially(narrow));
+  return new LessonListControls(visibility, change);
 }

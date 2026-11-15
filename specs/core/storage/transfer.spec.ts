@@ -1,4 +1,4 @@
-import { exportStrategy, importStrategy } from "@src/core/storage/transfer";
+import { StrategyExport, StrategyImport } from "@src/core/storage/transfer";
 import { describe, expect, it } from "vitest";
 
 const SUPPORTED = ["javascript"];
@@ -9,12 +9,12 @@ const portable = {
 };
 
 function fileWith(overrides: Record<string, unknown>): string {
-  return JSON.stringify({ ...JSON.parse(exportStrategy(portable)), ...overrides });
+  return JSON.stringify({ ...JSON.parse(new StrategyExport(portable).text()), ...overrides });
 }
 
 describe("exportStrategy", () => {
   it("writes a versioned strategy file that names its language", () => {
-    expect(JSON.parse(exportStrategy(portable))).toEqual({
+    expect(JSON.parse(new StrategyExport(portable).text())).toEqual({
       format: "jsarena-strategy",
       schemaVersion: 2,
       apiVersion: 1,
@@ -25,11 +25,14 @@ describe("exportStrategy", () => {
 
 describe("importStrategy", () => {
   it("reads back an exported strategy", () => {
-    expect(importStrategy(exportStrategy(portable), SUPPORTED)).toEqual({ ok: true, portable });
+    expect(new StrategyImport(new StrategyExport(portable).text(), SUPPORTED).result()).toEqual({
+      ok: true,
+      portable,
+    });
   });
 
   it("refuses a file larger than 64 KiB before parsing it", () => {
-    expect(importStrategy(" ".repeat(64 * 1024 + 1), SUPPORTED)).toEqual({
+    expect(new StrategyImport(" ".repeat(64 * 1024 + 1), SUPPORTED).result()).toEqual({
       ok: false,
       problem: "too-large",
     });
@@ -37,10 +40,10 @@ describe("importStrategy", () => {
 
   it("refuses a strategy in a language this version cannot run", () => {
     expect(
-      importStrategy(
+      new StrategyImport(
         fileWith({ strategy: { language: "python", source: "def decide(state): pass" } }),
         SUPPORTED,
-      ),
+      ).result(),
     ).toEqual({
       ok: false,
       problem: "unsupported-language",
@@ -51,7 +54,7 @@ describe("importStrategy", () => {
     const python = fileWith({
       strategy: { language: "python", source: "def decide(state): pass" },
     });
-    expect(importStrategy(python, ["javascript", "python"])).toMatchObject({
+    expect(new StrategyImport(python, ["javascript", "python"]).result()).toMatchObject({
       ok: true,
       portable: { strategy: { language: "python" } },
     });
@@ -109,13 +112,15 @@ describe("importStrategy", () => {
     ["an unexpected field", fileWith({ owner: "someone" }), "not-a-strategy"],
   ])("rejects %s", (_description, text, problem) => {
     void _description;
-    expect(importStrategy(text, SUPPORTED)).toEqual({ ok: false, problem });
+    expect(new StrategyImport(text, SUPPORTED).result()).toEqual({ ok: false, problem });
   });
 
   it("trims the name it imports", () => {
-    expect(importStrategy(fileWith({ name: "  Lantern  " }), SUPPORTED)).toMatchObject({
-      ok: true,
-      portable: { name: "Lantern" },
-    });
+    expect(new StrategyImport(fileWith({ name: "  Lantern  " }), SUPPORTED).result()).toMatchObject(
+      {
+        ok: true,
+        portable: { name: "Lantern" },
+      },
+    );
   });
 });

@@ -1,33 +1,30 @@
 import type { LanguageId } from "../contracts/strategy";
-import { blindHunter } from "./lessons/blind-hunter";
-import { endlessPatrol } from "./lessons/endless-patrol";
-import { wanderingSkeleton } from "./lessons/wandering-skeleton";
+import { BlindHunter } from "./lessons/blind-hunter";
+import { EndlessPatrol } from "./lessons/endless-patrol";
+import { WanderingSkeleton } from "./lessons/wandering-skeleton";
 import type { Challenge, LessonVariant } from "./types";
-
-export const CHALLENGES: readonly [Challenge, ...Challenge[]] = [
-  wanderingSkeleton,
-  endlessPatrol,
-  blindHunter,
-];
-
-export function findChallenge(id: string): Challenge | undefined {
-  return CHALLENGES.find((challenge) => challenge.id === id);
-}
-export function variantFor(challenge: Challenge, language: LanguageId): LessonVariant | undefined {
-  return challenge.variants.find((variant) => variant.language === language);
-}
-
 export type Lesson = { readonly challenge: Challenge; readonly variant: LessonVariant };
-
-export function findLesson(
-  challenges: readonly Challenge[],
-  id: string | undefined,
-  language: LanguageId,
-): Lesson | undefined {
-  const challenge = challenges.find((candidate) => candidate.id === id);
-  if (challenge === undefined) {
-    return undefined;
+export type ChallengeList = readonly [Challenge, ...Challenge[]];
+export class Challenges {
+  static readonly ALL = new Challenges([
+    new WanderingSkeleton().challenge(),
+    new EndlessPatrol().challenge(),
+    new BlindHunter().challenge(),
+  ]);
+  private constructor(private readonly members: ChallengeList) {}
+  all(): ChallengeList {
+    return this.members;
   }
-  const variant = variantFor(challenge, language);
-  return variant === undefined ? undefined : { challenge, variant };
+  find(id: string | undefined): Challenge | undefined {
+    return this.members.find((challenge) => challenge.id === id);
+  }
+  variantFor(challenge: Challenge, language: LanguageId): LessonVariant | undefined {
+    const { variants } = challenge;
+    return variants.find((variant) => variant.language === language);
+  }
+  lesson(id: string | undefined, language: LanguageId): Lesson | undefined {
+    const challenge = this.find(id);
+    const variant = challenge && this.variantFor(challenge, language);
+    return challenge && variant && { challenge, variant };
+  }
 }

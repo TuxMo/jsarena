@@ -1,3 +1,4 @@
+import { disposeLaunched, launch } from "@specs/app/online";
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { specView } from "@specs/helpers/game/view";
 import { javascript } from "@specs/helpers/platform/sandbox";
@@ -5,19 +6,33 @@ import { disposeServices, specServices } from "@specs/helpers/platform/services"
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
-import type { Services } from "@src/app/services";
-import { wanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
-import { newDraft } from "@src/core/storage/draft";
+import type { Services } from "@src/app/services/services";
+import { WanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
+import { Language } from "@src/core/contracts/strategy";
+import { RuntimeRegistry } from "@src/core/sandbox/registry";
+import { SandboxClient } from "@src/core/sandbox/worker/client";
+import { SandboxTiming } from "@src/core/sandbox/worker/timing";
+import { LocalDraft } from "@src/core/storage/draft";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+const wanderingSkeleton = new WanderingSkeleton().challenge();
+
 afterEach(async () => {
   await unmountAll();
   disposeServices();
+  disposeLaunched();
 });
 
 const RUN_TIMEOUT = { timeout: 15_000 };
+const SILENT_WORKER = "data:text/javascript,";
+
+function neverReadyRuntimes(): RuntimeRegistry {
+  const timing = new SandboxTiming({ startupMilliseconds: 60_000, deadlineMilliseconds: 250 });
+  const silent = () => new SandboxClient({ create: () => new Worker(SILENT_WORKER) }, timing);
+  return new RuntimeRegistry(new Map([[Language.JAVASCRIPT.name, silent]]));
+}
 const skeleton = javascriptVariant(wanderingSkeleton);
 
 async function openLesson(lessonId: string, services?: Services) {
@@ -214,11 +229,11 @@ describe("drafts", () => {
     const services = await specServices();
     await services.drafts.saveLearnDraft(
       "blind-hunter",
-      newDraft(
+      LocalDraft.fresh(
         javascript("function decide() { return { type: 'wait' }; }"),
         { seed: 5, generatorVersion: 1 },
         1,
-      ),
+      ).record(),
     );
     await openLesson("blind-hunter", services);
     await expect
@@ -230,7 +245,7 @@ describe("drafts", () => {
     const services = await specServices();
     await services.drafts.saveLearnDraft(
       "blind-hunter",
-      newDraft(javascript("// mine"), { seed: 5, generatorVersion: 1 }, 1),
+      LocalDraft.fresh(javascript("// mine"), { seed: 5, generatorVersion: 1 }, 1).record(),
     );
     await openLesson("blind-hunter", services);
     await userEvent.click(page.getByRole("button", { name: "Reset to starter code" }));
@@ -257,21 +272,40 @@ describe("timeouts and stopping", () => {
   });
 
   it("stops a run on request and leaves the code unchanged", async () => {
-    await openLesson("endless-patrol");
+    const services = await specServices();
+    const source = "function decide() { return { type: 'wait' }; }";
+    await services.drafts.saveLearnDraft(
+      "endless-patrol",
+      LocalDraft.fresh(javascript(source), { seed: 5, generatorVersion: 1 }, 1).record(),
+    );
+    const runtimes = neverReadyRuntimes();
+    await openLesson("endless-patrol", { ...services, runtimes });
+    await expect
+      .element(page.getByRole("textbox", { name: "Strategy code" }))
+      .toHaveTextContent(source);
     await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await expect.element(page.getByRole("button", { name: "Stop" }), RUN_TIMEOUT).toBeEnabled();
     await userEvent.click(page.getByRole("button", { name: "Stop" }));
-    await expectText(page.getByRole("status"), /Stopped\. Your code is unchanged\./);
+    await expectText(
+      page.getByRole("main").getByRole("status"),
+      /Stopped\. Your code is unchanged\./,
+      RUN_TIMEOUT.timeout,
+    );
+    await expect
+      .element(page.getByRole("textbox", { name: "Strategy code" }))
+      .toHaveTextContent(source);
+    runtimes.dispose();
   });
 
   it("marks the line of a runtime error in the editor", async () => {
     const services = await specServices();
     await services.drafts.saveLearnDraft(
       "blind-hunter",
-      newDraft(
+      LocalDraft.fresh(
         javascript("function decide(state) {\n  return state.nothing.here;\n}"),
         { seed: 5, generatorVersion: 1 },
         1,
-      ),
+      ).record(),
     );
     await openLesson("blind-hunter", services);
     await userEvent.click(page.getByRole("button", { name: "Run" }));
@@ -376,5 +410,19 @@ describe("Try in Battle", () => {
     expect(
       (await services.drafts.learnDraft("wandering-skeleton", "javascript"))?.strategy.source,
     ).toBe(skeleton.starter);
+  });
+});
+
+describe("lesson online actions", () => {
+  it("offers sign-in in place of publishing while signed out", async () => {
+    await openLesson("wandering-skeleton");
+    await expect.element(page.getByText("Sign in to publish your monster.")).toBeVisible();
+  });
+  it("offers publishing to a signed-in player", async () => {
+    const { services } = await launch({ hinted: true });
+    await openLesson("wandering-skeleton", services);
+    await expect
+      .element(page.getByRole("button", { name: "Publish monster", exact: true }))
+      .toBeVisible();
   });
 });

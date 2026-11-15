@@ -1,5 +1,5 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
-import { HERO_ID, objectiveReferee } from "@src/core/challenges/objectives";
+import { Hero, ObjectiveReferees } from "@src/core/challenges/objectives";
 import type { ArenaEvent } from "@src/core/contracts/event";
 import type { TurnRecord } from "@src/core/contracts/turn";
 import { describe, expect, it } from "vitest";
@@ -7,18 +7,18 @@ import { describe, expect, it } from "vitest";
 function turnWith(...events: ArenaEvent[]): TurnRecord {
   return {
     round: 1,
-    actorId: HERO_ID,
+    actorId: Hero.ACTOR.id,
     decision: { kind: "action", action: { type: "wait" } },
     logs: [],
     events,
   };
 }
 
-const quiet = turnWith({ kind: "waited", actorId: HERO_ID });
+const quiet = turnWith({ kind: "waited", actorId: Hero.ACTOR.id });
 
 describe("reach-exit objective", () => {
-  const referee = objectiveReferee({ kind: "reach-exit" });
-  const arena = (x: number) => specArena(["..E"], [specActor(HERO_ID, { x, y: 0 })]);
+  const referee = ObjectiveReferees.ALL.refereeFor({ kind: "reach-exit" });
+  const arena = (x: number) => specArena(["..E"], [specActor(Hero.ACTOR.id, { x, y: 0 })]);
 
   it("passes when the hero stands on the exit", () => {
     expect(referee.judge(arena(2), quiet)).toEqual({ passed: true, reason: "reached-exit" });
@@ -31,7 +31,7 @@ describe("reach-exit objective", () => {
   it("fails as soon as the hero springs a trap", () => {
     const sprung = turnWith({
       kind: "trap-triggered",
-      actorId: HERO_ID,
+      actorId: Hero.ACTOR.id,
       cell: { x: 1, y: 0 },
       damage: 1,
       health: 9,
@@ -40,7 +40,10 @@ describe("reach-exit objective", () => {
   });
 
   it("fails when the hero's strategy faults", () => {
-    const faulted = specArena(["..E"], [specActor(HERO_ID, { x: 0, y: 0 }, { status: "faulted" })]);
+    const faulted = specArena(
+      ["..E"],
+      [specActor(Hero.ACTOR.id, { x: 0, y: 0 }, { status: "faulted" })],
+    );
     expect(referee.judge(faulted, quiet)).toEqual({ passed: false, reason: "faulted" });
   });
 
@@ -50,21 +53,24 @@ describe("reach-exit objective", () => {
 });
 
 describe("stay-responsive objective", () => {
-  const referee = objectiveReferee({ kind: "stay-responsive" });
+  const referee = ObjectiveReferees.ALL.refereeFor({ kind: "stay-responsive" });
 
   it("keeps going while the hero answers in time", () => {
     expect(
-      referee.judge(specArena(["."], [specActor(HERO_ID, { x: 0, y: 0 })]), quiet),
+      referee.judge(specArena(["."], [specActor(Hero.ACTOR.id, { x: 0, y: 0 })]), quiet),
     ).toBeUndefined();
   });
 
   it("fails when the hero's strategy faults", () => {
-    const faulted = specArena(["."], [specActor(HERO_ID, { x: 0, y: 0 }, { status: "faulted" })]);
+    const faulted = specArena(
+      ["."],
+      [specActor(Hero.ACTOR.id, { x: 0, y: 0 }, { status: "faulted" })],
+    );
     expect(referee.judge(faulted, quiet)).toEqual({ passed: false, reason: "faulted" });
   });
 
   it("passes when the hero answered every turn", () => {
-    expect(referee.conclude(specArena(["."], [specActor(HERO_ID, { x: 0, y: 0 })]))).toEqual({
+    expect(referee.conclude(specArena(["."], [specActor(Hero.ACTOR.id, { x: 0, y: 0 })]))).toEqual({
       passed: true,
       reason: "stayed-responsive",
     });
@@ -72,12 +78,15 @@ describe("stay-responsive objective", () => {
 });
 
 describe("defeat-targets objective", () => {
-  const referee = objectiveReferee({ kind: "defeat-targets", targetIds: ["bat", "imp"] });
+  const referee = ObjectiveReferees.ALL.refereeFor({
+    kind: "defeat-targets",
+    targetIds: ["bat", "imp"],
+  });
   const arena = (batStatus: "active" | "defeated", impStatus: "active" | "defeated") =>
     specArena(
       ["..."],
       [
-        specActor(HERO_ID, { x: 1, y: 0 }),
+        specActor(Hero.ACTOR.id, { x: 1, y: 0 }),
         specActor("bat", { x: 0, y: 0 }, { status: batStatus }),
         specActor("imp", { x: 2, y: 0 }, { status: impStatus }),
       ],
@@ -97,7 +106,7 @@ describe("defeat-targets objective", () => {
   it("fails on the first rejected attack", () => {
     const rejected = turnWith({
       kind: "attack-rejected",
-      actorId: HERO_ID,
+      actorId: Hero.ACTOR.id,
       targetId: "wisp",
       reason: "not-adjacent",
     });
@@ -110,7 +119,10 @@ describe("defeat-targets objective", () => {
   it("fails when the hero's strategy faults", () => {
     const faulted = specArena(
       ["..."],
-      [specActor(HERO_ID, { x: 1, y: 0 }, { status: "faulted" }), specActor("bat", { x: 0, y: 0 })],
+      [
+        specActor(Hero.ACTOR.id, { x: 1, y: 0 }, { status: "faulted" }),
+        specActor("bat", { x: 0, y: 0 }),
+      ],
     );
     expect(referee.judge(faulted, quiet)).toEqual({ passed: false, reason: "faulted" });
   });
@@ -123,8 +135,8 @@ describe("defeat-targets objective", () => {
   });
 
   it("passes at the end when there was nothing in reach and no attack was wasted", () => {
-    const restraint = objectiveReferee({ kind: "defeat-targets", targetIds: [] });
-    const arenaWithoutTargets = specArena([".."], [specActor(HERO_ID, { x: 0, y: 0 })]);
+    const restraint = ObjectiveReferees.ALL.refereeFor({ kind: "defeat-targets", targetIds: [] });
+    const arenaWithoutTargets = specArena([".."], [specActor(Hero.ACTOR.id, { x: 0, y: 0 })]);
     expect([
       restraint.judge(arenaWithoutTargets, quiet),
       restraint.conclude(arenaWithoutTargets),
@@ -134,20 +146,23 @@ describe("defeat-targets objective", () => {
 
 describe("objective edge cases", () => {
   it("fails staying responsive when the hero is defeated", () => {
-    const referee = objectiveReferee({ kind: "stay-responsive" });
-    const fallen = specArena(["..."], [specActor(HERO_ID, { x: 0, y: 0 }, { status: "defeated" })]);
+    const referee = ObjectiveReferees.ALL.refereeFor({ kind: "stay-responsive" });
+    const fallen = specArena(
+      ["..."],
+      [specActor(Hero.ACTOR.id, { x: 0, y: 0 }, { status: "defeated" })],
+    );
     expect(referee.judge(fallen, quiet)).toEqual({ passed: false, reason: "hero-defeated" });
   });
 
   it("fails holding back when the hero lands an attack on a monster that was not a target", () => {
-    const referee = objectiveReferee({ kind: "defeat-targets", targetIds: [] });
+    const referee = ObjectiveReferees.ALL.refereeFor({ kind: "defeat-targets", targetIds: [] });
     const arena = specArena(
       ["..."],
-      [specActor(HERO_ID, { x: 0, y: 0 }), specActor("bat", { x: 1, y: 0 })],
+      [specActor(Hero.ACTOR.id, { x: 0, y: 0 }), specActor("bat", { x: 1, y: 0 })],
     );
     const struck = turnWith({
       kind: "attacked",
-      actorId: HERO_ID,
+      actorId: Hero.ACTOR.id,
       targetId: "bat",
       damage: 2,
       health: 2,

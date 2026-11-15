@@ -1,6 +1,6 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { ArenaRenderer } from "@src/core/renderer/arena-renderer";
-import { presentFrame } from "@src/core/renderer/presentation";
+import { FramePresentation } from "@src/core/renderer/presentation";
 import type { Combatant } from "@src/core/replay/record";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -47,9 +47,12 @@ describe("ArenaRenderer", () => {
 
   it("draws a monster in the occupied cell and leaves an empty cell as floor", async () => {
     const arena = await mounted();
-    await arena.present(presentFrame({ frame: { turn: undefined, state }, combatants, labels }), {
-      animate: false,
-    });
+    await arena.present(
+      FramePresentation.of({ frame: { turn: undefined, state }, combatants, labels }).present(),
+      {
+        animate: false,
+      },
+    );
     expect(pixelAt(240, 240)).not.toEqual(pixelAt(80, 80));
   });
 
@@ -76,19 +79,25 @@ describe("ArenaRenderer", () => {
         },
       ],
     } as const;
-    await arena.present(presentFrame({ frame: { turn: undefined, state }, combatants, labels }), {
-      animate: true,
-    });
-    await arena.present(presentFrame({ frame: { turn, state: moved }, combatants, labels }), {
-      animate: true,
-    });
     await arena.present(
-      presentFrame({
+      FramePresentation.of({ frame: { turn: undefined, state }, combatants, labels }).present(),
+      {
+        animate: true,
+      },
+    );
+    await arena.present(
+      FramePresentation.of({ frame: { turn, state: moved }, combatants, labels }).present(),
+      {
+        animate: true,
+      },
+    );
+    await arena.present(
+      FramePresentation.of({
         frame: { turn: undefined, state: moved },
         combatants,
         labels,
         outcome: { winnerId: "hero" },
-      }),
+      }).present(),
       { animate: false },
     );
     expect(parent.querySelector("canvas")).not.toBeNull();
@@ -102,9 +111,16 @@ describe("ArenaRenderer", () => {
     });
     const solo = specArena(["....", "...."], [specActor("hero", { x: 3, y: 1 })]);
     await expect(
-      arena.present(presentFrame({ frame: { turn: undefined, state: solo }, combatants, labels }), {
-        animate: false,
-      }),
+      arena.present(
+        FramePresentation.of({
+          frame: { turn: undefined, state: solo },
+          combatants,
+          labels,
+        }).present(),
+        {
+          animate: false,
+        },
+      ),
     ).resolves.toBeUndefined();
   });
 

@@ -1,11 +1,19 @@
-import { bodySvg } from "@src/core/appearance/body-layer";
-import { PALETTES, SVG_SIZE } from "@src/core/appearance/catalog";
-import { generateAppearance } from "@src/core/appearance/generator";
+import { BodyLayer } from "@src/core/appearance/body-layer";
+import type { Appearance } from "@src/core/appearance/catalog";
+import { AppearanceGenerator } from "@src/core/appearance/generator";
+import { Palettes } from "@src/core/appearance/palette";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+const SVG_SIZE = 64;
 const seedArbitrary = fc.integer({ min: 0, max: 2 ** 32 - 1 });
 
+function bodySvg(appearance: Appearance): string {
+  return new BodyLayer(appearance).svg();
+}
+function generateAppearance(identity: { seed: number; generatorVersion: number }): Appearance {
+  return AppearanceGenerator.CURRENT.generate(identity);
+}
 function numbersIn(svg: string): number[] {
   const drawing = svg.slice(svg.indexOf(">") + 1).replace(/#[0-9a-f]{6}/g, "");
   return [...drawing.matchAll(/-?\d+(\.\d+)?/g)].map((match) => Number(match[0]));
@@ -28,8 +36,8 @@ describe("bodySvg", () => {
 
   it("fills the body with the appearance's palette", () => {
     const appearance = generateAppearance({ seed: 3, generatorVersion: 1 });
-    const palette = PALETTES.find((candidate) => candidate.id === appearance.paletteId);
-    expect(bodySvg(appearance)).toContain(`fill="${palette?.body}"`);
+    const palette = Palettes.ALL.find(appearance.paletteId);
+    expect(bodySvg(appearance)).toContain(`fill="${palette.body()}"`);
   });
 
   it("contains no scripts, text, links, external references, or event handlers", () => {

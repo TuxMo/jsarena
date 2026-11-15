@@ -1,9 +1,11 @@
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
-import { evaluateChallenge } from "@src/core/challenges/evaluate";
-import { blindHunter } from "@src/core/challenges/lessons/blind-hunter";
+import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
+import { BlindHunter } from "@src/core/challenges/lessons/blind-hunter";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
+
+const blindHunter = new BlindHunter().challenge();
 
 let runtime: StrategyRuntime;
 const lesson = javascriptVariant(blindHunter);
@@ -13,14 +15,14 @@ beforeAll(async () => {
 });
 
 function attempt(source: string) {
-  return evaluateChallenge(
+  return new ChallengeEvaluation(
     {
       challenge: blindHunter,
       strategy: javascript(source),
       appearance: { seed: 1, generatorVersion: 1 },
     },
     runtime,
-  );
+  ).run();
 }
 
 function attacksIn(

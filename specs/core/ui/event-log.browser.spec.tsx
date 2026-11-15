@@ -1,6 +1,7 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import type { TurnRecord } from "@src/core/contracts/turn";
 import { EventLog } from "@src/core/ui/event-log";
+import { CombatantLanguages } from "@src/core/ui/text/languages";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
@@ -24,7 +25,7 @@ const turns: TurnRecord[] = [
 ];
 
 const nameOf = (id: string) => (id === "hero" ? "You" : "Chaser");
-const languageOf = (id: string) => (id === "hero" ? "javascript" : undefined);
+const languageOf = { of: (id: string) => (id === "hero" ? "javascript" : undefined) };
 
 describe("EventLog", () => {
   it("lists each turn as text", async () => {
@@ -120,7 +121,7 @@ describe("EventLog", () => {
       .toBeVisible();
   });
   it("labels log lines neutrally for a strategy whose language has no label of its own", async () => {
-    await render(<EventLog turns={turns} nameOf={nameOf} languageOf={() => undefined} />);
+    await render(<EventLog turns={turns} nameOf={nameOf} languageOf={CombatantLanguages.NONE} />);
     await expect.element(page.getByText("Logged: thinking")).toBeVisible();
   });
 });

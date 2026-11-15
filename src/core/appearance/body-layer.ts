@@ -1,60 +1,94 @@
 import type { Coordinates } from "../contracts/state";
-import {
-  type Accessory,
-  type Appearance,
-  type Palette,
-  paletteOf,
-  SILHOUETTE_GEOMETRY,
-  type SilhouetteGeometry,
-} from "./catalog";
-import { circle, filled, path, stroke, svgDocument } from "./svg";
+import type { Appearance } from "./catalog";
+import { type Palette, Palettes } from "./palette";
+import { Accessory, type AccessoryName } from "./parts";
+import { type Silhouette, Silhouettes } from "./silhouette";
+import { SvgMarkup, SvgPaint } from "./svg";
 
-const OUTLINE_WIDTH = 3;
-
-type AccessoryDrawing = (geometry: SilhouetteGeometry, palette: Palette) => string;
-
-const ACCESSORY_DRAWINGS: Readonly<Record<Accessory, AccessoryDrawing>> = {
-  none: () => "",
-  hat: ({ crown }, palette) =>
-    path(
-      `M${crown.x - 9} ${crown.y + 3} L${crown.x} ${crown.y - 8} L${crown.x + 9} ${crown.y + 3} Z`,
-      filled(palette.accent, palette.outline, 2),
-    ) +
-    path(
-      `M${crown.x - 15} ${crown.y + 3} L${crown.x + 15} ${crown.y + 3}`,
-      stroke(palette.outline, 3),
-    ),
-  bow: ({ crown }, palette) => bow({ x: crown.x + 10, y: crown.y + 2 }, palette),
-  horns: ({ crown }, palette) =>
-    path(
-      `M${crown.x - 12} ${crown.y + 6} L${crown.x - 15} ${crown.y - 6} L${crown.x - 6} ${crown.y + 3} Z`,
-      filled(palette.shade, palette.outline, 2),
-    ) +
-    path(
-      `M${crown.x + 12} ${crown.y + 6} L${crown.x + 15} ${crown.y - 6} L${crown.x + 6} ${crown.y + 3} Z`,
-      filled(palette.shade, palette.outline, 2),
-    ),
-  stitches: ({ face }, palette) => stitches({ x: face.x + 13, y: face.y + 6 }, palette),
-};
-
-export function bodySvg(appearance: Appearance): string {
-  const palette = paletteOf(appearance);
-  const geometry = SILHOUETTE_GEOMETRY[appearance.silhouette];
-  const body = path(geometry.outline, filled(palette.body, palette.outline, OUTLINE_WIDTH));
-  const shade = `<ellipse cx="${geometry.face.x}" cy="${geometry.face.y + 14}" rx="10" ry="3" fill="${palette.shade}"/>`;
-  return svgDocument(body + shade + ACCESSORY_DRAWINGS[appearance.accessory](geometry, palette));
+interface AccessoryDrawing {
+  readonly name: AccessoryName;
+  draw(silhouette: Silhouette, palette: Palette): SvgMarkup;
 }
-
-function bow(center: Coordinates, palette: Palette): string {
-  const { x, y } = center;
-  const wings = `M${x} ${y} L${x + 7} ${y - 5} L${x + 7} ${y + 5} Z M${x} ${y} L${x - 7} ${y - 5} L${x - 7} ${y + 5} Z`;
-  return (
-    path(wings, filled(palette.accent, palette.outline, 2)) + circle({ x, y }, 2, palette.outline)
-  );
+class NoAccessory implements AccessoryDrawing {
+  readonly name = Accessory.NONE.name;
+  draw(): SvgMarkup {
+    return SvgMarkup.sequence([]);
+  }
 }
-
-function stitches(center: Coordinates, palette: Palette): string {
-  const { x, y } = center;
-  const seam = `M${x - 4} ${y} L${x + 4} ${y} M${x - 2} ${y - 2} L${x - 2} ${y + 2} M${x + 2} ${y - 2} L${x + 2} ${y + 2}`;
-  return path(seam, stroke(palette.outline, 1.5));
+class Hat implements AccessoryDrawing {
+  readonly name = Accessory.HAT.name;
+  draw(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const { x, y } = silhouette.crown();
+    const cone = `M${x - 9} ${y + 3} L${x} ${y - 8} L${x + 9} ${y + 3} Z`;
+    const brim = `M${x - 15} ${y + 3} L${x + 15} ${y + 3}`;
+    return SvgMarkup.sequence([
+      SvgMarkup.path(cone, SvgPaint.filled(palette.accent(), palette.outline(), 2)),
+      SvgMarkup.path(brim, SvgPaint.stroked(palette.outline(), 3)),
+    ]);
+  }
+}
+class Bow implements AccessoryDrawing {
+  readonly name = Accessory.BOW.name;
+  draw(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const crown = silhouette.crown();
+    const center: Coordinates = { x: crown.x + 10, y: crown.y + 2 };
+    const { x, y } = center;
+    const wings = `M${x} ${y} L${x + 7} ${y - 5} L${x + 7} ${y + 5} Z M${x} ${y} L${x - 7} ${y - 5} L${x - 7} ${y + 5} Z`;
+    return SvgMarkup.sequence([
+      SvgMarkup.path(wings, SvgPaint.filled(palette.accent(), palette.outline(), 2)),
+      SvgMarkup.circle(center, 2, palette.outline()),
+    ]);
+  }
+}
+class Horns implements AccessoryDrawing {
+  readonly name = Accessory.HORNS.name;
+  draw(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const { x, y } = silhouette.crown();
+    const left = `M${x - 12} ${y + 6} L${x - 15} ${y - 6} L${x - 6} ${y + 3} Z`;
+    const right = `M${x + 12} ${y + 6} L${x + 15} ${y - 6} L${x + 6} ${y + 3} Z`;
+    const paint = SvgPaint.filled(palette.shade(), palette.outline(), 2);
+    return SvgMarkup.sequence([SvgMarkup.path(left, paint), SvgMarkup.path(right, paint)]);
+  }
+}
+class Stitches implements AccessoryDrawing {
+  readonly name = Accessory.STITCHES.name;
+  draw(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const face = silhouette.face();
+    const [x, y] = [face.x + 13, face.y + 6];
+    const seam = `M${x - 4} ${y} L${x + 4} ${y} M${x - 2} ${y - 2} L${x - 2} ${y + 2} M${x + 2} ${y - 2} L${x + 2} ${y + 2}`;
+    return SvgMarkup.path(seam, SvgPaint.stroked(palette.outline(), 1.5));
+  }
+}
+class AccessoryDrawings {
+  static readonly ALL = new AccessoryDrawings([
+    new NoAccessory(),
+    new Hat(),
+    new Bow(),
+    new Horns(),
+    new Stitches(),
+  ]);
+  private constructor(private readonly members: readonly AccessoryDrawing[]) {}
+  draw(name: AccessoryName, silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const [match] = this.members.filter((member) => member.name === name);
+    return (match as AccessoryDrawing).draw(silhouette, palette);
+  }
+}
+export class BodyLayer {
+  private static readonly OUTLINE_WIDTH = 3;
+  constructor(private readonly appearance: Appearance) {}
+  svg(): string {
+    const silhouette = Silhouettes.ALL.find(this.appearance.silhouette);
+    const palette = Palettes.ALL.find(this.appearance.paletteId);
+    const accessory = AccessoryDrawings.ALL.draw(this.appearance.accessory, silhouette, palette);
+    const drawing = [this.body(silhouette, palette), this.shade(silhouette, palette), accessory];
+    return SvgMarkup.document(SvgMarkup.sequence(drawing)).text();
+  }
+  private body(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const paint = SvgPaint.filled(palette.body(), palette.outline(), BodyLayer.OUTLINE_WIDTH);
+    return SvgMarkup.path(silhouette.outline(), paint);
+  }
+  private shade(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const { x, y } = silhouette.face();
+    return SvgMarkup.ellipse({ x, y: y + 14 }, { x: 10, y: 3 }, palette.shade());
+  }
 }

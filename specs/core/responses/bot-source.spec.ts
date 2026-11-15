@@ -1,0 +1,25 @@
+import { BotSource } from "@src/core/responses/bot-source";
+import type { BotPageView } from "@src/core/responses/gallery";
+import { describe, expect, it } from "vitest";
+
+const withheld: BotPageView = {
+  id: "item-1",
+  displayName: "Crypt Keeper",
+  ownerHandle: "tess",
+  appearance: { seed: 4, generatorVersion: 1 },
+  firstPublishedAt: 1,
+  revision: 1,
+  rating: 1000,
+  forkedFrom: null,
+  language: "javascript",
+};
+const shown = { ...withheld, source: "function decide() {}" };
+const views = { published: (source: string) => `public:${source}`, withheld: () => "withheld" };
+describe("BotSource", () => {
+  it("hands the source of a bot that publishes it to the published view", () => {
+    expect(BotSource.of(shown).show(views)).toBe("public:function decide() {}");
+  });
+  it("uses the withheld view for a bot that keeps its source private", () => {
+    expect(BotSource.of(withheld).show(views)).toBe("withheld");
+  });
+});

@@ -1,0 +1,26 @@
+{
+  "name": "jsarena",
+  "main": "src/server/entry/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./specs/helpers/platform/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "BETTER_AUTH_SECRET": "spec-secret-spec-secret-spec-secret-1234",
+    "BETTER_AUTH_URL": "https://jsarena.test",
+    "GOOGLE_CLIENT_ID": "spec-client-id",
+    "GOOGLE_CLIENT_SECRET": "spec-client-secret"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jsarena",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

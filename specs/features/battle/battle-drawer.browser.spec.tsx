@@ -1,14 +1,14 @@
 import { blockedNorth, specDuelReplay } from "@specs/helpers/game/duel";
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
-import { findOpponent, type Opponent } from "@src/core/opponents/roster";
+import { type Opponent, Opponents } from "@src/core/opponents/roster";
 import { BattleDrawer } from "@src/features/battle/battle-drawer";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 afterEach(unmountAll);
 
-const chaser = findOpponent("chaser") as Opponent;
+const chaser = Opponents.ROSTER.find("chaser") as Opponent;
 
 describe("BattleDrawer", () => {
   it("asks for a match before there is anything to show", async () => {
@@ -37,5 +37,13 @@ describe("BattleDrawer", () => {
       <BattleDrawer replay={undefined} opponent={chaser} diagnostic={diagnostic} />,
     );
     await expect.element(page.getByRole("alert")).toBeVisible();
+  });
+});
+
+describe("BattleDrawer ranked tab", () => {
+  it("offers ranked play on its own tab", async () => {
+    await renderInApp(<BattleDrawer replay={undefined} opponent={chaser} diagnostic={undefined} />);
+    await userEvent.click(page.getByRole("button", { name: "Ranked", exact: true }));
+    await expect.element(page.getByText("Sign in to play ranked battles.")).toBeVisible();
   });
 });

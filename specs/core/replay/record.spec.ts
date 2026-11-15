@@ -1,8 +1,8 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import type { TurnRecord } from "@src/core/contracts/turn";
-import { ENGINE_VERSION, REPLAY_SCHEMA_VERSION } from "@src/core/contracts/versions";
+import { ReleaseVersions } from "@src/core/contracts/versions";
 import type { MatchRecord } from "@src/core/engine/match/loop";
-import { createReplay, replayFrames } from "@src/core/replay/record";
+import { ReplayBuilder } from "@src/core/replay/record";
 import { describe, expect, it } from "vitest";
 
 const initial = specArena(
@@ -62,18 +62,18 @@ const combatants = [
   { actorId: "ghost", role: "opponent", appearance: { seed: 22, generatorVersion: 1 } },
 ] as const;
 
-const replay = createReplay({
+const replay = new ReplayBuilder({
   scenario: { id: "duel-pit", version: 1 },
   seed: 5,
   combatants,
   match,
-});
+}).build();
 
-describe("createReplay", () => {
+describe("ReplayBuilder.build", () => {
   it("stamps the replay with the schema and engine versions", () => {
     expect([replay.schemaVersion, replay.engineVersion]).toEqual([
-      REPLAY_SCHEMA_VERSION,
-      ENGINE_VERSION,
+      ReleaseVersions.CURRENT.replaySchema(),
+      ReleaseVersions.CURRENT.engine(),
     ]);
   });
 
@@ -89,44 +89,13 @@ describe("createReplay", () => {
 
   it("snapshots appearance so later changes to the caller's data do not alter it", () => {
     const appearance = { seed: 1, generatorVersion: 1 };
-    const snapshot = createReplay({
+    const snapshot = new ReplayBuilder({
       scenario: { id: "s", version: 1 },
       seed: 1,
       combatants: [{ actorId: "hero", role: "player", appearance }],
       match,
-    });
+    }).build();
     appearance.seed = 99;
     expect(snapshot.combatants[0]?.appearance.seed).toBe(1);
-  });
-});
-
-describe("replayFrames", () => {
-  const frames = replayFrames(replay);
-
-  it("starts with the initial state and no turn", () => {
-    expect([frames[0]?.turn, frames[0]?.state]).toEqual([undefined, initial]);
-  });
-
-  it("adds one frame per recorded turn", () => {
-    expect(frames).toHaveLength(turns.length + 1);
-  });
-
-  it("reconstructs each frame's state from the recorded events", () => {
-    const ghost = frames[3]?.state.actors.find((actor) => actor.id === "ghost");
-    expect(ghost).toMatchObject({ position: { x: 2, y: 0 }, health: 8 });
-  });
-
-  it("stamps each frame with its turn's round", () => {
-    expect(frames.map((frame) => frame.state.round)).toEqual([1, 1, 1, 2]);
-  });
-
-  it("opens a replay with no turns at the initial state's round", () => {
-    const empty = createReplay({
-      scenario: { id: "s", version: 1 },
-      seed: 1,
-      combatants,
-      match: { ...match, turns: [] },
-    });
-    expect(replayFrames(empty)).toEqual([{ turn: undefined, state: initial }]);
   });
 });

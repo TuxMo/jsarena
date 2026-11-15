@@ -1,8 +1,11 @@
-import { memo, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { ArenaEvent } from "../contracts/event";
 import type { TurnRecord } from "../contracts/turn";
-import { LOG_TRUNCATION_MARKER } from "../sandbox/limits";
-import { EN } from "./locale/en";
-import { describeEvent, type LanguageOf, logLine, type NameOf, uiText } from "./text";
+import EN from "./locale/en.json";
+import { EventDescriber, type NameOf } from "./text/events";
+import { type LanguageOf, LanguageText } from "./text/languages";
+import { Template } from "./text/template";
+import { ConsoleLine, KeyedList, ListEnd, TurnSummary } from "./turn-log";
 
 export type EventLogProps = {
   readonly turns: readonly TurnRecord[];
@@ -11,25 +14,26 @@ export type EventLogProps = {
   readonly announce?: boolean;
 };
 
-type Keyed<Item> = { readonly key: string; readonly item: Item };
-
-type TurnProps = Omit<EventLogProps, "turns" | "announce"> & {
+export type TurnEntryProps = {
   readonly turn: TurnRecord;
   readonly latest: boolean;
+  readonly describer: EventDescriber;
+  readonly languageOf: LanguageOf;
 };
 
-export const EventLog = memo(function EventLog(props: EventLogProps) {
+export function EventLog(props: EventLogProps) {
   return props.turns.length === 0 ? (
     <p className="event-log event-log-empty">{EN.log.notStarted}</p>
   ) : (
     <TurnList {...props} />
   );
-});
+}
 
-function TurnList({ turns, nameOf, languageOf, announce = true }: EventLogProps) {
+export function TurnList({ turns, nameOf, languageOf, announce = true }: EventLogProps) {
   const list = useRef<HTMLOListElement>(null);
-  useEffect(() => scrollToEnd(list.current as HTMLOListElement));
-  const latest = turns.at(-1) as TurnRecord;
+  const followed = useRef<TurnRecord | undefined>(undefined);
+  useEffect(() => new ListEnd(list, followed).follow(turns));
+  const describer = new EventDescriber(nameOf, languageOf);
   return (
     <>
       <ol className="event-log" aria-label={EN.log.label} ref={list}>
@@ -37,55 +41,64 @@ function TurnList({ turns, nameOf, languageOf, announce = true }: EventLogProps)
           <TurnEntry
             key={`${turn.round}-${turn.actorId}`}
             turn={turn}
-            latest={turn === latest}
-            nameOf={nameOf}
+            latest={turn === turns.at(-1)}
+            describer={describer}
             languageOf={languageOf}
           />
         ))}
       </ol>
       <p className="visually-hidden" aria-live="polite">
-        {announce ? turnSummary(latest, nameOf, languageOf) : ""}
+        {announce ? new TurnSummary(turns, describer).text() : ""}
       </p>
     </>
   );
 }
 
-function TurnEntry({ turn, latest, nameOf, languageOf }: TurnProps) {
+export function TurnEntry({ turn, latest, describer, languageOf }: TurnEntryProps) {
   return (
     <li aria-current={latest ? "step" : undefined}>
-      <strong>{uiText(EN.log.round, { round: turn.round })}</strong>
-      {keyed(turn.events, (event) => event.kind).map(({ key, item }) => (
-        <span key={key} className="event-line">
-          {describeEvent(item, nameOf, languageOf)}
-        </span>
-      ))}
-      {keyed(turn.logs, (line) => line).map(({ key, item }) => (
-        <span key={key} className="console-line">
-          {logLine(shownLine(item), languageOf(turn.actorId))}
-        </span>
-      ))}
+      <strong>{new Template(EN.log.round).fill({ round: turn.round })}</strong>
+      <TurnEvents events={turn.events} describer={describer} />
+      <TurnConsole turn={turn} languageOf={languageOf} />
     </li>
   );
 }
 
-function turnSummary(turn: TurnRecord, nameOf: NameOf, languageOf: LanguageOf): string {
-  const events = turn.events.map((event) => describeEvent(event, nameOf, languageOf)).join(" ");
-  return uiText(EN.log.summary, { round: uiText(EN.log.round, { round: turn.round }), events });
+export function TurnEvents({
+  events,
+  describer,
+}: {
+  readonly events: readonly ArenaEvent[];
+  readonly describer: EventDescriber;
+}) {
+  const entries = new KeyedList(events, (event) => event.kind).keyed();
+  return (
+    <>
+      {entries.map(({ key, item }) => (
+        <span key={key} className="event-line">
+          {describer.line(item)}
+        </span>
+      ))}
+    </>
+  );
 }
 
-function scrollToEnd(element: HTMLElement): void {
-  element.scrollTop = element.scrollHeight;
-}
-
-function shownLine(line: string): string {
-  return line === LOG_TRUNCATION_MARKER ? EN.log.truncated : line;
-}
-
-function keyed<Item>(items: readonly Item[], name: (item: Item) => string): Keyed<Item>[] {
-  const seen = new Map<string, number>();
-  return items.map((item) => {
-    const occurrence = (seen.get(name(item)) ?? 0) + 1;
-    seen.set(name(item), occurrence);
-    return { key: `${name(item)}#${occurrence}`, item };
-  });
+export function TurnConsole({
+  turn,
+  languageOf,
+}: {
+  readonly turn: TurnRecord;
+  readonly languageOf: LanguageOf;
+}) {
+  const language = new LanguageText(languageOf.of(turn.actorId));
+  const entries = new KeyedList(turn.logs, (line) => line).keyed();
+  return (
+    <>
+      {entries.map(({ key, item }) => (
+        <span key={key} className="console-line">
+          {language.logLine(new ConsoleLine(item).shown())}
+        </span>
+      ))}
+    </>
+  );
 }

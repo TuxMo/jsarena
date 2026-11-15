@@ -1,0 +1,14 @@
+export class MediaQuery {
+  static readonly NARROW = new MediaQuery("(max-width: 960px)");
+  static readonly REDUCED_MOTION = new MediaQuery("(prefers-reduced-motion: reduce)");
+  private constructor(private readonly query: string) {}
+  matches(): boolean {
+    const media = window.matchMedia(this.query);
+    return media.matches;
+  }
+  subscribe(onChange: () => void): () => void {
+    const media = window.matchMedia(this.query);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }
+}

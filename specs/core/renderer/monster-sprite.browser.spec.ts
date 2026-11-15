@@ -1,9 +1,9 @@
 import { specActor, specArena } from "@specs/helpers/game/arena";
 import { isNear, pixelAt } from "@specs/helpers/ui/canvas";
 import { ArenaRenderer } from "@src/core/renderer/arena-renderer";
-import { ARENA_SIZE } from "@src/core/renderer/arena-scene";
-import { boardLayout, cellCenter } from "@src/core/renderer/layout";
-import { type PresentedActor, presentFrame } from "@src/core/renderer/presentation";
+import { ArenaScene } from "@src/core/renderer/arena-scene";
+import { BoardGeometry } from "@src/core/renderer/layout";
+import { FramePresentation, type PresentedActor } from "@src/core/renderer/presentation";
 import type { Combatant } from "@src/core/replay/record";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -16,8 +16,12 @@ const PLAYER_MARKER = 0x7cf5ff;
 const OPPONENT_MARKER = 0xff7ab8;
 const DUMMY_MARKER = 0xb9b2cf;
 const HEALTH_FILL = 0x3ddc84;
-const LAYOUT = boardLayout({ columns: 5, rows: 1 }, { width: ARENA_SIZE, height: ARENA_SIZE });
-const CELL = LAYOUT.cellSize;
+const ARENA_SIZE = new ArenaScene().size();
+const GEOMETRY = BoardGeometry.of(
+  { columns: 5, rows: 1 },
+  { width: ARENA_SIZE, height: ARENA_SIZE },
+);
+const CELL = GEOMETRY.cellSize();
 const MARKER_RADIUS = CELL * 0.34;
 const MARKER_Y = CELL * 0.28;
 
@@ -37,7 +41,7 @@ afterEach(async () => {
 });
 
 function center(column: number) {
-  return cellCenter({ x: column, y: 0 }, LAYOUT);
+  return GEOMETRY.cellCenter({ x: column, y: 0 });
 }
 
 function showWith(heroHealth: number) {
@@ -46,7 +50,11 @@ function showWith(heroHealth: number) {
     [specActor("hero", { x: 0, y: 0 }, { health: heroHealth }), specActor("ghost", { x: 4, y: 0 })],
   );
   return renderer.present(
-    presentFrame({ frame: { turn: undefined, state }, combatants, labels: new Map() }),
+    FramePresentation.of({
+      frame: { turn: undefined, state },
+      combatants,
+      labels: new Map(),
+    }).present(),
     { animate: false },
   );
 }
@@ -85,7 +93,11 @@ describe("MonsterSprite", () => {
     await renderer.load({ board: { rows: ["....."] }, combatants: [dummy] });
     const state = specArena(["....."], [specActor("bat", { x: 2, y: 0 })]);
     await renderer.present(
-      presentFrame({ frame: { turn: undefined, state }, combatants: [dummy], labels: new Map() }),
+      FramePresentation.of({
+        frame: { turn: undefined, state },
+        combatants: [dummy],
+        labels: new Map(),
+      }).present(),
       { animate: false },
     );
     expect(anyNear(along(center(2).x - MARKER_RADIUS, center(2).y + MARKER_Y), DUMMY_MARKER)).toBe(
@@ -126,7 +138,11 @@ describe("MonsterSprite", () => {
       ["....."],
       [specActor("hero", { x: 0, y: 0 }), specActor("ghost", { x: 4, y: 0 })],
     );
-    const base = presentFrame({ frame: { turn: undefined, state }, combatants, labels: new Map() });
+    const base = FramePresentation.of({
+      frame: { turn: undefined, state },
+      combatants,
+      labels: new Map(),
+    }).present();
     for (const pose of [
       "step",
       "lunge",

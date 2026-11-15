@@ -1,7 +1,7 @@
 import { disposeServices, specServices } from "@specs/helpers/platform/services";
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { App } from "@src/app/app";
-import { GALLERY_SEEDS } from "@src/features/gallery/monster-gallery";
+import { GallerySeeds } from "@src/features/gallery/gallery-seeds";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -76,7 +76,7 @@ describe("MonsterGallery", () => {
 
   it("labels each monster with its seed", async () => {
     await openGallery();
-    await expect.element(page.getByText(`Seed ${GALLERY_SEEDS[0]}`)).toBeVisible();
+    await expect.element(page.getByText(`Seed ${GallerySeeds.STANDARD.list()[0]}`)).toBeVisible();
   });
 
   it("explains that looks never change the rules", async () => {
