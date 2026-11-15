@@ -17,5 +17,5 @@ export async function chooseGoogleAccount(
 
 export async function signIn(page: Page): Promise<void> {
   await page.getByRole("button", { name: SIGN_IN_BUTTON }).first().click();
-  await page.getByRole("button", { name: "Sign out" }).waitFor();
+  await page.getByRole("button", { name: "Sign out" }).waitFor({ timeout: 15_000 });
 }

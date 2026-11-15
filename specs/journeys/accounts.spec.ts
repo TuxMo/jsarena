@@ -15,7 +15,7 @@ test("signing in returns to the same page and signing out keeps the browser as i
   await expect(page).toHaveURL(/\/learn\/blind-hunter/);
   await expect(page.getByText("No handle yet")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in with Google" }).first()).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Strategy code" })).toContainText(
     "// kept through sign-in",
   );

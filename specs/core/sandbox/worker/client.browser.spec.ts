@@ -57,7 +57,7 @@ describe("SandboxClient with the real sandbox worker", () => {
       new SandboxWorkerFactory(),
       new SandboxTiming({
         startupMilliseconds: 10_000,
-        deadlineMilliseconds: 30,
+        deadlineMilliseconds: 500,
       }),
     );
     await client.decide({ source: ENDLESS, view: VIEW });

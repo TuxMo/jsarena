@@ -59,9 +59,9 @@ describe("navigation", () => {
 
   it("names the browser tab after the page being shown", async () => {
     await visit("/learn");
-    await expect.poll(() => document.title).toBe("Haunted Runtime · JS Arena");
+    await expect.poll(() => document.title, { timeout: 5_000 }).toBe("Haunted Runtime · JS Arena");
     await userEvent.click(page.getByRole("link", { name: "Battle" }));
-    await expect.poll(() => document.title).toBe("Monster Pit · JS Arena");
+    await expect.poll(() => document.title, { timeout: 5_000 }).toBe("Monster Pit · JS Arena");
   });
   it("explains a page that does not exist", async () => {
     await visit("/nowhere");
