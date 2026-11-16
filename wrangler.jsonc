@@ -1,5 +1,5 @@
 {
-  "name": "jsarena",
+  "name": "jsarena-com-prod",
   "main": "src/server/entry/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -13,13 +13,13 @@
     {
       "binding": "DB",
       "database_name": "jsarena",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5841488e-adcb-44dd-9b7e-e7517b816953",
       "migrations_dir": "migrations"
     }
   ],
   "env": {
     "production": {
-      "name": "jsarena",
+      "name": "jsarena-com-prod",
       "assets": {
         "directory": "./dist",
         "binding": "ASSETS",
@@ -30,7 +30,7 @@
         {
           "binding": "DB",
           "database_name": "jsarena",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "5841488e-adcb-44dd-9b7e-e7517b816953",
           "migrations_dir": "migrations"
         }
       ]
