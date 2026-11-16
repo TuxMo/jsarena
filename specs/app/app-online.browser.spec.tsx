@@ -14,6 +14,7 @@ const APPEARANCE = { seed: 4, generatorVersion: 1 };
 const SECOND = 1000;
 
 afterEach(async () => {
+  vi.useRealTimers();
   await unmountAll();
   disposeLaunched();
 });
@@ -28,6 +29,11 @@ async function visit(path: string, services: Services) {
 
 const draftOf = (source: string) =>
   LocalDraft.fresh({ language: "javascript", source }, APPEARANCE, 100).record();
+
+async function advanceSyncDelay(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(SECOND);
+  vi.useRealTimers();
+}
 
 describe("anonymous play", () => {
   it.each(["/", "/learn", "/battle", "/learn/wandering-skeleton"])(
@@ -174,16 +180,20 @@ describe("importing what is saved in this browser", () => {
     const { services, cloud } = await launch({ hinted: true });
     await visit("/", services);
     await expect.element(page.getByText("Synced")).toBeVisible();
+    vi.useFakeTimers();
     await services.drafts.saveBattleDraft("two", draftOf("edited"));
+    await advanceSyncDelay();
     await vi.waitFor(() => expect(cloud.drafts.has("battle:two")).toBe(true), {
-      timeout: 20 * SECOND,
+      timeout: 5 * SECOND,
     });
   });
   it("sends a lesson completed after sign-in", async () => {
     const { services, cloud } = await launch({ hinted: true });
     await visit("/", services);
     await expect.element(page.getByText("Synced")).toBeVisible();
+    vi.useFakeTimers();
     await services.progress.markCompleted({ id: "wandering-skeleton", version: 1 }, "javascript");
+    await advanceSyncDelay();
     await vi.waitFor(() => expect(cloud.progress.size).toBe(1), { timeout: 5 * SECOND });
   });
 });
