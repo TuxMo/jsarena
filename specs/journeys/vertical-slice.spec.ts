@@ -68,7 +68,7 @@ test.describe
 
     test("fights a built-in opponent and replays the result", async () => {
       await page.getByRole("button", { name: "Run match" }).click();
-      await expect(page.getByRole("heading", { name: "Result" })).toBeVisible(RUN);
+      await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible(RUN);
       await expect(page.getByText("Local result. Not verified by a server.")).toBeVisible();
       await expect(page.getByText(/^Rounds played: \d+$/)).toBeVisible();
       await page.getByRole("button", { name: "Restart" }).click();

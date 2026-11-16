@@ -1,15 +1,9 @@
 import { type ComponentType, type LazyExoticComponent, lazy, type ReactElement } from "react";
 
 export class LazyView {
-  static readonly LESSONS = new LazyView(() =>
-    import("../../features/learn/lesson-list").then((module) => ({ default: module.LessonList })),
-  );
-  static readonly LESSON = new LazyView(() =>
-    import("../../features/learn/lesson-page").then((module) => ({ default: module.LessonPage })),
-  );
-  static readonly BATTLE = new LazyView(() =>
-    import("../../features/battle/battle-page").then((module) => ({ default: module.BattlePage })),
-  );
+  static readonly LESSONS = new LazyView(() => import("../../features/learn/entry/list"));
+  static readonly LESSON = new LazyView(() => import("../../features/learn/entry/lesson"));
+  static readonly BATTLE = new LazyView(() => import("../../features/battle/entry/page"));
   static readonly MONSTERS = new LazyView(() =>
     import("../../features/gallery/monster-gallery").then((module) => ({
       default: module.MonsterGallery,

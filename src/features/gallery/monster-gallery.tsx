@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./styles.css";
 import { Expression, type ExpressionName } from "../../core/appearance/expression";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";

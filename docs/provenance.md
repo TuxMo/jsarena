@@ -4,7 +4,9 @@ All code, lesson content, opponent strategies, and art in this repository were w
 
 ## Art
 
-There are no image, font, or audio files. Every monster is SVG geometry generated in `src/core/appearance/` from a seed. Board tiles are drawn with Phaser graphics primitives in `src/core/renderer/board-painter.ts`. The interface uses the system font stack.
+Every monster is SVG geometry generated in `src/core/appearance/` from a seed. Board tiles are drawn with Phaser graphics primitives in `src/core/renderer/board-painter.ts`. The interface uses system font stacks.
+
+The decorative laboratory and colosseum atmosphere plates in `src/assets/atmosphere/` were generated specifically for JS Arena with OpenAI's built-in image-generation tool on 2026-11-15. The prompts required original, character-free environments with no text, logos, or gameplay state. The generated PNG previews were resized and encoded as JPEG files for the application. They are supporting backgrounds only and do not replace procedural monster art.
 
 ## Pre-existing material
 

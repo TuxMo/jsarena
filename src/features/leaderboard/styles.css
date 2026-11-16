@@ -1,0 +1,39 @@
+.leaderboard {
+  display: grid;
+  gap: 1.25rem;
+  min-height: 38rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(105deg, rgb(12 9 18 / 96%), rgb(37 20 46 / 82%)),
+    url("../../assets/atmosphere/colosseum.jpg") center / cover;
+  box-shadow: inset 0 0 5rem rgb(0 0 0 / 55%);
+}
+
+.leaderboard .page-header h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+
+.leaderboard table {
+  width: 100%;
+  border: 1px solid var(--edge-bright);
+  border-collapse: collapse;
+  background: rgb(14 10 21 / 88%);
+}
+
+.leaderboard caption,
+.leaderboard th,
+.leaderboard td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+}
+
+.leaderboard caption,
+.leaderboard th {
+  color: var(--candle);
+  font-family: var(--display);
+  font-size: 1.05rem;
+}

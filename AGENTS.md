@@ -129,7 +129,7 @@ src/core/sandbox/quickjs/  # The JavaScript runtime (QuickJS); one folder per la
 src/core/ui/replay/        # Replay player, Playback state object and its actions, controls, arena canvas and drawing
 src/core/ui/text/          # Template, event, diagnostic, verdict, look and board describers, language text
 src/core/ui/locale/        # en.json (the English copy, data) and copy.ts (its types)
-src/features/              # learn, battle, gallery, leaderboard, ranked pages (features never import each other; Learn and Battle reach the gallery and ranked features through src/app/online-actions/)
+src/features/              # learn, battle, gallery, leaderboard, ranked pages; learn/entry and battle/entry own route-loaded styles (features never import each other; Learn and Battle reach the gallery and ranked features through src/app/online-actions/)
 src/server/                # Worker adapters (Hono, auth, database, logging); imports core only; typechecked by tsconfig.worker.json
 src/server/platform/       # The one Clock, IdSource and SeedSource ports and the per-request composition root (Platform.over: environment, the one Database, and the three sources)
 src/server/problems/       # The one problem catalogue (ProblemCatalogue over three families), HttpStatus, Problem, ApiError.of(code), and the FailureMapper that turns domain exceptions into API errors at the HTTP edge
@@ -139,6 +139,7 @@ src/core/shape/            # The one shape combinator set (exact, arrayShape, on
 src/core/responses/        # Response shapes for each API area, declared once and used by the server route and the client endpoint
 migrations/                # drizzle-kit SQL migrations for local D1 (config: drizzle.config.ts); generated, then formatted by biome
 src/app/                   # App component and styles; no specs in src/
+src/assets/atmosphere/     # Original decorative environment plates; never characters or gameplay state
 src/app/routes/            # AppRoute and RouteParameter (paths), BattleLink and DraftLink, LazyView, PageRoutes
 src/app/scope/             # Scope, Held, Provided, Absent: React context as a class
 src/app/services/          # Services type, ServicesScope, ServiceComposer with AccountParts and SaveParts; Deferred (load a module once, on first use) and DeferredRuntimes keep the sandbox off the landing page
@@ -148,7 +149,7 @@ src/app/draft/             # DraftControls, DraftState (EmptyDraft, ReadyDraft),
 src/app/run/               # RunState (Idle, Running, Stopped, Failed, Finished), RunLaunch, RunControls, useRun
 src/app/shell/             # Application (boot), page frame, route boundary, loading, landing, not-found, motion picker; media/ holds MediaQuery and its hook, navigation/ holds the header and focus-on-navigate
 src/app/workbench/         # Strategy pieces shared by Learn and Battle: editor panel, run controls, run toggle; confirm/, monster/, player-api/, diagnostic/ and restore/ hold the parts
-src/app/workspace/         # Page layout shared by Learn and Battle: goal bar, arena-beside-editor layout, tabbed details drawer (DrawerPane, DrawerChoice), sheet dialog (ModalDialog)
+src/app/workspace/         # Page layout and route-loaded styling shared by Learn and Battle: goal bar, arena-beside-editor layout, tabbed details drawer (DrawerPane, DrawerChoice), sheet dialog (ModalDialog)
 src/app/account/           # Account session, sign-in and sign-out, handle prompt, requires-session and requires-handle gates
 src/app/api/               # ApiClient, Endpoint class, failure types, and player-facing error text; endpoints/ holds the typed endpoint definitions
 src/app/remote/            # Remote states (Pending, Failed, Ready), Latest and Turn, useRemote and LoadedRemote for one endpoint, RemoteState to show them; page/ holds usePages, Paged, PageLoader, PageState

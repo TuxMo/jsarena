@@ -1,4 +1,5 @@
 import type { ApiClient } from "../../app/api/client";
+import "./styles.css";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
 import { OwnBots } from "./own-bots";

@@ -1,0 +1,54 @@
+.gallery {
+  display: grid;
+  gap: 1.25rem;
+  min-height: 38rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(105deg, rgb(12 9 18 / 97%), rgb(27 17 39 / 88%)),
+    url("../../assets/atmosphere/colosseum.jpg") center / cover;
+  box-shadow: inset 0 0 5rem rgb(0 0 0 / 55%);
+}
+
+.gallery .page-header h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+
+.gallery > .lede {
+  max-width: 58rem;
+  font-size: 1.1rem;
+}
+
+.gallery-expression {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.gallery-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.gallery-grid li {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-height: 12rem;
+  padding: 1rem 0.75rem;
+  background: linear-gradient(145deg, rgb(45 31 58 / 96%), rgb(18 14 27 / 96%));
+  border: 2px solid var(--edge);
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.gallery-grid li:hover {
+  border-color: var(--candle);
+  box-shadow: 0 0 1.5rem rgb(255 209 102 / 16%);
+}

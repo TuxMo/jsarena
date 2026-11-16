@@ -1,0 +1,91 @@
+.opponents {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.opponents legend {
+  font-weight: 700;
+}
+
+.opponent-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.opponent-option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.opponent-option small {
+  display: block;
+  color: var(--muted);
+}
+
+.local {
+  color: var(--candle);
+  justify-self: start;
+}
+
+.health-summary,
+.rejected-actions {
+  margin: 0;
+}
+
+.pit {
+  position: relative;
+  isolation: isolate;
+}
+
+.pit::before {
+  content: "";
+  position: fixed;
+  inset: 4.5rem 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("../../assets/atmosphere/colosseum.jpg");
+  background-position: center top;
+  background-size: cover;
+  opacity: 0.24;
+  mask-image: linear-gradient(to bottom, black, transparent 86%);
+}
+
+.roster {
+  padding: 1rem 0.75rem;
+  border-top: 2px solid var(--candle);
+  box-shadow: 0 1rem 2.5rem var(--shadow);
+  background:
+    linear-gradient(rgb(17 13 25 / 94%), rgb(17 13 25 / 94%)),
+    url("../../assets/atmosphere/colosseum.jpg") 12% center / cover;
+}
+
+.opponents legend {
+  color: var(--candle);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  letter-spacing: 0.035em;
+}
+
+.opponent-option {
+  min-height: 6.5rem;
+  padding: 0.85rem;
+  background: rgb(18 14 27 / 72%);
+}
+
+.opponent-option strong {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.opponent-option:has(input:checked) {
+  border-color: var(--candle);
+  background: linear-gradient(120deg, rgb(255 209 102 / 11%), var(--stone));
+  box-shadow: inset 3px 0 var(--candle);
+}
