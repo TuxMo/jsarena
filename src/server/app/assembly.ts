@@ -6,6 +6,7 @@ import { ApiPrefix } from "../security/api-prefix";
 import { SecurityHeaders } from "../security/security-headers";
 import type { AppBindings, Endpoint } from "./endpoints";
 import type { FailureReporter } from "./failure-reporter";
+import { StaticAssets } from "./static-assets";
 export class ApplicationAssembly {
   constructor(
     private readonly endpoints: Endpoint,
@@ -39,7 +40,6 @@ export class ApplicationAssembly {
     app.all("*", ({ req, env }) => this.asset(env, req.raw));
   }
   private asset(environment: Environment, request: Request): Promise<Response> {
-    const { ASSETS } = environment;
-    return ASSETS.fetch(request);
+    return new StaticAssets(environment.ASSETS).fetch(request);
   }
 }

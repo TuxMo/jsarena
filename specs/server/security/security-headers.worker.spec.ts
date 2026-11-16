@@ -8,13 +8,15 @@ function secured(path: string, response = new Response("body")) {
   return SecurityHeaders.standard().applyTo(response, new Request(`${ORIGIN}${path}`));
 }
 describe("CONTENT_SECURITY_POLICY", () => {
-  it("allows only the own origin and lists no third-party origin", () => {
-    expect(CONTENT_SECURITY_POLICY).not.toMatch(/https?:/);
-    expect(CONTENT_SECURITY_POLICY).toContain("connect-src 'self'");
+  it("allows only own origin and whitelisted Cloudflare analytics", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain(
+      "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com",
+    );
+    expect(CONTENT_SECURITY_POLICY).toContain("connect-src 'self' https://cloudflareinsights.com");
   });
-  it("matches the policy in the deployment guide", () => {
+  it("matches the policy with Cloudflare insights whitelisted", () => {
     expect(CONTENT_SECURITY_POLICY).toBe(
-      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
     );
   });
 });

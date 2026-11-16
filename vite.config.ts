@@ -68,7 +68,19 @@ export default defineConfig({
       },
       {
         resolve: { alias: ALIASES },
-        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.test.jsonc" } })],
+        plugins: [
+          cloudflareTest({
+            wrangler: { configPath: "./wrangler.test.jsonc" },
+            miniflare: {
+              bindings: {
+                BETTER_AUTH_SECRET: "spec-secret-spec-secret-spec-secret-1234",
+                BETTER_AUTH_URL: "https://jsarena.test",
+                GOOGLE_CLIENT_ID: "spec-client-id",
+                GOOGLE_CLIENT_SECRET: "spec-client-secret",
+              },
+            },
+          }),
+        ],
         test: {
           name: "worker",
           include: [WORKER_SPECS],
