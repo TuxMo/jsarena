@@ -259,7 +259,8 @@
 
 @media (max-width: 960px) {
   .lesson-nav ol a {
-    min-height: 3rem;
-    padding: 0.35rem 0.5rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem;
   }
 }

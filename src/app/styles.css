@@ -573,6 +573,10 @@ dialog.sheet::backdrop {
     border-radius: 0.75rem 0.75rem 0 0;
     box-shadow: 0 -8px 16px rgb(0 0 0 / 45%);
   }
+
+  .workspace.with-side .controls {
+    position: static;
+  }
 }
 
 .account-controls {

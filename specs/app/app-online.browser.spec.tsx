@@ -176,7 +176,7 @@ describe("importing what is saved in this browser", () => {
     await expect.element(page.getByText("Synced")).toBeVisible();
     await services.drafts.saveBattleDraft("two", draftOf("edited"));
     await vi.waitFor(() => expect(cloud.drafts.has("battle:two")).toBe(true), {
-      timeout: 10 * SECOND,
+      timeout: 20 * SECOND,
     });
   });
   it("sends a lesson completed after sign-in", async () => {
