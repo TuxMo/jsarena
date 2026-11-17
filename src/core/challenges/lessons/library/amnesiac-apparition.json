@@ -1,0 +1,49 @@
+{
+  "id": "amnesiac-apparition",
+  "version": 1,
+  "title": "The Amnesiac Apparition",
+  "concept": "Object reference equality in array lookups",
+  "goal": "Avoid known trap tiles and reach the exit.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This apparition checks TRAPS.includes({ x, y }) to avoid known hazards. Run it and watch it walk straight into the spikes because in JavaScript, { x, y } !== { x, y } due to reference identity.",
+      "hints": [
+        "In JavaScript, does `{ x: 1, y: 0 } === { x: 1, y: 0 }` evaluate to true or false?",
+        "It evaluates to false. Objects are compared by reference, not by property values. A newly created object is never found in an array of objects by `includes()`.",
+        "Compare property values with `TRAPS.some(trap => trap.x === x && trap.y === y)`."
+      ],
+      "explanation": "In JavaScript, object comparison (`===` and `includes`) checks reference identity, not structural equality. Passing a new object `{ x, y }` to `includes()` always returns `false`. Use `some()` to compare coordinates by value."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "known-traps",
+      "title": "The known trap chamber",
+      "board": [".^.", "...", "..E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "cavern-traps",
+      "title": "The cavern traps",
+      "board": [".^..", "....", "...E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

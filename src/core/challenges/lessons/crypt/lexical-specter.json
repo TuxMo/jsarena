@@ -1,0 +1,57 @@
+{
+  "id": "lexical-specter",
+  "version": 1,
+  "title": "The Lexical Specter",
+  "concept": "Closure capture with var vs let in loops",
+  "goal": "Check all four directions by capturing each correctly",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This specter builds check functions in a loop to test each direction. Run it — only the last direction ever works.",
+      "hints": [
+        "All the check functions behave identically. What variable do they all share?",
+        "var is function-scoped. The loop doesn't create a new binding per iteration.",
+        "Change var to let, or use forEach/map to create a new scope per iteration."
+      ],
+      "explanation": "var creates one binding for the entire function. let creates a new binding per loop iteration. Each closure captures its own binding. With var, all closures see the final value (i=4, dir=undefined). With let, each iteration gets its own i and dir."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "straight-north",
+      "title": "Straight North",
+      "board": ["######", "#...E#", "#....#", "#....#", "######"],
+      "hero": { "x": 1, "y": 3 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    },
+    {
+      "id": "straight-east",
+      "title": "Straight East",
+      "board": ["########", "#......E", "########"],
+      "hero": { "x": 1, "y": 1 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    },
+    {
+      "id": "north-then-east",
+      "title": "North Then East",
+      "board": ["#######", "#....E#", "#.....#", "###...#", "#######"],
+      "hero": { "x": 3, "y": 3 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "east-then-north",
+      "title": "East Then North",
+      "board": ["#######", "#....E#", "#.....#", "#.....#", "#######"],
+      "hero": { "x": 1, "y": 3 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

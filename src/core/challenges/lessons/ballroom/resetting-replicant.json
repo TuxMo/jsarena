@@ -1,0 +1,49 @@
+{
+  "id": "resetting-replicant",
+  "version": 1,
+  "title": "The Resetting Replicant",
+  "concept": "Function scope resetting local variables every turn",
+  "goal": "Descend the diagonal staircase to the exit.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This replicant tracks its turn count with a local variable let step = 1 inside decide(state). Run it and watch it repeatedly take step 1 every single turn because local variables re-initialize on every function invocation.",
+      "hints": [
+        "What happens to variables declared with `let` inside a function when the function is called again next turn?",
+        "Local variables are created afresh on each call, so `step` resets to 1 on every turn.",
+        "Read the persistent turn counter from the state parameter instead: `state.turn`."
+      ],
+      "explanation": "In JavaScript, local variables declared inside a function do not persist across multiple calls. On every turn, `decide(state)` is invoked afresh, resetting `step` to 1. To track game progress across turns, read the engine's provided `state.turn`."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "staircase",
+      "title": "The staircase",
+      "board": ["...", "...", "^.E", "^##"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "grand-staircase",
+      "title": "The grand staircase",
+      "board": ["....", "....", "^...", "^^.E", "^###"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    }
+  ]
+}

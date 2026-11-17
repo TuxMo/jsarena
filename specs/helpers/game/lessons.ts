@@ -1,6 +1,8 @@
-import { Challenges, type Lesson } from "@src/core/challenges/catalog";
+import { Challenges } from "@src/core/challenges/catalog";
 import type { ChallengeRun, FixtureResult } from "@src/core/challenges/evaluate";
 import { Hero } from "@src/core/challenges/objectives";
+import type { TrackLesson } from "@src/core/challenges/track-catalog";
+import { TracksRegistry } from "@src/core/challenges/track-types";
 import type { Challenge, ChallengeReasonName, LessonVariant } from "@src/core/challenges/types";
 import { Language } from "@src/core/contracts/strategy";
 import { ReplayBuilder } from "@src/core/replay/record";
@@ -14,8 +16,17 @@ export function javascriptVariant(challenge: Challenge): LessonVariant {
   return variant;
 }
 
-export function javascriptLesson(challenge: Challenge = Challenges.ALL.all()[0]): Lesson {
-  return { challenge, variant: javascriptVariant(challenge) };
+export function javascriptLesson(challenge: Challenge = Challenges.ALL.all()[0]): TrackLesson {
+  const track = TracksRegistry.INSTANCE.getLessonTrack(challenge.id);
+  if (!track) {
+    throw new Error(`No track found for lesson ${challenge.id}`);
+  }
+  const variant = javascriptVariant(challenge);
+  return { challenge, variant, track };
+}
+
+export function javascriptTrackLesson(challenge: Challenge = Challenges.ALL.all()[0]): TrackLesson {
+  return javascriptLesson(challenge);
 }
 
 export type FixtureOutcome = {

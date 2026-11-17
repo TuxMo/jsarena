@@ -107,6 +107,8 @@
 }
 
 .workspace {
+  display: grid;
+  align-items: start;
   gap: 1.25rem;
 }
 
@@ -127,9 +129,17 @@
   grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
 }
 
-.workspace-main,
-.stage-editor {
+.workspace-main {
+  display: grid;
+  min-width: 0;
   gap: 1.25rem;
+}
+
+.stage-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
 }
 
 .goal-bar {

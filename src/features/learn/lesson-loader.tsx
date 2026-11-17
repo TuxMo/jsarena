@@ -1,10 +1,12 @@
 import { Loading } from "../../app/shell/loading";
-import type { Lesson } from "../../core/challenges/catalog";
+import type { TrackLesson } from "../../core/challenges/track-catalog";
 import EN from "../../core/ui/locale/en.json";
 import { useBattleCarry } from "./draft/use-battle-carry";
 import { useLessonDraft } from "./draft/use-lesson-draft";
 import { LessonWorkspace } from "./lesson-workspace";
-export type LessonLoaderProps = { readonly lesson: Lesson };
+
+export type LessonLoaderProps = { readonly lesson: TrackLesson };
+
 export function LessonLoader({ lesson }: LessonLoaderProps) {
   const draft = useLessonDraft(lesson);
   const carry = useBattleCarry();

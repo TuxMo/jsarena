@@ -1,0 +1,49 @@
+{
+  "id": "ghost-of-zero",
+  "version": 1,
+  "title": "The Ghost of Zero",
+  "concept": "The falsy zero in coordinate fallbacks",
+  "goal": "Reach the exit along the western wall without stepping on traps.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This phantom searches the room for the exit column and falls back to column 2 if none is found. Run it and watch it walk straight into the spikes when the exit is at column 0.",
+      "hints": [
+        "In JavaScript, what does `0 || 2` evaluate to?",
+        "The number 0 is falsy, so `exitCol || 2` discards column 0 and falls back to 2.",
+        "Use nullish coalescing to check for null or undefined without rejecting zero: `exitCol ?? 2`."
+      ],
+      "explanation": "In JavaScript, the number 0 is falsy. Using the logical OR operator (`||`) for default values causes 0 to be discarded in favor of the fallback. The nullish coalescing operator (`??`) only falls back when the value is null or undefined, preserving 0 as a valid coordinate."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "west-exit",
+      "title": "The western exit",
+      "board": [".....", ".....", "..^..", "E...."],
+      "hero": {
+        "x": 2,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    },
+    {
+      "id": "east-exit",
+      "title": "The eastern exit",
+      "board": [".....", ".....", ".....", "...E."],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    }
+  ]
+}

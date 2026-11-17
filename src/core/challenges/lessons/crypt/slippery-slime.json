@@ -1,0 +1,49 @@
+{
+  "id": "slippery-slime",
+  "version": 1,
+  "title": "The Slippery Slime",
+  "concept": "Switch statement fallthrough without break",
+  "goal": "Reach the exit by following the open corridors.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This slime checks which corridor is open and maps the direction in a switch block. Run it and watch it slide west into the wall regardless of which path is open.",
+      "hints": [
+        "In a switch statement, what happens when a case block has no break or return?",
+        "Execution continues falling through each case until the end of the switch statement.",
+        "Add a break or return statement to each case so it returns the matched action."
+      ],
+      "explanation": "In JavaScript, switch cases fall through to the next case unless terminated by break or return. Without them, every branch continues into the final case (west), overwriting the intended action."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "zigzag",
+      "title": "The zigzag path",
+      "board": ["...#", "##..", "###E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    },
+    {
+      "id": "corridor",
+      "title": "The descending corridor",
+      "board": [".##", ".##", "..E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
 import type { Services } from "@src/app/services/services";
-import { WanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
+import { WanderingSkeleton } from "@src/core/challenges/lessons/crypt/wandering-skeleton";
 import { Language } from "@src/core/contracts/strategy";
 import { RuntimeRegistry } from "@src/core/sandbox/registry";
 import { SandboxClient } from "@src/core/sandbox/worker/client";
@@ -343,12 +343,12 @@ describe("fixture results", () => {
     await revealSolution();
     await userEvent.click(page.getByRole("button", { name: "Run" }));
     await expect
-      .element(page.getByRole("link", { name: "Next lesson: The Endless Patrol" }), RUN_TIMEOUT)
+      .element(page.getByRole("link", { name: "Next lesson: The Ghost of Zero" }), RUN_TIMEOUT)
       .toBeVisible();
   });
 
   it("does not offer a next lesson after the last one", async () => {
-    await openLesson("blind-hunter");
+    await openLesson("wall-bumper");
     await revealSolution();
     await userEvent.click(page.getByRole("button", { name: "Run" }));
     await expect

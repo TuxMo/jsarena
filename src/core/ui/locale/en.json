@@ -285,6 +285,7 @@
     "title": "Haunted Runtime",
     "intro": "Each monster has one bug. Run it, watch what goes wrong, and fix it.",
     "lessons": "Lessons",
+    "tracks": "Tracks",
     "completed": "Completed",
     "goal": "Goal",
     "run": "Run",

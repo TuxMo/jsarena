@@ -1,0 +1,54 @@
+{
+  "trackLessons": {
+    "js": [
+      "wandering-skeleton",
+      "lexical-specter",
+      "ghost-of-zero",
+      "nan-banshee",
+      "stringy-spider",
+      "loose-mummy",
+      "amnesiac-apparition",
+      "mutating-mimic",
+      "half-hearted-homunculus",
+      "abyss-stalker",
+      "de-morgans-poltergeist",
+      "slippery-slime",
+      "this-binding-phantom",
+      "prototype-wraith"
+    ],
+    "algo": [
+      "endless-patrol",
+      "blind-hunter",
+      "diagonal-drifter",
+      "wall-bumper",
+      "reckless-berserker",
+      "bfs-banshee",
+      "dijkstra-phantom",
+      "a-star-wraith",
+      "multi-goal-revenant",
+      "minimax-imp",
+      "alpha-beta-shade",
+      "expectimax-phantom",
+      "memoized-wraith",
+      "mcts-lich"
+    ],
+    "bot": [
+      "resetting-replicant",
+      "leaky-lich",
+      "confused-collector",
+      "alphabetic-ghoul",
+      "stateful-specter",
+      "modular-wraith",
+      "configurable-phantom",
+      "observable-revenant",
+      "profiling-banshee",
+      "learning-shade",
+      "memory-phantom",
+      "counter-pick-wraith",
+      "opening-book-phantom",
+      "endgame-tablebase-lich",
+      "time-manager-shade",
+      "tournament-phantom"
+    ]
+  }
+}

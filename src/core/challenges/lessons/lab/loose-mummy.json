@@ -1,0 +1,49 @@
+{
+  "id": "loose-mummy",
+  "version": 1,
+  "title": "The Loose Mummy",
+  "concept": "Loose equality with indexOf returning zero",
+  "goal": "Reach the exit across open floor without stepping south into traps.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This mummy checks if terrain is safe with SAFE.indexOf(cell) == false. Run it and watch it refuse to walk on safe floor because indexOf returning 0 loosely equals false.",
+      "hints": [
+        "What does `SAFE.indexOf(\"floor\")` return when \"floor\" is the first element in the array?",
+        "It returns 0. In JavaScript, `0 == false` is true, so the check declares floor unsafe!",
+        "Use `SAFE.includes(cell)` to check for membership without index coercion bugs."
+      ],
+      "explanation": "In JavaScript, loose equality (`==`) coerces types: `0 == false` evaluates to `true`. When checking `indexOf() == false`, matching the first element at index 0 is mistakenly treated as false (not found). Use `includes()` or strict inequality (`!== -1`)."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "tomb",
+      "title": "The pharaoh's tomb",
+      "board": ["...E", "^###"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "pyramid",
+      "title": "The pyramid corridor",
+      "board": ["..E", "^##"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "diagonal-drifter",
+  "version": 1,
+  "title": "The Diagonal Drifter",
+  "concept": "Orthogonal reach versus diagonal Chebyshev distance",
+  "goal": "Approach and defeat the diagonal enemy without swinging out of range.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This drifter swings whenever dx <= 1 && dy <= 1. Run it and watch its attack get rejected on turn 1 because diagonal enemies have Manhattan distance 2, and arena attacks are strictly orthogonal (distance === 1).",
+      "hints": [
+        "What is the Manhattan distance between (0, 0) and (1, 1)?",
+        "It is |1 - 0| + |1 - 0| = 2. On a 4-way grid, diagonal tiles are not adjacent.",
+        "Check `if (enemy.distance === 1)` to attack, and step orthogonally first if the enemy is diagonal."
+      ],
+      "explanation": "The arena uses 4-way orthogonal Manhattan distance. A diagonal enemy with dx = 1 and dy = 1 has distance 2. Attacks can only reach adjacent tiles (distance === 1). You must step horizontally or vertically to become adjacent before attacking."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "corner-alcove",
+      "title": "The corner alcove",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "corner-sentry",
+          "name": "Corner Sentry",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 250
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["corner-sentry"]
+      },
+      "roundCap": 4
+    },
+    {
+      "id": "diagonal-cell",
+      "title": "The diagonal cell",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 1,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "corner-sentry",
+          "name": "Corner Sentry",
+          "position": {
+            "x": 2,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 251
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["corner-sentry"]
+      },
+      "roundCap": 4
+    }
+  ]
+}

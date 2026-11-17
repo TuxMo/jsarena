@@ -1,13 +1,18 @@
 import { Link } from "react-router";
 import { AppRoute } from "../../../app/routes/app-route";
-import type { Lesson } from "../../../core/challenges/catalog";
+import type { TrackLesson } from "../../../core/challenges/track-catalog";
+import { TrackChallenges } from "../../../core/challenges/track-catalog";
 import EN from "../../../core/ui/locale/en.json";
 import { Template } from "../../../core/ui/text/template";
-import { Course } from "../navigation/course";
-export type CompletionProps = { readonly lesson: Lesson; readonly onBattle: () => void };
+
+export type CompletionProps = { readonly lesson: TrackLesson; readonly onBattle: () => void };
+
 export function Completion({ lesson, onBattle }: CompletionProps) {
-  const { challenge, variant } = lesson;
-  const next = Course.STANDARD.after(challenge);
+  const { challenge, variant, track } = lesson;
+  const trackChallenges = new TrackChallenges(track);
+  const nextId = track.lessonAt(track.positionOf(challenge.id) + 1);
+  const nextLink = nextId ? AppRoute.LEARN.learnLesson(track.meta.id, nextId) : null;
+  const nextTitle = nextId ? trackChallenges.find(nextId)?.title : "";
   return (
     <section className="completion">
       <h2>{EN.learn.complete}</h2>
@@ -16,10 +21,8 @@ export function Completion({ lesson, onBattle }: CompletionProps) {
         <button type="button" className="primary" onClick={onBattle}>
           {EN.learn.tryInBattle}
         </button>
-        {next !== undefined && (
-          <Link to={AppRoute.LEARN.child(next.id)}>
-            {new Template(EN.learn.nextLesson).fill({ title: next.title })}
-          </Link>
+        {nextLink && nextTitle && (
+          <Link to={nextLink}>{new Template(EN.learn.nextLesson).fill({ title: nextTitle })}</Link>
         )}
       </div>
     </section>

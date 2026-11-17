@@ -1,0 +1,49 @@
+{
+  "id": "wall-bumper",
+  "version": 1,
+  "title": "The Wall-Bumper's Escape",
+  "concept": "Fallback steering around obstacles to avoid getting stuck",
+  "goal": "Detour around the obstacle to reach the exit.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This monster uses simple coordinate comparisons (if x < exitX move east). Run it and watch it endlessly ram into a wall pillar because it lacks fallback obstacle avoidance.",
+      "hints": [
+        "What happens when the monster attempts to move east into a wall cell?",
+        "The move is rejected, so the monster remains in place and repeats the blocked move every turn.",
+        "Check whether the eastern cell is open with `canEnter(state, \"east\")`; if blocked, detour south."
+      ],
+      "explanation": "Purely greedy movement (`if (x < targetX) move east`) gets stuck against obstacles (local minima). A robust bot checks whether the preferred direction is walkable before attempting to move, taking lateral fallback directions when obstructed."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "pillar-chamber",
+      "title": "The pillar chamber",
+      "board": [".#..", "...E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "barricade",
+      "title": "The barricade",
+      "board": ["..#.", "...E"],
+      "hero": {
+        "x": 1,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

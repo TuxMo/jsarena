@@ -2,6 +2,7 @@ import { disposeServices, specServices } from "@specs/helpers/platform/services"
 import { renderInApp } from "@specs/helpers/ui/in-app";
 import { unmountAll } from "@specs/helpers/ui/render";
 import { Challenges } from "@src/core/challenges/catalog";
+import { TracksRegistry } from "@src/core/challenges/track-types";
 import { LessonList } from "@src/features/learn/lesson-list";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -11,71 +12,89 @@ afterEach(async () => {
   disposeServices();
 });
 
+const jsTrack = TracksRegistry.INSTANCE.find("js");
+if (!jsTrack) {
+  throw new Error("js track not found");
+}
+const jsLessons = Challenges.ALL.all().filter((c) => jsTrack.hasLesson(c.id));
+const firstLesson = jsLessons[0];
+if (!firstLesson) {
+  throw new Error("No first lesson");
+}
+const secondLesson = jsLessons[1];
+if (!secondLesson) {
+  throw new Error("No second lesson");
+}
+
 describe("LessonList", () => {
   it("lists every lesson in order with a link to it", async () => {
-    const { container } = await renderInApp(<LessonList />);
+    const { container } = await renderInApp(<LessonList trackId="js" />);
     const links = [...container.querySelectorAll("ol a")].map((link) => link.getAttribute("href"));
-    expect(links).toEqual(Challenges.ALL.all().map((challenge) => `/learn/${challenge.id}`));
+    expect(links).toEqual(jsLessons.map((challenge) => `/learn/js/${challenge.id}`));
   });
 
   it("marks a lesson completed in the player's language", async () => {
     const services = await specServices();
-    await services.progress.markCompleted(Challenges.ALL.all()[0], "javascript");
-    await renderInApp(<LessonList />, { services });
+    await services.progress.markCompleted(firstLesson, "javascript");
+    await renderInApp(<LessonList trackId="js" />, { services });
     await expect
-      .element(
-        page.getByRole("link", { name: new RegExp(`${Challenges.ALL.all()[0].title}.*Completed`) }),
-      )
+      .element(page.getByRole("link", { name: new RegExp(`${firstLesson.title}.*Completed`) }))
       .toBeVisible();
   });
 
   it("does not count a lesson completed only in another language", async () => {
     const services = await specServices();
-    await services.progress.markCompleted(Challenges.ALL.all()[0], "python");
-    await renderInApp(<LessonList />, { services });
+    await services.progress.markCompleted(firstLesson, "python");
+    await renderInApp(<LessonList trackId="js" />, { services });
     await expect.element(page.getByText("Completed")).not.toBeInTheDocument();
   });
 
   it("invites the player to start with the first lesson", async () => {
-    await renderInApp(<LessonList />);
+    await renderInApp(<LessonList trackId="js" />);
     await expect
-      .element(page.getByRole("link", { name: "Continue: The Wandering Skeleton" }))
-      .toHaveAttribute("href", "/learn/wandering-skeleton");
+      .element(page.getByRole("link", { name: `Continue: ${firstLesson.title}` }))
+      .toHaveAttribute("href", `/learn/js/${firstLesson.id}`);
   });
 
   it("continues with the first lesson not completed yet", async () => {
     const services = await specServices();
-    await services.progress.markCompleted(Challenges.ALL.all()[0], "javascript");
-    await renderInApp(<LessonList />, { services });
+    await services.progress.markCompleted(firstLesson, "javascript");
+    await renderInApp(<LessonList trackId="js" />, { services });
     await expect
-      .element(page.getByRole("link", { name: "Continue: The Endless Patrol" }))
-      .toHaveAttribute("href", "/learn/endless-patrol");
+      .element(page.getByRole("link", { name: `Continue: ${secondLesson.title}` }))
+      .toHaveAttribute("href", `/learn/js/${secondLesson.id}`);
   });
 
   it("has nothing to continue once every lesson is completed", async () => {
     const services = await specServices();
-    for (const challenge of Challenges.ALL.all()) {
+    for (const challenge of jsLessons) {
       await services.progress.markCompleted(challenge, "javascript");
     }
-    await renderInApp(<LessonList />, { services });
-    await expect.element(page.getByText(`3 of 3 lessons completed`)).toBeVisible();
+    await renderInApp(<LessonList trackId="js" />, { services });
+    await expect
+      .element(page.getByText(`${jsLessons.length} of ${jsLessons.length} lessons completed`))
+      .toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/ })).not.toBeInTheDocument();
   });
 
   it("shows how many lessons are completed", async () => {
     const services = await specServices();
-    await services.progress.markCompleted(Challenges.ALL.all()[0], "javascript");
-    await renderInApp(<LessonList />, { services });
-    await expect.element(page.getByText("1 of 3 lessons completed")).toBeVisible();
+    await services.progress.markCompleted(firstLesson, "javascript");
+    await renderInApp(<LessonList trackId="js" />, { services });
     await expect
-      .element(page.getByRole("progressbar", { name: "1 of 3 lessons completed" }))
+      .element(page.getByText(`1 of ${jsLessons.length} lessons completed`))
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByRole("progressbar", { name: `1 of ${jsLessons.length} lessons completed` }),
+      )
       .toHaveAttribute("value", "1");
   });
 
   it("marks the lesson to continue with as next up", async () => {
-    await renderInApp(<LessonList />);
+    await renderInApp(<LessonList trackId="js" />);
     await expect
-      .element(page.getByRole("link", { name: /The Wandering Skeleton.*Next up/ }))
+      .element(page.getByRole("link", { name: new RegExp(`${firstLesson.title}.*Next up`) }))
       .toBeVisible();
   });
 });

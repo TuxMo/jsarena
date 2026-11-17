@@ -2,27 +2,33 @@ import { Challenges } from "@src/core/challenges/catalog";
 import { Course } from "@src/features/learn/navigation/course";
 import { describe, expect, it } from "vitest";
 
-const [first, second, third] = Challenges.ALL.all();
+function challengeAt(index: number) {
+  const challenge = Challenges.ALL.all()[index];
+  if (challenge === undefined) {
+    throw new Error(`No challenge at ${index}`);
+  }
+  return challenge;
+}
+
+const first = challengeAt(0);
+const second = challengeAt(1);
+const third = challengeAt(2);
+const last = challengeAt(Challenges.ALL.all().length - 1);
 describe("Course", () => {
   it("counts every lesson of the standard course", () => {
     expect(Course.STANDARD.count()).toBe(Challenges.ALL.all().length);
   });
   it("numbers lessons from one", () => {
-    expect(
-      [first, third].map((lesson) => Course.STANDARD.positionOf(lesson as typeof first)),
-    ).toEqual([1, 3]);
+    expect([first, third].map((lesson) => Course.STANDARD.positionOf(lesson))).toEqual([1, 3]);
   });
   it("finds the lesson before and after another", () => {
-    expect([
-      Course.STANDARD.before(second as typeof first),
-      Course.STANDARD.after(second as typeof first),
-    ]).toEqual([first, third]);
+    expect([Course.STANDARD.before(second), Course.STANDARD.after(second)]).toEqual([first, third]);
   });
   it("has no lesson before the first or after the last", () => {
-    expect([
-      Course.STANDARD.before(first as typeof first),
-      Course.STANDARD.after(third as typeof first),
-    ]).toEqual([undefined, undefined]);
+    expect([Course.STANDARD.before(first), Course.STANDARD.after(last)]).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
   it("projects each lesson with its position", () => {
     expect(Course.STANDARD.lessons((lesson, position) => `${position}:${lesson.id}`)).toEqual(

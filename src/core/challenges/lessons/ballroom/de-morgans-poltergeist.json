@@ -1,0 +1,49 @@
+{
+  "id": "de-morgans-poltergeist",
+  "version": 1,
+  "title": "De Morgan's Poltergeist",
+  "concept": "Inverted compound logic with OR instead of AND",
+  "goal": "Reach the exit without floating into spike traps.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This poltergeist checks cell !== \"wall\" || cell !== \"trap\". Run it and watch it float into a trap because anything that is a trap is not a wall, making the condition true for all cells.",
+      "hints": [
+        "What does `\"trap\" !== \"wall\" || \"trap\" !== \"trap\"` evaluate to?",
+        "Because \"trap\" is not \"wall\", the first half is true, making the entire OR condition true.",
+        "Change `||` to `&&`: `cell !== \"wall\" && cell !== \"trap\"`."
+      ],
+      "explanation": "According to De Morgan's laws, to avoid both A and B, you must check `!A && !B` (not a wall AND not a trap). Using `||` creates a tautology: every tile in the universe is either not a wall or not a trap."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "spiked-ballroom",
+      "title": "The spiked ballroom",
+      "board": [".^.", "...", "..E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "haunted-gallery",
+      "title": "The haunted gallery",
+      "board": [".^..", "....", "...E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

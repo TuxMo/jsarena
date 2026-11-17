@@ -1,0 +1,73 @@
+{
+  "id": "confused-collector",
+  "version": 1,
+  "title": "The Confused Collector",
+  "concept": "Difference between find and filter return types",
+  "goal": "Defeat the training dummy without invalid attack targets.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This collector searches for targets using state.enemies.filter(). Run it and watch its attacks get rejected because filter() returns an array, leaving target.id undefined.",
+      "hints": [
+        "What does `Array.prototype.filter()` return when it matches an element?",
+        "It returns a new Array containing the matching elements (`[ { id: ... } ]`), not a single element.",
+        "Use `Array.prototype.find()` to retrieve the single matching element directly."
+      ],
+      "explanation": "In JavaScript, `filter()` returns an array of matching elements. Accessing `.id` on an array evaluates to `undefined`, so `{ type: \"attack\", target: undefined }` is rejected by the engine. `find()` returns the matching element itself."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "dungeon-cell",
+      "title": "The dungeon cell",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 1,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "target-dummy",
+          "name": "Training Dummy",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 210
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-dummy"]
+      },
+      "roundCap": 4
+    },
+    {
+      "id": "armory",
+      "title": "The armory",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "target-dummy",
+          "name": "Training Dummy",
+          "position": {
+            "x": 1,
+            "y": 0
+          },
+          "health": 2,
+          "appearanceSeed": 211
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-dummy"]
+      },
+      "roundCap": 4
+    }
+  ]
+}

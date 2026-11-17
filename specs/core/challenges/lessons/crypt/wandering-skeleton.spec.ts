@@ -1,7 +1,7 @@
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
 import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
-import { WanderingSkeleton } from "@src/core/challenges/lessons/wandering-skeleton";
+import { WanderingSkeleton } from "@src/core/challenges/lessons/crypt/wandering-skeleton";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
 

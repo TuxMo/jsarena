@@ -1,6 +1,6 @@
 import { Stamp } from "./stamp";
 export class ProgressSchema {
-  static readonly CURRENT = new ProgressSchema(2);
+  static readonly CURRENT = new ProgressSchema(3);
 
   private constructor(private readonly number: number) {}
 

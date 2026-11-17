@@ -1,31 +1,100 @@
+import { TrackChallenges } from "../../../core/challenges/track-catalog";
+import { TracksRegistry } from "../../../core/challenges/track-types";
 import type { Challenge } from "../../../core/challenges/types";
 import { Language } from "../../../core/contracts/strategy";
 import { CompletionKey, type ProgressBook } from "../../../core/storage/progress";
-import { Course } from "./course";
+
 export class CourseProgress {
-  constructor(private readonly completed: ReadonlySet<string>) {}
+  constructor(private readonly completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) {}
+
   isDone(challenge: Challenge): boolean {
-    return this.completed.has(this.keyOf(challenge));
+    const track = TracksRegistry.INSTANCE.getLessonTrack(challenge.id);
+    if (!track) {
+      return false;
+    }
+    const trackCompleted = this.completedByTrack.get(track.meta.id);
+    return trackCompleted?.has(this.keyOf(challenge)) ?? false;
   }
+
   doneCount(): number {
-    return Course.STANDARD.where((challenge) => this.isDone(challenge)).length;
+    let count = 0;
+    for (const [trackId, completed] of this.completedByTrack) {
+      const track = TracksRegistry.INSTANCE.find(trackId);
+      if (track) {
+        const trackChallenges = new TrackChallenges(track);
+        count += trackChallenges.all().filter((c) => completed.has(this.keyOf(c))).length;
+      }
+    }
+    return count;
   }
-  next(): Challenge | undefined {
-    return Course.STANDARD.firstWhere((challenge) => !this.isDone(challenge));
+
+  forTrack(trackId: string): TrackProgress {
+    return new TrackProgress(trackId, this.completedByTrack.get(trackId) ?? new Set());
   }
+
   withPassed(challengeId: string): CourseProgress {
-    const passed = Course.STANDARD.where((challenge) => challenge.id === challengeId);
-    const keys = passed.map((challenge) => this.keyOf(challenge));
-    return new CourseProgress(new Set([...this.completed, ...keys]));
+    const track = TracksRegistry.INSTANCE.getLessonTrack(challengeId);
+    if (!track) {
+      return this;
+    }
+    const trackChallenges = new TrackChallenges(track);
+    const challenge = trackChallenges.find(challengeId);
+    if (!challenge) {
+      return this;
+    }
+    const trackCompleted = new Set(this.completedByTrack.get(track.meta.id) ?? []);
+    trackCompleted.add(this.keyOf(challenge));
+    const newMap = new Map(this.completedByTrack);
+    newMap.set(track.meta.id, trackCompleted);
+    return new CourseProgress(newMap);
   }
+
   private keyOf(challenge: Challenge): string {
     return CompletionKey.of(challenge, Language.JAVASCRIPT.name).value();
   }
 }
+
+export class TrackProgress {
+  constructor(
+    private readonly trackId: string,
+    private readonly completed: ReadonlySet<string>,
+  ) {}
+
+  isDone(challenge: Challenge): boolean {
+    return this.completed.has(CompletionKey.of(challenge, "javascript").value());
+  }
+
+  doneCount(): number {
+    const track = TracksRegistry.INSTANCE.find(this.trackId);
+    if (!track) {
+      return 0;
+    }
+    const trackChallenges = new TrackChallenges(track);
+    return trackChallenges.all().filter((c) => this.isDone(c)).length;
+  }
+
+  next(): Challenge | undefined {
+    const track = TracksRegistry.INSTANCE.find(this.trackId);
+    if (!track) {
+      return undefined;
+    }
+    const trackChallenges = new TrackChallenges(track);
+    return trackChallenges.all().find((c) => !this.isDone(c));
+  }
+
+  total(): number {
+    const track = TracksRegistry.INSTANCE.find(this.trackId);
+    if (track) {
+      return new TrackChallenges(track).count();
+    }
+    return 0;
+  }
+}
+
 export class CompletionLoader {
   constructor(private readonly progress: ProgressBook) {}
-  start(deliver: (completed: ReadonlySet<string>) => void): void {
-    const completed = this.progress.completed();
+  start(deliver: (completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) => void): void {
+    const completed = this.progress.completedByTrack();
     void completed.then(deliver);
   }
 }

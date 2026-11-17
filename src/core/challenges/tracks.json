@@ -1,0 +1,31 @@
+{
+  "tracks": [
+    {
+      "id": "js",
+      "title": "JavaScript",
+      "description": "Master the language semantics that bite — closures, coercion, prototypes, async.",
+      "icon": "📜",
+      "order": 1,
+      "difficulty": "beginner",
+      "estimatedHours": 3
+    },
+    {
+      "id": "algo",
+      "title": "Algorithms",
+      "description": "Graph search, adversarial play, and optimization on the grid.",
+      "icon": "🧭",
+      "order": 2,
+      "difficulty": "intermediate",
+      "estimatedHours": 4
+    },
+    {
+      "id": "bot",
+      "title": "Bot Building",
+      "description": "Architecture, adaptation, and tournament engineering for competitive agents.",
+      "icon": "⚙️",
+      "order": 3,
+      "difficulty": "advanced",
+      "estimatedHours": 5
+    }
+  ]
+}

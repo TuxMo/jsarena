@@ -12,7 +12,10 @@ afterEach(async () => {
   disposeServices();
 });
 
-const [first, second, last] = Challenges.ALL.all();
+const all = Challenges.ALL.all();
+const first = all[0];
+const second = all[1];
+const last = all[all.length - 1];
 
 describe("Completion", () => {
   it("explains the bug that was fixed", async () => {
@@ -29,10 +32,11 @@ describe("Completion", () => {
   });
 
   it("links to the next lesson", async () => {
-    await renderInApp(<Completion lesson={javascriptLesson(first)} onBattle={vi.fn()} />);
+    const lesson = javascriptLesson(first);
+    await renderInApp(<Completion lesson={lesson} onBattle={vi.fn()} />);
     await expect
       .element(page.getByRole("link", { name: `Next lesson: ${second?.title}` }))
-      .toHaveAttribute("href", `/learn/${second?.id}`);
+      .toHaveAttribute("href", `/learn/${lesson.track.meta.id}/${second?.id}`);
   });
 
   it("offers no next lesson after the last one", async () => {

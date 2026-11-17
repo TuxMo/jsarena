@@ -1,12 +1,14 @@
-import type { Lesson } from "../../../core/challenges/catalog";
+import type { TrackLesson } from "../../../core/challenges/track-catalog";
 import EN from "../../../core/ui/locale/en.json";
 import type { LessonRun } from "../run/lesson-run";
 import { Completion } from "./completion";
+
 export type LessonResultsProps = {
-  readonly lesson: Lesson;
+  readonly lesson: TrackLesson;
   readonly run: LessonRun;
   readonly onBattle: () => void;
 };
+
 export function LessonResults({ lesson, run, onBattle }: LessonResultsProps) {
   return (
     <>

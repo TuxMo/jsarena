@@ -1,0 +1,73 @@
+{
+  "id": "leaky-lich",
+  "version": 1,
+  "title": "The Leaky Lich",
+  "concept": "Array reduce on empty array without initial value",
+  "goal": "Approach and defeat the distant dummy without crashing.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This lich picks targets using nearby.reduce(). Run it and watch it crash with a TypeError on turn 1 because calling reduce() on an empty array without an initial value throws an unhandled exception.",
+      "hints": [
+        "What happens when you call `[].reduce((a, b) => ...)` with no initial value argument?",
+        "JavaScript throws `TypeError: Reduce of empty array with no initial value`.",
+        "Check `if (nearby.length === 0)` before calling reduce, or provide an initial value."
+      ],
+      "explanation": "In JavaScript, calling `Array.prototype.reduce()` on an empty array without an initial value causes a fatal TypeError. Always guard against empty arrays or pass a safe initial value as the second argument to `reduce()`."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "crypt-hall",
+      "title": "The crypt hall",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "target-gargoyle",
+          "name": "Target Gargoyle",
+          "position": {
+            "x": 2,
+            "y": 0
+          },
+          "health": 2,
+          "appearanceSeed": 240
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-gargoyle"]
+      },
+      "roundCap": 6
+    },
+    {
+      "id": "chamber-approach",
+      "title": "The chamber approach",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 0,
+        "y": 1
+      },
+      "dummies": [
+        {
+          "id": "target-gargoyle",
+          "name": "Target Gargoyle",
+          "position": {
+            "x": 2,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 241
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-gargoyle"]
+      },
+      "roundCap": 6
+    }
+  ]
+}

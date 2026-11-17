@@ -1,11 +1,12 @@
 import { Link } from "react-router";
 import { AppRoute } from "../../app/routes/app-route";
+import { TrackChallenges } from "../../core/challenges/track-catalog";
+import { type Track, TracksRegistry } from "../../core/challenges/track-types";
 import type { Challenge } from "../../core/challenges/types";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
 import { Template } from "../../core/ui/text/template";
-import { Course } from "./navigation/course";
-import type { CourseProgress } from "./navigation/course-progress";
+import type { TrackProgress } from "./navigation/course-progress";
 import { useCourseProgress } from "./navigation/use-course-progress";
 
 export type TileProps = {
@@ -15,19 +16,26 @@ export type TileProps = {
   readonly next: boolean;
 };
 
-export function LessonList() {
+export function LessonList({ trackId }: { readonly trackId: string }) {
   const progress = useCourseProgress();
-  const next = progress.next();
+  const track = TracksRegistry.INSTANCE.find(trackId);
+  if (!track) {
+    return null;
+  }
+  const trackChallenges = new TrackChallenges(track);
+  const trackProgress = progress.forTrack(trackId);
+  const next = trackProgress.next();
   return (
     <section className="lesson-list">
-      <CourseHeader progress={progress} />
+      <TrackHeader track={track} progress={trackProgress} trackChallenges={trackChallenges} />
       <ol aria-label={EN.learn.lessons}>
-        {Course.STANDARD.lessons((challenge, position) => (
+        {trackChallenges.all().map((challenge, index) => (
           <li key={challenge.id}>
             <LessonTile
+              trackId={trackId}
               challenge={challenge}
-              position={position}
-              done={progress.isDone(challenge)}
+              position={index + 1}
+              done={trackProgress.isDone(challenge)}
               next={challenge === next}
             />
           </li>
@@ -36,29 +44,50 @@ export function LessonList() {
     </section>
   );
 }
-export function CourseHeader({ progress }: { readonly progress: CourseProgress }) {
+
+function TrackHeader({
+  track,
+  progress,
+  trackChallenges,
+}: {
+  readonly track: Track;
+  readonly progress: TrackProgress;
+  readonly trackChallenges: TrackChallenges;
+}) {
   const next = progress.next();
-  const total = Course.STANDARD.count();
+  const total = trackChallenges.count();
   const count = new Template(EN.learn.courseProgress).fill({ done: progress.doneCount(), total });
   return (
     <header className="card course-header">
-      <PageHeading title={EN.learn.title} />
-      <p className="lede">{EN.learn.intro}</p>
-      {next !== undefined && (
-        <Link className="call-to-action" to={AppRoute.LEARN.child(next.id)}>
-          {new Template(EN.learn.continue).fill({ title: next.title })}
-        </Link>
-      )}
+      <Link className="back-to-tracks" to={AppRoute.LEARN.path()}>
+        ← {EN.learn.tracks}
+      </Link>
+      <div className="track-header-content">
+        <PageHeading title={track.meta.title} />
+        <p className="lede">{track.meta.description}</p>
+        {next !== undefined && (
+          <Link className="call-to-action" to={AppRoute.LEARN.learnLesson(track.meta.id, next.id)}>
+            {new Template(EN.learn.continue).fill({ title: next.title })}
+          </Link>
+        )}
+      </div>
       <p className="course-count">{count}</p>
       <progress aria-label={count} value={progress.doneCount()} max={total} />
     </header>
   );
 }
-export function LessonTile({ challenge, position, done, next }: TileProps) {
+
+export function LessonTile({
+  trackId,
+  challenge,
+  position,
+  done,
+  next,
+}: TileProps & { readonly trackId: string }) {
   return (
     <Link
       className={next ? "lesson-card next" : "lesson-card"}
-      to={AppRoute.LEARN.child(challenge.id)}
+      to={AppRoute.LEARN.learnLesson(trackId, challenge.id)}
     >
       <strong>{new Template(EN.learn.numbered).fill({ position, title: challenge.title })}</strong>
       <span>{challenge.concept}</span>

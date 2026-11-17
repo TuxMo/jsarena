@@ -25,8 +25,8 @@ const validDraft = {
   forkSource: null,
 };
 const validProgress = {
-  schemaVersion: 2,
-  payload: { solved: true },
+  schemaVersion: 3,
+  payload: { completed: { js: [] } },
   savedAt: 5,
   contentHash: HASH,
 };

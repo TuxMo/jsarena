@@ -70,11 +70,11 @@ describe("navigation", () => {
 });
 
 describe("lesson list", () => {
-  it("lists the three lessons in order", async () => {
+  it("lists lessons in order", async () => {
     await visit("/learn");
     const titles = page.getByRole("list", { name: "Lessons" }).getByRole("link");
     await expectText(titles.nth(0), /The Wandering Skeleton/);
-    await expectText(titles.nth(2), /The Blind Hunter/);
+    await expectText(titles.nth(2), /The Abyss Stalker/);
   });
 
   it("marks completed lessons in words", async () => {

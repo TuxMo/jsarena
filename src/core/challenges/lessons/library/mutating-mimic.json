@@ -1,0 +1,49 @@
+{
+  "id": "mutating-mimic",
+  "version": 1,
+  "title": "The Mutating Mimic",
+  "concept": "In-place array mutation with reverse",
+  "goal": "Reach the exit along the northern path without stepping south into traps.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This mimic prepares both its forward path [\"east\", \"south\"] and a reversed path. Run it and watch it step south into the trap because path.reverse() mutates the original path array in place, turning path[0] into \"south\".",
+      "hints": [
+        "What happens to the original `path` array when `path.reverse()` is called?",
+        "Array.prototype.reverse() mutates the array in place and returns it. Both `path` and `reversed` now reference the reversed array.",
+        "Create a shallow copy before reversing: `[...path].reverse()` or `path.slice().reverse()`."
+      ],
+      "explanation": "In JavaScript, `Array.prototype.reverse()` mutates the array in place. Calling `path.reverse()` transforms `path` into `[\"south\", \"east\"]`. Accessing `path[0]` afterwards returns \"south\" instead of the original \"east\". Always copy an array before reversing if the original order is needed."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "tomb-path",
+      "title": "The tomb path",
+      "board": ["...E", "^###"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "hall-path",
+      "title": "The hall path",
+      "board": ["..E", "^##"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

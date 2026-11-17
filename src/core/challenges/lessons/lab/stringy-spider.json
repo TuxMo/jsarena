@@ -1,0 +1,49 @@
+{
+  "id": "stringy-spider",
+  "version": 1,
+  "title": "The Stringy Spider",
+  "concept": "String concatenation with the addition operator",
+  "goal": "Advance east across the walkway to reach the exit.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This spider calculates its next column by adding step distance \"1\". Run it and watch it take a single step and freeze forever because 1 + \"1\" is \"11\".",
+      "hints": [
+        "In JavaScript, what happens when you add a number and a string: `1 + \"1\"`?",
+        "The plus operator performs string concatenation when either operand is a string, producing \"11\".",
+        "Ensure the step is a number (`1` or `Number(step)`) so arithmetic addition occurs."
+      ],
+      "explanation": "In JavaScript, the binary `+` operator concatenates strings when given a string operand. `1 + \"1\"` produces `\"11\"` instead of `2`. In comparison `\"11\" <= 3`, the value is false, causing the spider to stop early."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "walkway",
+      "title": "The spider walkway",
+      "board": ["...E", "####"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "bridge",
+      "title": "The short bridge",
+      "board": ["..E.", "####"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

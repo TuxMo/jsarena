@@ -1,0 +1,93 @@
+{
+  "id": "reckless-berserker",
+  "version": 1,
+  "title": "The Reckless Berserker",
+  "concept": "Filtering targets to avoid attacking bystanders",
+  "goal": "Defeat only the hostile target without striking innocent bystanders.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This berserker strikes the first adjacent dummy it finds. Run it and watch it fail by attacking an innocent bystander ghost instead of the designated target goblin.",
+      "hints": [
+        "How can code tell the difference between the designated target and a bystander dummy?",
+        "Inspect the enemy's `id` property before attacking (`enemy.id.startsWith(\"target-\")`).",
+        "Add an id check to find(): `state.enemies.find(e => e.distance === 1 && e.id.startsWith(\"target-\"))`."
+      ],
+      "explanation": "In battle arenas and dungeons, not every actor is an enemy you are supposed to attack. Attacking bystanders or neutrals violates objectives and wastes actions. Always filter candidate targets by team, role, or ID prefix before striking."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "crowded-arena",
+      "title": "The crowded arena",
+      "board": ["..."],
+      "hero": {
+        "x": 1,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "bystander-ghost",
+          "name": "Innocent Ghost",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "health": 2,
+          "appearanceSeed": 260
+        },
+        {
+          "id": "target-goblin",
+          "name": "Rogue Goblin",
+          "position": {
+            "x": 2,
+            "y": 0
+          },
+          "health": 2,
+          "appearanceSeed": 261
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-goblin"]
+      },
+      "roundCap": 4
+    },
+    {
+      "id": "courtyard",
+      "title": "The courtyard",
+      "board": ["...", "..."],
+      "hero": {
+        "x": 1,
+        "y": 0
+      },
+      "dummies": [
+        {
+          "id": "bystander-ghost",
+          "name": "Innocent Ghost",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "health": 2,
+          "appearanceSeed": 262
+        },
+        {
+          "id": "target-goblin",
+          "name": "Rogue Goblin",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 263
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["target-goblin"]
+      },
+      "roundCap": 4
+    }
+  ]
+}

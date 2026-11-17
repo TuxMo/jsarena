@@ -5,6 +5,9 @@ describe("AppRoute", () => {
   it("links to a lesson by its ID", () => {
     expect(AppRoute.LEARN.child("blind-hunter")).toBe("/learn/blind-hunter");
   });
+  it("names the introductory lesson route", () => {
+    expect(AppRoute.LEARN.intro()).toBe("/learn/wandering-skeleton");
+  });
   it("links to a published bot by its encoded ID", () => {
     expect(AppRoute.GALLERY.encodedChild("a b")).toBe("/gallery/a%20b");
   });

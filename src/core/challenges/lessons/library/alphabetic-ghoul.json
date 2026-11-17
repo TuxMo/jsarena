@@ -1,0 +1,93 @@
+{
+  "id": "alphabetic-ghoul",
+  "version": 1,
+  "title": "The Alphabetic Ghoul",
+  "concept": "Array sort comparator returning boolean instead of number",
+  "goal": "Defeat the weak target without striking the tough bystander.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This ghoul sorts enemies by health with (a, b) => a.health > b.health. Run it and watch it attack the tough 10-HP bystander instead of the 2-HP target because boolean comparators do not return negative numbers.",
+      "hints": [
+        "What type of value must a JavaScript Array.prototype.sort() comparator return?",
+        "It must return a number: negative if a comes first, positive if b comes first, or zero if equal.",
+        "Subtract health values instead of comparing with greater-than: `(a, b) => a.health - b.health`."
+      ],
+      "explanation": "In JavaScript, Array.prototype.sort() expects the compare function to return a numeric difference (`a - b`). Returning a boolean (`a > b`) yields true or false, which never returns a negative number, leaving elements unsorted."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "vault",
+      "title": "The vault chamber",
+      "board": ["...", "...", "..."],
+      "hero": {
+        "x": 1,
+        "y": 1
+      },
+      "dummies": [
+        {
+          "id": "armor-golem",
+          "name": "Armor Golem",
+          "position": {
+            "x": 2,
+            "y": 1
+          },
+          "health": 10,
+          "appearanceSeed": 201
+        },
+        {
+          "id": "cave-bat",
+          "name": "Cave Bat",
+          "position": {
+            "x": 0,
+            "y": 1
+          },
+          "health": 2,
+          "appearanceSeed": 202
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["cave-bat"]
+      },
+      "roundCap": 4
+    },
+    {
+      "id": "alcove",
+      "title": "The library alcove",
+      "board": ["...", "...", "..."],
+      "hero": {
+        "x": 1,
+        "y": 1
+      },
+      "dummies": [
+        {
+          "id": "ancient-titan",
+          "name": "Ancient Titan",
+          "position": {
+            "x": 1,
+            "y": 0
+          },
+          "health": 12,
+          "appearanceSeed": 203
+        },
+        {
+          "id": "swamp-rat",
+          "name": "Swamp Rat",
+          "position": {
+            "x": 1,
+            "y": 2
+          },
+          "health": 2,
+          "appearanceSeed": 204
+        }
+      ],
+      "objective": {
+        "kind": "defeat-targets",
+        "targetIds": ["swamp-rat"]
+      },
+      "roundCap": 4
+    }
+  ]
+}

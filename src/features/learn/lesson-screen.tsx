@@ -2,7 +2,7 @@ import type { DraftControls } from "../../app/draft/draft-controls";
 import { useDiagnosis } from "../../app/workbench/diagnostic/use-diagnosis";
 import { EditorPanel } from "../../app/workbench/editor-panel";
 import { WorkspaceLayout } from "../../app/workspace/workspace-layout";
-import type { Lesson } from "../../core/challenges/catalog";
+import type { TrackLesson } from "../../core/challenges/track-catalog";
 import type { ReplacementChoice } from "./draft/replacement";
 import { LessonDrawer } from "./drawer/lesson-drawer";
 import { FixtureStage } from "./fixtures/fixture-stage";
@@ -11,14 +11,17 @@ import { LessonGoal } from "./lesson-goal";
 import { LessonSidebar } from "./navigation/lesson-sidebar";
 import { useLessonList } from "./navigation/use-lesson-list";
 import type { LessonRun } from "./run/lesson-run";
+
 export type LessonScreenProps = {
-  readonly lesson: Lesson;
+  readonly lesson: TrackLesson;
   readonly controller: DraftControls;
   readonly run: LessonRun;
   readonly replacement: ReplacementChoice;
   readonly onBattle: () => void;
 };
-export type LessonNavProps = { readonly lesson: Lesson; readonly run: LessonRun };
+
+export type LessonNavProps = { readonly lesson: TrackLesson; readonly run: LessonRun };
+
 export function LessonScreen({
   lesson,
   controller,
@@ -64,7 +67,8 @@ export function LessonScreen({
     />
   );
 }
+
 export function LessonNav({ lesson, run }: LessonNavProps) {
-  const { challenge } = lesson;
-  return <LessonSidebar currentId={challenge.id} passed={run.passed()} />;
+  const { challenge, track } = lesson;
+  return <LessonSidebar currentId={challenge.id} trackId={track.meta.id} passed={run.passed()} />;
 }

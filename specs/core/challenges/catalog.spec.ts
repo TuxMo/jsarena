@@ -22,8 +22,26 @@ function evaluate(challenge: Challenge, variant: LessonVariant, source: string) 
 
 const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "wandering-skeleton": "stepped-on-trap",
+  "lexical-specter": "out-of-rounds",
+  "ghost-of-zero": "stepped-on-trap",
+  "abyss-stalker": "faulted",
+  "slippery-slime": "out-of-rounds",
+  "stringy-spider": "out-of-rounds",
+  "nan-banshee": "stepped-on-trap",
+  "loose-mummy": "stepped-on-trap",
+  "half-hearted-homunculus": "stepped-on-trap",
+  "alphabetic-ghoul": "attacked-bystander",
+  "confused-collector": "targets-remaining",
+  "mutating-mimic": "stepped-on-trap",
+  "amnesiac-apparition": "stepped-on-trap",
+  "de-morgans-poltergeist": "stepped-on-trap",
   "endless-patrol": "faulted",
+  "resetting-replicant": "stepped-on-trap",
+  "leaky-lich": "faulted",
   "blind-hunter": "attack-rejected",
+  "diagonal-drifter": "attack-rejected",
+  "reckless-berserker": "attacked-bystander",
+  "wall-bumper": "out-of-rounds",
 };
 
 const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
@@ -33,11 +51,29 @@ const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
 );
 
 describe("challenge catalog", () => {
-  it("offers three lessons in order", () => {
+  it("offers twenty-one lessons in order across five wings", () => {
     expect(Challenges.ALL.all().map((challenge) => challenge.id)).toEqual([
       "wandering-skeleton",
+      "lexical-specter",
+      "ghost-of-zero",
+      "abyss-stalker",
+      "slippery-slime",
+      "stringy-spider",
+      "nan-banshee",
+      "loose-mummy",
+      "half-hearted-homunculus",
+      "alphabetic-ghoul",
+      "confused-collector",
+      "mutating-mimic",
+      "amnesiac-apparition",
+      "de-morgans-poltergeist",
       "endless-patrol",
+      "resetting-replicant",
+      "leaky-lich",
       "blind-hunter",
+      "diagonal-drifter",
+      "reckless-berserker",
+      "wall-bumper",
     ]);
   });
 

@@ -1,0 +1,49 @@
+{
+  "id": "nan-banshee",
+  "version": 1,
+  "title": "The NaN Banshee",
+  "concept": "Silent NaN propagation in arithmetic comparisons",
+  "goal": "Align with the exit column without stepping south into traps.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This banshee tries to read coordinates from state.self.coords.x. Run it and watch it step straight south into a trap because arithmetic on undefined yields NaN, and all comparisons with NaN evaluate to false.",
+      "hints": [
+        "What does `undefined - exitX` evaluate to in JavaScript?",
+        "Subtracting from undefined produces `NaN`. In JavaScript, both `NaN < 0` and `NaN > 0` are false.",
+        "Read coordinates from `state.self.x` directly rather than `state.self.coords.x`."
+      ],
+      "explanation": "In JavaScript, arithmetic on undefined produces `NaN`. Any comparison with `NaN` (`<`, `>`, `===`) returns `false`. When both direction branches fail silently, code falls into the fallback branch, stepping into hazards."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "spiked-ledge",
+      "title": "The spiked ledge",
+      "board": ["....", "^..E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "acid-pit",
+      "title": "The acid pit",
+      "board": ["...", "^.E"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

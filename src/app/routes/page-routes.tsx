@@ -16,8 +16,15 @@ export class PageRoute {
 
 export class PageRoutes {
   static readonly ALL = new PageRoutes([
-    new PageRoute(AppRoute.LEARN.path(), LazyView.LESSONS.element()),
-    new PageRoute(AppRoute.LEARN.pattern(RouteParameter.LESSON_ID), LazyView.LESSON.element()),
+    new PageRoute(AppRoute.LEARN.path(), LazyView.TRACK_SELECTOR.element()),
+    new PageRoute(AppRoute.LEARN.pattern(RouteParameter.TRACK_ID), LazyView.LESSONS.element()),
+    new PageRoute(
+      AppRoute.LEARN.learnLesson(
+        RouteParameter.TRACK_ID.placeholder(),
+        RouteParameter.LESSON_ID.placeholder(),
+      ),
+      LazyView.LESSON.element(),
+    ),
     new PageRoute(AppRoute.BATTLE.path(), LazyView.BATTLE.element()),
     new PageRoute(AppRoute.MONSTERS.path(), LazyView.MONSTERS.element()),
     new PageRoute(AppRoute.GALLERY.path(), LazyView.GALLERY.element()),

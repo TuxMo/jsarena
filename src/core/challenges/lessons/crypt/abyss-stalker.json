@@ -1,0 +1,49 @@
+{
+  "id": "abyss-stalker",
+  "version": 1,
+  "title": "The Abyss Stalker",
+  "concept": "Accessing nested arrays beyond board bounds",
+  "goal": "Reach the exit along the northern cliff without crashing.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This stalker peeks at the tile to its north with cells[y - 1][x]. Run it and watch it crash with a runtime error the moment it stands at the top edge of the map.",
+      "hints": [
+        "What does `cells[y - 1]` return when `y` is 0?",
+        "When `y === 0`, `cells[y - 1]` is `undefined`. Accessing `[x]` on undefined throws a TypeError.",
+        "Use optional chaining (`cells[y - 1]?.[x]`) or check if the row exists before indexing into it."
+      ],
+      "explanation": "In 2D grid arrays, row index `y - 1` is undefined when `y === 0`. Attempting to read index `[x]` on `undefined` causes a fatal TypeError crash. Optional chaining (`?.`) safely produces `undefined` instead of throwing."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "northern-ledge",
+      "title": "The northern ledge",
+      "board": ["...E", "####"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "sunken-chasm",
+      "title": "The sunken chasm",
+      "board": ["##.E", "...#"],
+      "hero": {
+        "x": 0,
+        "y": 1
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    }
+  ]
+}

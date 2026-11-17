@@ -1,21 +1,24 @@
 import type { DraftControls } from "../../app/draft/draft-controls";
 import { Confirm } from "../../app/workbench/confirm/confirm";
-import type { Lesson } from "../../core/challenges/catalog";
+import type { TrackLesson } from "../../core/challenges/track-catalog";
 import type { LessonVariant } from "../../core/challenges/types";
 import type { ReplacementChoice } from "./draft/replacement";
 import { useReplacement } from "./draft/use-replacement";
 import { LessonScreen } from "./lesson-screen";
 import { useLessonRun } from "./run/use-lesson-run";
+
 export type LessonWorkspaceProps = {
-  readonly lesson: Lesson;
+  readonly lesson: TrackLesson;
   readonly controller: DraftControls;
   readonly tryInBattle: () => Promise<void>;
 };
+
 export type ReplacementConfirmProps = {
   readonly replacement: ReplacementChoice;
   readonly controller: DraftControls;
   readonly variant: LessonVariant;
 };
+
 export function LessonWorkspace({ lesson, controller, tryInBattle }: LessonWorkspaceProps) {
   const run = useLessonRun(lesson, controller.draft());
   const replacement = useReplacement();
@@ -37,6 +40,7 @@ export function LessonWorkspace({ lesson, controller, tryInBattle }: LessonWorks
     </article>
   );
 }
+
 export function ReplacementConfirm({ replacement, controller, variant }: ReplacementConfirmProps) {
   return (
     <>

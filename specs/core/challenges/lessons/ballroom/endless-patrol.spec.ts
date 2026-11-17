@@ -1,7 +1,7 @@
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { javascript, realSandbox } from "@specs/helpers/platform/sandbox";
 import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
-import { EndlessPatrol } from "@src/core/challenges/lessons/endless-patrol";
+import { EndlessPatrol } from "@src/core/challenges/lessons/ballroom/endless-patrol";
 import type { StrategyRuntime } from "@src/core/sandbox/strategy";
 import { beforeAll, describe, expect, it } from "vitest";
 

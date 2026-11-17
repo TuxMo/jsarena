@@ -1,0 +1,49 @@
+{
+  "id": "half-hearted-homunculus",
+  "version": 1,
+  "title": "The Half-Hearted Homunculus",
+  "concept": "Floating point division on discrete grid coordinates",
+  "goal": "Turn south at the hallway midpoint to reach the exit.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "This homunculus calculates the hall midpoint with map.width / 2. Run it and watch it walk past the exit and plunge into the trap because 5 / 2 produces 2.5, which never matches integer grid coordinates.",
+      "hints": [
+        "What does `5 / 2` equal in JavaScript?",
+        "Unlike languages with integer division, JavaScript numbers are always floating point (`5 / 2 === 2.5`).",
+        "Use `Math.floor(state.map.width / 2)` to truncate to the integer column index."
+      ],
+      "explanation": "In JavaScript, division always produces a floating point number. Dividing an odd grid width like 5 by 2 produces 2.5. Since monster coordinates are always integers (0, 1, 2, ...), `x === 2.5` is never satisfied. Use `Math.floor()` for grid indices."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "five-column-hall",
+      "title": "The five-column hall",
+      "board": ["....^", "##E##"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 8
+    },
+    {
+      "id": "seven-column-hall",
+      "title": "The seven-column hall",
+      "board": ["......^", "###E###"],
+      "hero": {
+        "x": 0,
+        "y": 0
+      },
+      "dummies": [],
+      "objective": {
+        "kind": "reach-exit"
+      },
+      "roundCap": 10
+    }
+  ]
+}
