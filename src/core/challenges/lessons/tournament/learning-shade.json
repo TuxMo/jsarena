@@ -1,0 +1,40 @@
+{
+  "id": "learning-shade",
+  "version": 1,
+  "title": "The Learning Shade",
+  "concept": "Online learning and adaptation during play",
+  "goal": "Adapt strategy based on opponent behavior observed during the match.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The shade faces different opponents. Track their patterns and adjust your strategy online.",
+      "hints": [
+        "Maintain opponent model: move frequencies, aggression, patterns.",
+        "Update model after each opponent turn.",
+        "Switch strategy when model confidence is high.",
+        "Use exponential moving average for smooth adaptation."
+      ],
+      "explanation": "Online learning updates the opponent model in real-time. Track statistics: how often they attack vs retreat, preferred directions, reaction to your moves. Use this to predict their next move and counter it. Exponential moving average (EMA) weights recent observations more: newEstimate = alpha * observation + (1-alpha) * oldEstimate. This adapts quickly to changes while smoothing noise."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "adaptive-maze",
+      "title": "Adaptive maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "adaptive-open",
+      "title": "Adaptive open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

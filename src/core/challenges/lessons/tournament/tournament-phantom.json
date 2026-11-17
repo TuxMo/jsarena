@@ -1,0 +1,41 @@
+{
+  "id": "tournament-phantom",
+  "version": 1,
+  "title": "The Tournament Phantom",
+  "concept": "Integrating all tournament systems into a complete bot",
+  "goal": "Combine opening book, endgame tablebase, time management, learning, and counter-picking.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom integrates all systems. It uses opening book early, tablebase late, manages time, learns opponents, and counter-picks strategies.",
+      "hints": [
+        "Pipeline: sense -> classify -> selectStrategy -> timeBudget -> search/book/tablebase -> move.",
+        "Phase detection: opening (<10 moves), midgame, endgame (<=2 dummies).",
+        "Time manager allocates budget per phase.",
+        "Learning updates opponent model and strategy weights.",
+        "Fallback chain: book -> tablebase -> search -> heuristic."
+      ],
+      "explanation": "A complete tournament bot integrates all subsystems. The decision pipeline: 1) Classify game phase (opening/midgame/endgame). 2) Check opening book (if opening). 3) Check endgame tablebase (if endgame). 4) Time manager sets search budget. 5) Selected strategy runs search with budget. 6) Learning updates models post-game. 7) Counter-picker chooses strategy for next game. This modular architecture lets each component be developed, tested, and swapped independently."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "full-tournament",
+      "title": "Full tournament",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 60
+    },
+    {
+      "id": "tournament-open",
+      "title": "Tournament open",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    }
+  ]
+}

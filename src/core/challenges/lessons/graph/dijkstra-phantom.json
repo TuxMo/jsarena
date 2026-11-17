@@ -1,0 +1,39 @@
+{
+  "id": "dijkstra-phantom",
+  "version": 1,
+  "title": "The Dijkstra Phantom",
+  "concept": "Dijkstra's algorithm for weighted grids",
+  "goal": "Guide the phantom through a weighted maze using Dijkstra to find the least-cost path.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom must navigate a maze where each cell has a movement cost. Use Dijkstra's algorithm with a priority queue.",
+      "hints": [
+        "Use a min-heap (priority queue) instead of a regular queue.",
+        "Track the minimum cost to reach each cell.",
+        "Update costs when you find a cheaper path to a cell."
+      ],
+      "explanation": "Dijkstra extends BFS to weighted graphs. Instead of FIFO queue, use a priority queue keyed by cumulative cost. When you pop a cell, you've found the minimum cost to reach it. Update neighbors with new cost = current cost + edge weight. This guarantees the least-cost path."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "weighted-maze",
+      "title": "Weighted maze",
+      "board": ["....#", "#.#.#", "#...#", "###.#", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 40
+    },
+    {
+      "id": "dijkstra-open",
+      "title": "Dijkstra open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

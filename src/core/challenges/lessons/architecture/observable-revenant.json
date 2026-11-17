@@ -1,0 +1,40 @@
+{
+  "id": "observable-revenant",
+  "version": 1,
+  "title": "The Observable Revenant",
+  "concept": "Event-driven architecture with observers",
+  "goal": "Implement observer pattern for logging, debugging, and UI updates.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The revenant needs to notify observers of state changes. Implement an event emitter for move, attack, death, etc.",
+      "hints": [
+        "Create an EventEmitter class with on, emit, off methods.",
+        "Emit events: 'move', 'attack', 'damage', 'death', 'turnStart', 'turnEnd'.",
+        "Observers can log, update UI, or trigger analytics.",
+        "Keep core logic decoupled from side effects."
+      ],
+      "explanation": "Observer pattern decouples the bot's decisions from side effects (logging, UI, metrics). The core logic emits events; observers subscribe. This makes testing easy (mock observers), enables replay systems, and supports multiple UIs. In tournaments, observers can stream data to spectators without touching bot logic."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "event-demo",
+      "title": "Event demo",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "event-open",
+      "title": "Event open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    }
+  ]
+}

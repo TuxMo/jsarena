@@ -1,0 +1,39 @@
+{
+  "id": "minimax-imp",
+  "version": 1,
+  "title": "The Minimax Imp",
+  "concept": "Minimax algorithm for adversarial search",
+  "goal": "Play optimally against an opponent using minimax.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The imp faces an opponent. Use minimax to choose moves that maximize your score assuming the opponent minimizes it.",
+      "hints": [
+        "Minimax alternates between max (your turn) and min (opponent turn).",
+        "Evaluate terminal states: win=1, lose=-1, draw=0.",
+        "Search to a fixed depth, then use a heuristic evaluation."
+      ],
+      "explanation": "Minimax assumes perfect play from both sides. At your nodes, pick the move with maximum value. At opponent nodes, assume they pick the move with minimum value. This gives you the best guaranteed outcome against a rational opponent. Depth-limited search with evaluation functions handles larger games."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "duel",
+      "title": "Simple duel",
+      "board": ["....", "....", "....", ".E.."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "minimax-open",
+      "title": "Minimax open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

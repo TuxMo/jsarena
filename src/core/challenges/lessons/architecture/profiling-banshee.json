@@ -1,0 +1,40 @@
+{
+  "id": "profiling-banshee",
+  "version": 1,
+  "title": "The Profiling Banshee",
+  "concept": "Performance profiling and optimization",
+  "goal": "Add timing instrumentation to find and fix bottlenecks.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The banshee is slow. Add performance.now() measurements to find hot paths and optimize them.",
+      "hints": [
+        "Wrap critical sections with performance.now().",
+        "Track: pathfinding time, decision time, total turn time.",
+        "Log stats every N turns: avg, min, max, p99.",
+        "Optimize the slowest function first."
+      ],
+      "explanation": "Premature optimization is the root of all evil, but measurement is the cure. Use performance.now() for high-resolution timing. Build a simple profiler: start/stop timers, record durations, compute statistics. Focus on the 20% of code taking 80% of time. In tournaments, every millisecond counts against the round cap."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "perf-maze",
+      "title": "Performance maze",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 50
+    },
+    {
+      "id": "perf-open",
+      "title": "Performance open",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 25
+    }
+  ]
+}

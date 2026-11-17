@@ -1,0 +1,39 @@
+{
+  "id": "multi-goal-revenant",
+  "version": 1,
+  "title": "The Multi-Goal Revenant",
+  "concept": "Searching for multiple targets in optimal order",
+  "goal": "Visit all targets in the minimum total distance.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The revenant must collect all orbs before reaching the exit. Find the optimal order to visit multiple goals.",
+      "hints": [
+        "Compute pairwise distances between all goals using BFS.",
+        "Solve the traveling salesman problem on the goal graph.",
+        "For small numbers of goals, try all permutations."
+      ],
+      "explanation": "Multi-goal pathfinding reduces to TSP on the metric closure. Compute shortest paths between all pairs of goals (and start), then find the optimal permutation. For n goals, there are n! orders to try. Use dynamic programming (Held-Karp) for larger n, or brute force for small n."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "three-orbs",
+      "title": "Three orbs",
+      "board": ["....E", ".....", ".....", ".....", "....."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 40
+    },
+    {
+      "id": "multigoal-open",
+      "title": "Multi-goal open",
+      "board": [".....", ".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 25
+    }
+  ]
+}

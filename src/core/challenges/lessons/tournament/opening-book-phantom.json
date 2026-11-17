@@ -1,0 +1,40 @@
+{
+  "id": "opening-book-phantom",
+  "version": 1,
+  "title": "The Opening Book Phantom",
+  "concept": "Pre-computed opening moves for known positions",
+  "goal": "Build an opening book from played games for instant early-game moves.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom recomputes the same openings every game. Store best opening moves keyed by position hash.",
+      "hints": [
+        "Hash the board state after each move (first 10 moves).",
+        "Store move -> win rate for each position.",
+        "On your turn, check book first; if found, play book move.",
+        "Update book after each game with results."
+      ],
+      "explanation": "Opening books store pre-computed best moves for common early positions. Hash the board (piece positions) to create a key. Store statistics: for each move, games played and win rate. In tournament play, the book lets you play the first 10-15 moves instantly without search, saving time for complex midgame. Update the book with results from your games to improve it continuously."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "book-maze",
+      "title": "Book maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "book-open",
+      "title": "Book open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    }
+  ]
+}

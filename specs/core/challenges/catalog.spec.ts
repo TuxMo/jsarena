@@ -44,6 +44,27 @@ const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "wall-bumper": "out-of-rounds",
   "this-binding-phantom": "out-of-rounds",
   "prototype-wraith": "out-of-rounds",
+  "bfs-banshee": "out-of-rounds",
+  "dijkstra-phantom": "out-of-rounds",
+  "a-star-wraith": "out-of-rounds",
+  "multi-goal-revenant": "out-of-rounds",
+  "minimax-imp": "out-of-rounds",
+  "alpha-beta-shade": "out-of-rounds",
+  "expectimax-phantom": "out-of-rounds",
+  "memoized-wraith": "out-of-rounds",
+  "mcts-lich": "out-of-rounds",
+  "stateful-specter": "out-of-rounds",
+  "modular-wraith": "out-of-rounds",
+  "configurable-phantom": "out-of-rounds",
+  "observable-revenant": "out-of-rounds",
+  "profiling-banshee": "out-of-rounds",
+  "learning-shade": "out-of-rounds",
+  "memory-phantom": "out-of-rounds",
+  "counter-pick-wraith": "out-of-rounds",
+  "opening-book-phantom": "out-of-rounds",
+  "endgame-tablebase-lich": "out-of-rounds",
+  "time-manager-shade": "out-of-rounds",
+  "tournament-phantom": "out-of-rounds",
 };
 
 const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
@@ -53,7 +74,7 @@ const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
 );
 
 describe("challenge catalog", () => {
-  it("offers twenty-three lessons in order across five wings", () => {
+  it("offers forty-four lessons in order across five wings", () => {
     expect(Challenges.ALL.all().map((challenge) => challenge.id)).toEqual([
       "wandering-skeleton",
       "lexical-specter",
@@ -78,6 +99,27 @@ describe("challenge catalog", () => {
       "wall-bumper",
       "this-binding-phantom",
       "prototype-wraith",
+      "bfs-banshee",
+      "dijkstra-phantom",
+      "a-star-wraith",
+      "multi-goal-revenant",
+      "minimax-imp",
+      "alpha-beta-shade",
+      "expectimax-phantom",
+      "memoized-wraith",
+      "mcts-lich",
+      "stateful-specter",
+      "modular-wraith",
+      "configurable-phantom",
+      "observable-revenant",
+      "profiling-banshee",
+      "learning-shade",
+      "memory-phantom",
+      "counter-pick-wraith",
+      "opening-book-phantom",
+      "endgame-tablebase-lich",
+      "time-manager-shade",
+      "tournament-phantom",
     ]);
   });
 

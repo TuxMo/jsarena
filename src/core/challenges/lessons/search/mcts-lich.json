@@ -1,0 +1,39 @@
+{
+  "id": "mcts-lich",
+  "version": 1,
+  "title": "The MCTS Lich",
+  "concept": "Monte Carlo Tree Search for large search spaces",
+  "goal": "Use random simulations to guide search in complex positions.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "MCTS builds a tree by running random playouts. Use UCT formula to balance exploration vs exploitation.",
+      "hints": [
+        "Four phases: Selection, Expansion, Simulation, Backpropagation.",
+        "UCT: child.value/child.visits + C * sqrt(ln(parent.visits)/child.visits).",
+        "Run many iterations, then pick the most visited child."
+      ],
+      "explanation": "MCTS doesn't need an evaluation function - it learns by playing random games to completion. Each node tracks visits and wins. Selection uses UCT to balance exploring unvisited moves vs exploiting known good ones. After many iterations, the most visited move is statistically the best. Works well for large branching factors where minimax fails."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "complex-maze",
+      "title": "Complex maze",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 50
+    },
+    {
+      "id": "mcts-open",
+      "title": "MCTS open",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 25
+    }
+  ]
+}

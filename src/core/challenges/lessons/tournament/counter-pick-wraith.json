@@ -1,0 +1,40 @@
+{
+  "id": "counter-pick-wraith",
+  "version": 1,
+  "title": "The Counter-Pick Wraith",
+  "concept": "Strategy selection based on opponent analysis",
+  "goal": "Choose the best strategy from a portfolio for each opponent.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The wraith has multiple strategies. Analyze the opponent and pick the one with highest win rate against their archetype.",
+      "hints": [
+        "Define strategy classes: Aggressive, Defensive, Control, Rush.",
+        "Classify opponent: measure aggression, speed, predictability.",
+        "Maintain win rate matrix: strategy vs opponent archetype.",
+        "Pick strategy with highest expected value."
+      ],
+      "explanation": "Counter-picking uses a portfolio of strategies and a matchup table. First, classify the opponent into an archetype (rusher, turtle, balanced, random). Then look up which of your strategies has the best historical win rate against that archetype. This is rock-paper-scissors at the strategy level. Update the matchup table after each game for continuous improvement."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "counter-maze",
+      "title": "Counter maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "counter-open",
+      "title": "Counter open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

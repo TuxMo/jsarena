@@ -1,0 +1,39 @@
+{
+  "id": "expectimax-phantom",
+  "version": 1,
+  "title": "The Expectimax Phantom",
+  "concept": "Expectimax for stochastic opponents",
+  "goal": "Handle random opponent moves by averaging over outcomes.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The opponent moves randomly. Use expectimax: max nodes for you, chance nodes for opponent (average over all moves).",
+      "hints": [
+        "Replace min nodes with expectation (average).",
+        "Opponent moves are equally likely.",
+        "This models stochastic environments, not adversarial ones."
+      ],
+      "explanation": "Expectimax is for games with chance (dice, random opponents). At your nodes, maximize. At chance nodes, compute the weighted average of all outcomes. For uniform random moves, this is the mean. This gives the best expected value against a random opponent, which is different from minimax's worst-case guarantee."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "stochastic-maze",
+      "title": "Stochastic maze",
+      "board": ["....", "....", "....", ".E.."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "expectimax-open",
+      "title": "Expectimax open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

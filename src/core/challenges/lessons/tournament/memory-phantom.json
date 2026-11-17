@@ -1,0 +1,40 @@
+{
+  "id": "memory-phantom",
+  "version": 1,
+  "title": "The Memory Phantom",
+  "concept": "Persistent memory across matches",
+  "goal": "Store and retrieve learned data between games using localStorage.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom forgets everything between matches. Use localStorage to persist opponent models, opening stats, and win rates.",
+      "hints": [
+        "Use localStorage.setItem(key, JSON.stringify(data)) to save.",
+        "Use JSON.parse(localStorage.getItem(key)) to load.",
+        "Key by opponent ID or map hash.",
+        "Handle quota exceeded and corruption gracefully."
+      ],
+      "explanation": "Persistent memory lets your bot improve across tournaments. Store opponent models keyed by their ID, opening book statistics, endgame tablebases. On load, deserialize and continue learning. Handle storage limits (5MB typical) by LRU eviction. This is how real tournament bots accumulate knowledge over thousands of games."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "persistent-maze",
+      "title": "Persistent maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "persistent-open",
+      "title": "Persistent open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

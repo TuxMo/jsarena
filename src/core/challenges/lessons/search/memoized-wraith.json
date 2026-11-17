@@ -1,0 +1,39 @@
+{
+  "id": "memoized-wraith",
+  "version": 1,
+  "title": "The Memoized Wraith",
+  "concept": "Memoization and transposition tables for search",
+  "goal": "Cache search results to avoid recomputing identical positions.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The wraith revisits the same positions. Use a transposition table (hash map) to cache minimax results by board state.",
+      "hints": [
+        "Create a hash of the board state (hero pos + dummy pos).",
+        "Store (depth, value, bestMove) in the table.",
+        "Check the table before searching; return cached value if depth matches."
+      ],
+      "explanation": "Transposition tables store previously computed positions. In games with repeated states (like chess), the same position can be reached via different move orders. A hash of the position (Zobrist hashing or simple string) maps to the cached result. This dramatically reduces search tree size, especially with alpha-beta where cutoffs create many transpositions."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "looping-maze",
+      "title": "Looping maze",
+      "board": ["....", "....", "....", ".E.."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "memoized-open",
+      "title": "Memoized open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

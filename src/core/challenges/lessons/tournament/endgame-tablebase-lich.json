@@ -1,0 +1,40 @@
+{
+  "id": "endgame-tablebase-lich",
+  "version": 1,
+  "title": "The Endgame Tablebase Lich",
+  "concept": "Pre-computed perfect play for endgame positions",
+  "goal": "Build a tablebase for positions with few remaining pieces.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "In late game with few dummies, compute perfect play by retrograde analysis from terminal states.",
+      "hints": [
+        "Define endgame as: <= 2 dummies or <= 10 empty cells.",
+        "Generate all positions in this subspace.",
+        "Retrograde: mark wins/losses/draws from terminal states backward.",
+        "Store in Map: positionHash -> { result, bestMove, distanceToWin }."
+      ],
+      "explanation": "Endgame tablebases solve chess-like endgames perfectly. Retrograde analysis starts from known terminal positions (win/loss/draw) and works backward: a position is a win if any move leads to a loss for opponent; a loss if all moves lead to opponent wins; a draw otherwise. Store distance to win/loss for optimal play. In our grid game, endgame triggers when few obstacles remain. Perfect play guarantees optimal result."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "endgame-duel",
+      "title": "Endgame duel",
+      "board": ["....", "....", "....", ".E.."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "endgame-open",
+      "title": "Endgame open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 import type { LanguageId } from "../contracts/strategy";
+import { ConfigurablePhantom } from "./lessons/architecture/configurable-phantom";
+import { ModularWraith } from "./lessons/architecture/modular-wraith";
+import { ObservableRevenant } from "./lessons/architecture/observable-revenant";
+import { ProfilingBanshee } from "./lessons/architecture/profiling-banshee";
+import { StatefulSpecter } from "./lessons/architecture/stateful-specter";
 import { DeMorgansPoltergeist } from "./lessons/ballroom/de-morgans-poltergeist";
 import { EndlessPatrol } from "./lessons/ballroom/endless-patrol";
 import { LeakyLich } from "./lessons/ballroom/leaky-lich";
@@ -14,6 +19,9 @@ import { GhostOfZero } from "./lessons/crypt/ghost-of-zero";
 import { LexicalSpecter } from "./lessons/crypt/lexical-specter";
 import { SlipperySlime } from "./lessons/crypt/slippery-slime";
 import { WanderingSkeleton } from "./lessons/crypt/wandering-skeleton";
+import { AStarWraith } from "./lessons/graph/a-star-wraith";
+import { BfsBanshee } from "./lessons/graph/bfs-banshee";
+import { DijkstraPhantom } from "./lessons/graph/dijkstra-phantom";
 import { HalfHeartedHomunculus } from "./lessons/lab/half-hearted-homunculus";
 import { LooseMummy } from "./lessons/lab/loose-mummy";
 import { NanBanshee } from "./lessons/lab/nan-banshee";
@@ -22,6 +30,19 @@ import { AlphabeticGhoul } from "./lessons/library/alphabetic-ghoul";
 import { AmnesiacApparition } from "./lessons/library/amnesiac-apparition";
 import { ConfusedCollector } from "./lessons/library/confused-collector";
 import { MutatingMimic } from "./lessons/library/mutating-mimic";
+import { AlphaBetaShade } from "./lessons/search/alpha-beta-shade";
+import { ExpectimaxPhantom } from "./lessons/search/expectimax-phantom";
+import { MctsLich } from "./lessons/search/mcts-lich";
+import { MemoizedWraith } from "./lessons/search/memoized-wraith";
+import { MinimaxImp } from "./lessons/search/minimax-imp";
+import { MultiGoalRevenant } from "./lessons/search/multi-goal-revenant";
+import { CounterPickWraith } from "./lessons/tournament/counter-pick-wraith";
+import { EndgameTablebaseLich } from "./lessons/tournament/endgame-tablebase-lich";
+import { LearningShade } from "./lessons/tournament/learning-shade";
+import { MemoryPhantom } from "./lessons/tournament/memory-phantom";
+import { OpeningBookPhantom } from "./lessons/tournament/opening-book-phantom";
+import { TimeManagerShade } from "./lessons/tournament/time-manager-shade";
+import { TournamentPhantom } from "./lessons/tournament/tournament-phantom";
 import { type Track, TracksRegistry } from "./track-types";
 import type { Challenge, LessonVariant } from "./types";
 
@@ -56,6 +77,27 @@ class ChallengeRegistry {
       new WallBumper().challenge(),
       new ThisBindingPhantom().challenge(),
       new PrototypeWraith().challenge(),
+      new BfsBanshee().challenge(),
+      new DijkstraPhantom().challenge(),
+      new AStarWraith().challenge(),
+      new MultiGoalRevenant().challenge(),
+      new MinimaxImp().challenge(),
+      new AlphaBetaShade().challenge(),
+      new ExpectimaxPhantom().challenge(),
+      new MemoizedWraith().challenge(),
+      new MctsLich().challenge(),
+      new StatefulSpecter().challenge(),
+      new ModularWraith().challenge(),
+      new ConfigurablePhantom().challenge(),
+      new ObservableRevenant().challenge(),
+      new ProfilingBanshee().challenge(),
+      new LearningShade().challenge(),
+      new MemoryPhantom().challenge(),
+      new CounterPickWraith().challenge(),
+      new OpeningBookPhantom().challenge(),
+      new EndgameTablebaseLich().challenge(),
+      new TimeManagerShade().challenge(),
+      new TournamentPhantom().challenge(),
     ];
   }
 

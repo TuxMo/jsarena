@@ -1,0 +1,41 @@
+{
+  "id": "modular-wraith",
+  "version": 1,
+  "title": "The Modular Wraith",
+  "concept": "Separating concerns: movement, targeting, tactics",
+  "goal": "Organize bot code into reusable modules for each concern.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The wraith's logic is tangled. Split into modules: pathfinding, targeting, tactics, and a main controller.",
+      "hints": [
+        "Create separate functions for each responsibility.",
+        "Pathfinding module: findPath(start, goal).",
+        "Targeting module: selectTarget(state).",
+        "Tactics module: chooseAction(state, target).",
+        "Main decide() coordinates modules."
+      ],
+      "explanation": "Modular code separates pathfinding (how to get there), targeting (where to go), and tactics (what to do when there). Each module can be tested, reused, and swapped independently. The main loop becomes a clear pipeline: sense -> target -> plan -> act."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "multi-room",
+      "title": "Multi-room",
+      "board": ["....#....", "....#....", ".........", "....#...E", "....#...."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "modular-open",
+      "title": "Modular open",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 25
+    }
+  ]
+}

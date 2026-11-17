@@ -1,0 +1,39 @@
+{
+  "id": "stateful-specter",
+  "version": 1,
+  "title": "The Stateful Specter",
+  "concept": "Managing persistent state across turns",
+  "goal": "Build a bot that remembers its strategy state between decisions.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The specter needs to track its internal state across turns. Use closure or object to persist data between decide() calls.",
+      "hints": [
+        "Declare state outside decide() to persist across calls.",
+        "Use an object or Map to store multiple state variables.",
+        "Initialize state on first call, update on subsequent calls."
+      ],
+      "explanation": "In JavaScript, variables declared outside a function persist across calls (closure). This lets your bot remember its plan, target, or phase between turns. For complex bots, use a state object with phase, target, path, etc. Reset state when the game restarts."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "patrol",
+      "title": "Patrol route",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "stateful-open",
+      "title": "Stateful open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    }
+  ]
+}

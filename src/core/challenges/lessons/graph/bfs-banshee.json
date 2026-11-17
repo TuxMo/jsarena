@@ -1,0 +1,39 @@
+{
+  "id": "bfs-banshee",
+  "version": 1,
+  "title": "The BFS Banshee",
+  "concept": "Breadth-first search for shortest path on unweighted grids",
+  "goal": "Guide the banshee to the exit using BFS to find the shortest path.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The banshee needs to find the shortest path through the maze. Implement BFS to explore level by level.",
+      "hints": [
+        "Use a queue to explore cells in order of distance from start.",
+        "Track visited cells to avoid cycles.",
+        "Store the parent of each cell to reconstruct the path."
+      ],
+      "explanation": "BFS explores all neighbors at distance d before moving to distance d+1. This guarantees the shortest path on unweighted grids. Use a queue (shift/push) and a visited set. When you reach the exit, backtrack through parents to get the path."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "maze",
+      "title": "The maze",
+      "board": ["....#", "#.#.#", "#...#", "###.#", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "open-field",
+      "title": "Open field",
+      "board": [".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    }
+  ]
+}

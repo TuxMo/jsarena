@@ -1,0 +1,40 @@
+{
+  "id": "configurable-phantom",
+  "version": 1,
+  "title": "The Configurable Phantom",
+  "concept": "External configuration for bot behavior",
+  "goal": "Make bot behavior configurable without code changes.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom has hardcoded values. Extract them into a config object that can be tweaked.",
+      "hints": [
+        "Create a CONFIG object with all tunable parameters.",
+        "Include aggression, riskTolerance, explorationRate, etc.",
+        "Read from CONFIG instead of magic numbers.",
+        "This enables A/B testing and easy balancing."
+      ],
+      "explanation": "Configuration separates policy from mechanism. Instead of hardcoding 'aggression = 0.7', put it in CONFIG. This lets you tune behavior without touching logic, run experiments with different values, and even load configs from external sources. Essential for tournament play where you adapt to opponents."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "tunable-maze",
+      "title": "Tunable maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "tunable-open",
+      "title": "Tunable open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 15
+    }
+  ]
+}

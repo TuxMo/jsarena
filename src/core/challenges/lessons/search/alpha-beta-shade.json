@@ -1,0 +1,39 @@
+{
+  "id": "alpha-beta-shade",
+  "version": 1,
+  "title": "The Alpha-Beta Shade",
+  "concept": "Alpha-beta pruning for faster minimax",
+  "goal": "Implement alpha-beta pruning to search deeper in the same time.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "Alpha-beta pruning cuts off branches that can't improve the result. Track alpha (best for max) and beta (best for min).",
+      "hints": [
+        "Pass alpha and beta down the recursion.",
+        "If beta <= alpha, prune the branch.",
+        "Order moves from best to worst for maximum pruning."
+      ],
+      "explanation": "Alpha-beta doesn't change the result of minimax, just makes it faster. Alpha is the best value max can guarantee; beta is the best value min can guarantee. If max finds a move better than beta, min would never allow it, so stop searching. With good move ordering, alpha-beta reduces branching factor from b to sqrt(b), effectively doubling search depth."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "duel",
+      "title": "Simple duel",
+      "board": ["....", "....", "....", ".E.."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "alphabeta-open",
+      "title": "Alpha-beta open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

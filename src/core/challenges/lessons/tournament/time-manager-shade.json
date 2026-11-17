@@ -1,0 +1,40 @@
+{
+  "id": "time-manager-shade",
+  "version": 1,
+  "title": "The Time Manager Shade",
+  "concept": "Time management for tournament play",
+  "goal": "Allocate thinking time across turns to avoid timeouts.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The shade must manage its time budget. Reserve time for complex positions, move instantly in simple ones.",
+      "hints": [
+        "Track: totalTime, timePerTurn, emergencyReserve.",
+        "Simple positions (book, endgame): use minimum time.",
+        "Complex positions: allocate more, but cap at maxPerTurn.",
+        "If time low: switch to fast heuristic, skip deep search."
+      ],
+      "explanation": "Tournament bots have a total time budget (e.g., 10 minutes for 100 moves = 6s/move average). But not all moves are equal. Opening book moves take 1ms. Endgame tablebase hits take 5ms. Complex midgame might need 2s. Time management allocates budget dynamically: track remaining time and moves, set soft/hard limits per turn. If behind on time, reduce search depth, use heuristics, or play instant moves. Never timeout - a timeout loss is worse than a suboptimal move."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "timed-maze",
+      "title": "Timed maze",
+      "board": ["....", "....", "....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 30
+    },
+    {
+      "id": "timed-open",
+      "title": "Timed open",
+      "board": [".....", ".....", ".....", "....E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    }
+  ]
+}

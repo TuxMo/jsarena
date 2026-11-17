@@ -1,0 +1,39 @@
+{
+  "id": "a-star-wraith",
+  "version": 1,
+  "title": "The A* Wraith",
+  "concept": "A* search with heuristics for faster pathfinding",
+  "goal": "Guide the wraith using A* with Manhattan distance heuristic.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "A* combines Dijkstra's cost with a heuristic estimate to the goal. Use f = g + h where g is cost so far and h is Manhattan distance.",
+      "hints": [
+        "Priority queue ordered by f = g + h.",
+        "Manhattan distance: |x1-x2| + |y1-y2|.",
+        "A* explores fewer nodes than Dijkstra when heuristic is admissible."
+      ],
+      "explanation": "A* is like Dijkstra but prioritizes nodes that seem closer to the goal. The heuristic h must be admissible (never overestimate true cost). Manhattan distance works for 4-directional grids. This dramatically reduces explored nodes in open spaces."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "open-field",
+      "title": "Open field",
+      "board": [".........", ".........", ".........", "........E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 20
+    },
+    {
+      "id": "astar-open",
+      "title": "A* open",
+      "board": ["..........", "..........", "..........", "..........", "........E."],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 25
+    }
+  ]
+}
