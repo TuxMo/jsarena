@@ -3,6 +3,8 @@ import { DeMorgansPoltergeist } from "./lessons/ballroom/de-morgans-poltergeist"
 import { EndlessPatrol } from "./lessons/ballroom/endless-patrol";
 import { LeakyLich } from "./lessons/ballroom/leaky-lich";
 import { ResettingReplicant } from "./lessons/ballroom/resetting-replicant";
+import { PrototypeWraith } from "./lessons/binding/prototype-wraith";
+import { ThisBindingPhantom } from "./lessons/binding/this-binding-phantom";
 import { BlindHunter } from "./lessons/colosseum/blind-hunter";
 import { DiagonalDrifter } from "./lessons/colosseum/diagonal-drifter";
 import { RecklessBerserker } from "./lessons/colosseum/reckless-berserker";
@@ -20,38 +22,58 @@ import { AlphabeticGhoul } from "./lessons/library/alphabetic-ghoul";
 import { AmnesiacApparition } from "./lessons/library/amnesiac-apparition";
 import { ConfusedCollector } from "./lessons/library/confused-collector";
 import { MutatingMimic } from "./lessons/library/mutating-mimic";
-import { TracksRegistry } from "./track-types";
+import { type Track, TracksRegistry } from "./track-types";
 import type { Challenge, LessonVariant } from "./types";
 
 export type Lesson = { readonly challenge: Challenge; readonly variant: LessonVariant };
 export type ChallengeList = readonly [Challenge, ...Challenge[]];
 
-export class Challenges {
-  static readonly ALL = new Challenges([
-    new WanderingSkeleton().challenge(),
-    new LexicalSpecter().challenge(),
-    new GhostOfZero().challenge(),
-    new AbyssStalker().challenge(),
-    new SlipperySlime().challenge(),
-    new StringySpider().challenge(),
-    new NanBanshee().challenge(),
-    new LooseMummy().challenge(),
-    new HalfHeartedHomunculus().challenge(),
-    new AlphabeticGhoul().challenge(),
-    new ConfusedCollector().challenge(),
-    new MutatingMimic().challenge(),
-    new AmnesiacApparition().challenge(),
-    new DeMorgansPoltergeist().challenge(),
-    new EndlessPatrol().challenge(),
-    new ResettingReplicant().challenge(),
-    new LeakyLich().challenge(),
-    new BlindHunter().challenge(),
-    new DiagonalDrifter().challenge(),
-    new RecklessBerserker().challenge(),
-    new WallBumper().challenge(),
-  ]);
+class ChallengeRegistry {
+  private readonly challenges: Challenge[];
 
-  private constructor(private readonly members: ChallengeList) {}
+  private constructor() {
+    this.challenges = [
+      new WanderingSkeleton().challenge(),
+      new LexicalSpecter().challenge(),
+      new GhostOfZero().challenge(),
+      new AbyssStalker().challenge(),
+      new SlipperySlime().challenge(),
+      new StringySpider().challenge(),
+      new NanBanshee().challenge(),
+      new LooseMummy().challenge(),
+      new HalfHeartedHomunculus().challenge(),
+      new AlphabeticGhoul().challenge(),
+      new ConfusedCollector().challenge(),
+      new MutatingMimic().challenge(),
+      new AmnesiacApparition().challenge(),
+      new DeMorgansPoltergeist().challenge(),
+      new EndlessPatrol().challenge(),
+      new ResettingReplicant().challenge(),
+      new LeakyLich().challenge(),
+      new BlindHunter().challenge(),
+      new DiagonalDrifter().challenge(),
+      new RecklessBerserker().challenge(),
+      new WallBumper().challenge(),
+      new ThisBindingPhantom().challenge(),
+      new PrototypeWraith().challenge(),
+    ];
+  }
+
+  static readonly INSTANCE = new ChallengeRegistry();
+
+  all(): ChallengeList {
+    return this.challenges as unknown as ChallengeList;
+  }
+}
+
+export class Challenges {
+  private readonly members: ChallengeList;
+
+  private constructor(members?: ChallengeList) {
+    this.members = members ?? ChallengeRegistry.INSTANCE.all();
+  }
+
+  static readonly ALL = new Challenges();
 
   static of(challenges: readonly Challenge[]): Challenges {
     return new Challenges(challenges as ChallengeList);
@@ -66,17 +88,22 @@ export class Challenges {
   }
 
   variantFor(challenge: Challenge, language: LanguageId): LessonVariant | undefined {
-    const { variants } = challenge;
-    return variants.find((variant) => variant.language === language);
+    return challenge.variants.find((variant) => variant.language === language);
   }
 
   lesson(id: string | undefined, language: LanguageId): Lesson | undefined {
     const challenge = this.find(id);
-    const variant = challenge && this.variantFor(challenge, language);
-    return challenge && variant && { challenge, variant };
+    if (!challenge) {
+      return undefined;
+    }
+    const variant = this.variantFor(challenge, language);
+    if (!variant) {
+      return undefined;
+    }
+    return { challenge, variant };
   }
 
-  static getLessonTrack(lessonId: string) {
+  static getLessonTrack(lessonId: string): Track | undefined {
     return TracksRegistry.INSTANCE.getLessonTrack(lessonId);
   }
 }

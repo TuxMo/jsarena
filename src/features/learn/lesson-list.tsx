@@ -45,7 +45,7 @@ export function LessonList({ trackId }: { readonly trackId: string }) {
   );
 }
 
-function TrackHeader({
+export function TrackHeader({
   track,
   progress,
   trackChallenges,
@@ -66,7 +66,7 @@ function TrackHeader({
         <PageHeading title={track.meta.title} />
         <p className="lede">{track.meta.description}</p>
         {next !== undefined && (
-          <Link className="call-to-action" to={AppRoute.LEARN.learnLesson(track.meta.id, next.id)}>
+          <Link className="call-to-action" to={AppRoute.LEARN.learnLesson(track.id, next.id)}>
             {new Template(EN.learn.continue).fill({ title: next.title })}
           </Link>
         )}
@@ -84,12 +84,11 @@ export function LessonTile({
   done,
   next,
 }: TileProps & { readonly trackId: string }) {
+  const label = new Template(EN.learn.numbered).fill({ position, title: challenge.title });
+  const className = next ? "lesson-card next" : "lesson-card";
   return (
-    <Link
-      className={next ? "lesson-card next" : "lesson-card"}
-      to={AppRoute.LEARN.learnLesson(trackId, challenge.id)}
-    >
-      <strong>{new Template(EN.learn.numbered).fill({ position, title: challenge.title })}</strong>
+    <Link className={className} to={AppRoute.LEARN.learnLesson(trackId, challenge.id)}>
+      <strong>{label}</strong>
       <span>{challenge.concept}</span>
       {done && <span className="badge done">{EN.learn.completed}</span>}
       {next && <span className="badge next">{EN.learn.nextUp}</span>}

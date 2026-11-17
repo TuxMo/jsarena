@@ -33,6 +33,14 @@ export class Track {
   lessonAt(position: number): string | undefined {
     return this.lessonIds[position];
   }
+
+  get id(): string {
+    return this.meta.id;
+  }
+
+  get order(): number {
+    return this.meta.order;
+  }
 }
 
 export class TracksRegistry {
@@ -43,14 +51,14 @@ export class TracksRegistry {
   private constructor() {}
 
   register(track: Track): void {
-    if (!this.all.some((t) => t.meta.id === track.meta.id)) {
+    if (!this.all.some((t) => t.id === track.id)) {
       this.all.push(track);
     }
-    this.all.sort((a, b) => a.meta.order - b.meta.order);
+    this.all.sort((a, b) => a.order - b.order);
   }
 
   find(id: string): Track | undefined {
-    return this.all.find((t) => t.meta.id === id);
+    return this.all.find((t) => t.id === id);
   }
 
   getLessonTrack(lessonId: string): Track | undefined {

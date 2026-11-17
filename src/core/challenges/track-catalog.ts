@@ -5,12 +5,31 @@ import { Track, TracksRegistry } from "./track-types";
 import trackMeta from "./tracks.json";
 import type { Challenge, LessonVariant } from "./types";
 
-const TRACK_LESSONS: Record<string, readonly string[]> = trackLessons.trackLessons;
+class TrackLessonData {
+  private readonly lessons: Record<string, readonly string[]>;
+  private readonly meta: typeof trackMeta.tracks;
+
+  private constructor() {
+    this.lessons = trackLessons.trackLessons;
+    this.meta = trackMeta.tracks;
+  }
+
+  static readonly INSTANCE = new TrackLessonData();
+
+  getLessons(): Record<string, readonly string[]> {
+    return this.lessons;
+  }
+
+  getMeta(): typeof trackMeta.tracks {
+    return this.meta;
+  }
+}
 
 export class TrackCatalogBuilder {
   build(): void {
-    for (const meta of trackMeta.tracks) {
-      const lessonIds = TRACK_LESSONS[meta.id] ?? [];
+    const data = TrackLessonData.INSTANCE;
+    for (const meta of data.getMeta()) {
+      const lessonIds = data.getLessons()[meta.id] ?? [];
       const track = new Track(meta as TrackMeta, lessonIds);
       TracksRegistry.INSTANCE.register(track);
     }
@@ -42,6 +61,10 @@ class TrackMeta {
     this.difficulty = meta.difficulty as "beginner" | "intermediate" | "advanced";
     this.estimatedHours = meta.estimatedHours;
   }
+
+  static fromJson(meta: (typeof trackMeta.tracks)[0]): TrackMeta {
+    return new TrackMeta(meta);
+  }
 }
 
 export type TrackLesson = {
@@ -56,14 +79,18 @@ export class TrackChallenges {
 
   constructor(track: Track) {
     this.track = track;
-    const foundChallenges = track.lessonIds
+    this.challenges = this.buildChallenges(track);
+  }
+
+  private buildChallenges(track: Track): Challenges {
+    const found = track.lessonIds
       .map((id) => Challenges.ALL.find(id))
       .filter((c): c is Challenge => c !== undefined);
-    this.challenges = Challenges.of(foundChallenges);
+    return Challenges.of(found);
   }
 
   get trackMeta(): TrackMeta {
-    return new TrackMeta(this.track.meta);
+    return TrackMeta.fromJson(this.track.meta);
   }
 
   get lessonIds(): readonly string[] {
@@ -91,8 +118,14 @@ export class TrackChallenges {
 
   lesson(id: string | undefined, language: LanguageId): TrackLesson | undefined {
     const challenge = this.find(id);
-    const variant = challenge && this.variantFor(challenge, language);
-    return challenge && variant && { challenge, variant, track: this.track };
+    if (!challenge) {
+      return undefined;
+    }
+    const variant = this.variantFor(challenge, language);
+    if (!variant) {
+      return undefined;
+    }
+    return { challenge, variant, track: this.track };
   }
 
   positionOf(challenge: Challenge): number {
@@ -101,24 +134,20 @@ export class TrackChallenges {
 
   before(challenge: Challenge): Challenge | undefined {
     const pos = this.track.positionOf(challenge.id);
-    if (pos > 0) {
-      const prevId = this.track.lessonAt(pos - 1);
-      if (prevId) {
-        return this.challenges.find(prevId);
-      }
+    if (pos === 0) {
+      return undefined;
     }
-    return undefined;
+    const prevId = this.track.lessonAt(pos - 1);
+    return prevId ? this.challenges.find(prevId) : undefined;
   }
 
   after(challenge: Challenge): Challenge | undefined {
     const pos = this.track.positionOf(challenge.id);
-    if (pos < this.track.count() - 1) {
-      const nextId = this.track.lessonAt(pos + 1);
-      if (nextId) {
-        return this.challenges.find(nextId);
-      }
+    if (pos >= this.track.count() - 1) {
+      return undefined;
     }
-    return undefined;
+    const nextId = this.track.lessonAt(pos + 1);
+    return nextId ? this.challenges.find(nextId) : undefined;
   }
 }
 

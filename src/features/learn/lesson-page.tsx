@@ -7,8 +7,9 @@ import { Language } from "../../core/contracts/strategy";
 import { LessonLoader } from "./lesson-loader";
 
 export function LessonPage() {
-  const trackId = useParams()[RouteParameter.TRACK_ID.name];
-  const lessonId = useParams()[RouteParameter.LESSON_ID.name];
+  const params = useParams();
+  const trackId = params[RouteParameter.TRACK_ID.name];
+  const lessonId = params[RouteParameter.LESSON_ID.name];
   if (!trackId || !lessonId) {
     return <NotFound />;
   }

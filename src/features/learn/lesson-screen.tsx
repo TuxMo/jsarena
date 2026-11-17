@@ -70,5 +70,5 @@ export function LessonScreen({
 
 export function LessonNav({ lesson, run }: LessonNavProps) {
   const { challenge, track } = lesson;
-  return <LessonSidebar currentId={challenge.id} trackId={track.meta.id} passed={run.passed()} />;
+  return <LessonSidebar currentId={challenge.id} trackId={track.id} passed={run.passed()} />;
 }

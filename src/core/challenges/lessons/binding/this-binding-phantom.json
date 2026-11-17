@@ -1,0 +1,39 @@
+{
+  "id": "this-binding-phantom",
+  "version": 1,
+  "title": "The This Binding Phantom",
+  "concept": "How 'this' slips away in callbacks and methods",
+  "goal": "Make the phantom report its true name by fixing the this binding.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The phantom has a name, but when it tries to announce itself in a callback, 'this' becomes undefined. Fix the binding so it remembers who it is.",
+      "hints": [
+        "When a method is passed as a callback, 'this' is lost. Use an arrow function or bind() to preserve it.",
+        "Arrow functions capture 'this' from their enclosing scope. Regular functions get their 'this' from how they're called.",
+        "Try changing 'function() { return this.name; }' to '() => this.name;' or use '.bind(this)'."
+      ],
+      "explanation": "In JavaScript, 'this' is determined by how a function is called, not where it's defined. When you pass a method as a callback (like to setTimeout or array methods), the function is called without its original object, so 'this' becomes undefined in strict mode or the global object in sloppy mode. Arrow functions solve this by capturing 'this' lexically from their surrounding scope."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "phantom-name",
+      "title": "The phantom's name",
+      "board": ["....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 10
+    },
+    {
+      "id": "phantom-whisper",
+      "title": "The phantom's whisper",
+      "board": ["...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 5
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "prototype-wraith",
+  "version": 1,
+  "title": "The Prototype Wraith",
+  "concept": "Prototype chains and inherited properties",
+  "goal": "Make the wraith inherit the correct power from its ancestor.",
+  "variants": [
+    {
+      "language": "javascript",
+      "briefing": "The wraith should inherit power from its ancestor, but the prototype chain is broken. Fix the inheritance so the wraith gets the ancient power.",
+      "hints": [
+        "Use Object.create() to set up the prototype chain correctly.",
+        "When you assign directly to an object's property, it shadows the prototype. Use the prototype for shared methods.",
+        "Check that Object.getPrototypeOf(wraith) === ancestor to verify the chain."
+      ],
+      "explanation": "JavaScript uses prototypal inheritance. Objects inherit from other objects through their prototype chain. When you create an object with Object.create(ancestor), the new object's prototype is set to ancestor. Properties defined on the prototype are shared, while properties assigned directly to the instance shadow the prototype. This is different from classical inheritance but equally powerful once understood."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "wraith-power",
+      "title": "The wraith's power",
+      "board": ["....", "...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 10
+    },
+    {
+      "id": "wraith-echo",
+      "title": "The wraith's echo",
+      "board": ["...E"],
+      "hero": { "x": 0, "y": 0 },
+      "dummies": [],
+      "objective": { "kind": "reach-exit" },
+      "roundCap": 5
+    }
+  ]
+}

@@ -14,7 +14,7 @@ export function TrackSelector() {
       <p className="lede">{EN.learn.intro}</p>
       <ol aria-label={EN.learn.tracks} className="track-list">
         {TracksRegistry.INSTANCE.allTracks().map((track) => (
-          <li key={track.meta.id}>
+          <li key={track.id}>
             <TrackCard track={track} progress={progress} />
           </li>
         ))}
@@ -23,19 +23,19 @@ export function TrackSelector() {
   );
 }
 
-function TrackCard({
+export function TrackCard({
   track,
   progress,
 }: {
   readonly track: Track;
   readonly progress: CourseProgress;
 }) {
-  const trackProgress = progress.forTrack(track.meta.id);
+  const trackProgress = progress.forTrack(track.id);
   const done = trackProgress.doneCount();
   const total = track.count();
   const nextLesson = trackProgress.next();
   return (
-    <Link className="track-card" to={AppRoute.LEARN.learnTrack(track.meta.id)}>
+    <Link className="track-card" to={AppRoute.LEARN.learnTrack(track.id)}>
       <div className="track-icon" aria-hidden="true">
         {track.meta.icon}
       </div>

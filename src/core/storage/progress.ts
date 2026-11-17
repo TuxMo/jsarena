@@ -26,15 +26,17 @@ export class ProgressBook {
   }
 
   completed(): Promise<ReadonlySet<string>> {
-    return this.#lessons.read().then((map) => {
-      const allKeys = new Set<string>();
-      for (const keys of map.values()) {
-        for (const key of keys) {
-          allKeys.add(key);
-        }
+    return this.#lessons.read().then(this.collectAllKeys);
+  }
+
+  private collectAllKeys(map: ReadonlyMap<string, ReadonlySet<string>>): Set<string> {
+    const allKeys = new Set<string>();
+    for (const keys of map.values()) {
+      for (const key of keys) {
+        allKeys.add(key);
       }
-      return allKeys;
-    });
+    }
+    return allKeys;
   }
 
   completedByTrack(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {

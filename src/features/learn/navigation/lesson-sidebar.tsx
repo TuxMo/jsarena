@@ -19,9 +19,10 @@ export function LessonSidebar({ currentId, trackId, passed = false }: LessonSide
   const trackChallenges = new TrackChallenges(track);
   const progress = passed ? stored.withPassed(currentId) : stored;
   const trackProgress = progress.forTrack(trackId);
+  const title = track.meta.title;
   return (
     <nav className="card lesson-nav" aria-label={EN.learn.lessons}>
-      <p className="lesson-nav-title">{track.meta.title}</p>
+      <p className="lesson-nav-title">{title}</p>
       <ol>
         {trackChallenges.all().map((challenge) => (
           <li key={challenge.id}>

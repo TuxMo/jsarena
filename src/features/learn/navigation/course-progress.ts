@@ -4,6 +4,20 @@ import type { Challenge } from "../../../core/challenges/types";
 import { Language } from "../../../core/contracts/strategy";
 import { CompletionKey, type ProgressBook } from "../../../core/storage/progress";
 
+class CourseProgressData {
+  private readonly jsLanguage: string;
+
+  private constructor() {
+    this.jsLanguage = Language.JAVASCRIPT.name;
+  }
+
+  static readonly INSTANCE = new CourseProgressData();
+
+  getJsLanguage(): string {
+    return this.jsLanguage;
+  }
+}
+
 export class CourseProgress {
   constructor(private readonly completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) {}
 
@@ -12,7 +26,7 @@ export class CourseProgress {
     if (!track) {
       return false;
     }
-    const trackCompleted = this.completedByTrack.get(track.meta.id);
+    const trackCompleted = this.completedByTrack.get(track.id);
     return trackCompleted?.has(this.keyOf(challenge)) ?? false;
   }
 
@@ -20,10 +34,11 @@ export class CourseProgress {
     let count = 0;
     for (const [trackId, completed] of this.completedByTrack) {
       const track = TracksRegistry.INSTANCE.find(trackId);
-      if (track) {
-        const trackChallenges = new TrackChallenges(track);
-        count += trackChallenges.all().filter((c) => completed.has(this.keyOf(c))).length;
+      if (!track) {
+        continue;
       }
+      const trackChallenges = new TrackChallenges(track);
+      count += trackChallenges.all().filter((c) => completed.has(this.keyOf(c))).length;
     }
     return count;
   }
@@ -42,15 +57,15 @@ export class CourseProgress {
     if (!challenge) {
       return this;
     }
-    const trackCompleted = new Set(this.completedByTrack.get(track.meta.id) ?? []);
+    const trackCompleted = new Set(this.completedByTrack.get(track.id) ?? []);
     trackCompleted.add(this.keyOf(challenge));
     const newMap = new Map(this.completedByTrack);
-    newMap.set(track.meta.id, trackCompleted);
+    newMap.set(track.id, trackCompleted);
     return new CourseProgress(newMap);
   }
 
   private keyOf(challenge: Challenge): string {
-    return CompletionKey.of(challenge, Language.JAVASCRIPT.name).value();
+    return CompletionKey.of(challenge, CourseProgressData.INSTANCE.getJsLanguage()).value();
   }
 }
 
@@ -84,10 +99,7 @@ export class TrackProgress {
 
   total(): number {
     const track = TracksRegistry.INSTANCE.find(this.trackId);
-    if (track) {
-      return new TrackChallenges(track).count();
-    }
-    return 0;
+    return track ? new TrackChallenges(track).count() : 0;
   }
 }
 

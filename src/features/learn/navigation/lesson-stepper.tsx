@@ -9,12 +9,13 @@ export type LessonStepperProps = { readonly lesson: TrackLesson };
 export function LessonStepper({ lesson }: LessonStepperProps) {
   const { challenge, track } = lesson;
   const trackChallenges = new TrackChallenges(track);
+  const pos = track.positionOf(challenge.id);
   const position = new Template(EN.learn.position).fill({
-    position: track.positionOf(challenge.id) + 1,
+    position: pos + 1,
     total: track.count(),
   });
-  const beforeId = track.lessonAt(track.positionOf(challenge.id) - 1);
-  const afterId = track.lessonAt(track.positionOf(challenge.id) + 1);
+  const beforeId = track.lessonAt(pos - 1);
+  const afterId = track.lessonAt(pos + 1);
   const before = beforeId ? trackChallenges.find(beforeId) : undefined;
   const after = afterId ? trackChallenges.find(afterId) : undefined;
   return (

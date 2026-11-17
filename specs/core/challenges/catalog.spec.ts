@@ -42,6 +42,8 @@ const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "diagonal-drifter": "attack-rejected",
   "reckless-berserker": "attacked-bystander",
   "wall-bumper": "out-of-rounds",
+  "this-binding-phantom": "out-of-rounds",
+  "prototype-wraith": "out-of-rounds",
 };
 
 const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
@@ -51,7 +53,7 @@ const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
 );
 
 describe("challenge catalog", () => {
-  it("offers twenty-one lessons in order across five wings", () => {
+  it("offers twenty-three lessons in order across five wings", () => {
     expect(Challenges.ALL.all().map((challenge) => challenge.id)).toEqual([
       "wandering-skeleton",
       "lexical-specter",
@@ -74,6 +76,8 @@ describe("challenge catalog", () => {
       "diagonal-drifter",
       "reckless-berserker",
       "wall-bumper",
+      "this-binding-phantom",
+      "prototype-wraith",
     ]);
   });
 

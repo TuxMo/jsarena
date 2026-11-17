@@ -6,38 +6,41 @@ import { Chain } from "./sync/chain";
 
 type TrackProgressMap = Record<string, readonly string[]>;
 
-export class TrackIdResolver {
+class TrackIdResolver {
   resolve(trackIds: Set<string>): string {
-    const iterator = trackIds.values();
-    const result = iterator.next();
-    if (result.done) {
-      return "js";
-    }
-    return result.value as string;
+    const first = trackIds.values().next();
+    return first.done ? "js" : (first.value as string);
   }
 }
 
 export class CompletedLessons {
-  private static readonly KEY = "progress";
-  readonly #store: LocalStore;
-  readonly #chain = new Chain();
+  #store: LocalStore;
+  #chain: Chain;
+  #resolver: TrackIdResolver;
 
   constructor(store: LocalStore) {
     this.#store = store;
+    this.#chain = new Chain();
+    this.#resolver = new TrackIdResolver();
   }
 
+  static KEY = "progress";
+  static SCHEMA_VERSION = ProgressSchema.CURRENT.version();
+
   async read(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
-    const shape = new SchemaRecordShape(ProgressSchema.CURRENT.version());
+    const shape = new SchemaRecordShape(CompletedLessons.SCHEMA_VERSION);
     const data = shape.field(await this.#store.read(CompletedLessons.KEY), "completed");
     const trackMap = (data ?? {}) as TrackProgressMap;
+    return this.buildTrackMap(trackMap);
+  }
+
+  private buildTrackMap(trackMap: TrackProgressMap): ReadonlyMap<string, ReadonlySet<string>> {
     const result = new Map<string, ReadonlySet<string>>();
     for (const track of TracksRegistry.INSTANCE.allTracks()) {
-      const rawKeys = trackMap[track.meta.id];
+      const rawKeys = trackMap[track.id];
       const keys = Array.isArray(rawKeys) ? rawKeys : [];
-      result.set(
-        track.meta.id,
-        new Set(keys.filter((key): key is string => typeof key === "string")),
-      );
+      const filtered = keys.filter((key): key is string => typeof key === "string");
+      result.set(track.id, new Set(filtered));
     }
     return result;
   }
@@ -47,21 +50,25 @@ export class CompletedLessons {
   }
 
   async adopt(keys: readonly string[]): Promise<boolean> {
-    const trackIds = new Set<string>();
-    for (const key of keys) {
-      const lessonId = key.split("@")[0] as string;
-      const track = TracksRegistry.INSTANCE.getLessonTrack(lessonId);
-      if (track) {
-        trackIds.add(track.meta.id);
-      }
-    }
-    const firstTrackId = new TrackIdResolver().resolve(trackIds);
-
+    const trackIds = this.collectTrackIds(keys);
+    const firstTrackId = this.#resolver.resolve(trackIds);
     return this.#chain.run(() => this.#recordTrack(firstTrackId, keys));
   }
 
   async adoptForTrack(trackId: string, keys: readonly string[]): Promise<boolean> {
     return this.#chain.run(() => this.#recordTrack(trackId, keys));
+  }
+
+  private collectTrackIds(keys: readonly string[]): Set<string> {
+    const trackIds = new Set<string>();
+    for (const key of keys) {
+      const lessonId = key.split("@")[0] as string;
+      const track = TracksRegistry.INSTANCE.getLessonTrack(lessonId);
+      if (track) {
+        trackIds.add(track.id);
+      }
+    }
+    return trackIds;
   }
 
   async #recordTrack(trackId: string, keys: readonly string[]): Promise<boolean> {
@@ -74,7 +81,7 @@ export class CompletedLessons {
       obj[tid] = [...set];
     }
     return this.#store.write(CompletedLessons.KEY, {
-      schemaVersion: ProgressSchema.CURRENT.version(),
+      schemaVersion: CompletedLessons.SCHEMA_VERSION,
       completed: obj,
     });
   }

@@ -10,8 +10,9 @@ export type CompletionProps = { readonly lesson: TrackLesson; readonly onBattle:
 export function Completion({ lesson, onBattle }: CompletionProps) {
   const { challenge, variant, track } = lesson;
   const trackChallenges = new TrackChallenges(track);
-  const nextId = track.lessonAt(track.positionOf(challenge.id) + 1);
-  const nextLink = nextId ? AppRoute.LEARN.learnLesson(track.meta.id, nextId) : null;
+  const pos = track.positionOf(challenge.id);
+  const nextId = track.lessonAt(pos + 1);
+  const nextLink = nextId ? AppRoute.LEARN.learnLesson(track.id, nextId) : null;
   const nextTitle = nextId ? trackChallenges.find(nextId)?.title : "";
   return (
     <section className="completion">
