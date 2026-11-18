@@ -65,10 +65,14 @@ class ChallengeWing {
   }
 }
 
-class ChallengeWingBuilder {
-  private constructor() {}
+class CryptWingBuilder {
+  readonly _wing: ChallengeWing;
 
-  static buildCrypt(): ChallengeWing {
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new WanderingSkeleton().challenge(),
       new LexicalSpecter().challenge(),
@@ -78,7 +82,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildLab(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class LabWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new StringySpider().challenge(),
       new NanBanshee().challenge(),
@@ -87,7 +103,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildLibrary(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class LibraryWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new AlphabeticGhoul().challenge(),
       new AmnesiacApparition().challenge(),
@@ -96,7 +124,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildBallroom(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class BallroomWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new DeMorgansPoltergeist().challenge(),
       new EndlessPatrol().challenge(),
@@ -105,7 +145,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildColosseum(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class ColosseumWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new BlindHunter().challenge(),
       new DiagonalDrifter().challenge(),
@@ -114,14 +166,38 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildBinding(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class BindingWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new ThisBindingPhantom().challenge(),
       new PrototypeWraith().challenge(),
     ]);
   }
 
-  static buildGraph(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class GraphWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new BfsBanshee().challenge(),
       new DijkstraPhantom().challenge(),
@@ -129,7 +205,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildSearch(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class SearchWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new MultiGoalRevenant().challenge(),
       new MinimaxImp().challenge(),
@@ -140,7 +228,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildArchitecture(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class ArchitectureWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new StatefulSpecter().challenge(),
       new ModularWraith().challenge(),
@@ -150,7 +250,19 @@ class ChallengeWingBuilder {
     ]);
   }
 
-  static buildTournament(): ChallengeWing {
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
+}
+
+class TournamentWingBuilder {
+  readonly _wing: ChallengeWing;
+
+  constructor() {
+    this._wing = this.build();
+  }
+
+  private build(): ChallengeWing {
     return ChallengeWing.create([
       new LearningShade().challenge(),
       new MemoryPhantom().challenge(),
@@ -161,29 +273,33 @@ class ChallengeWingBuilder {
       new TournamentPhantom().challenge(),
     ]);
   }
+
+  get wing(): ChallengeWing {
+    return this._wing;
+  }
 }
 
 class ChallengeCatalog {
-  private readonly wings: ChallengeWing[];
+  private readonly _wings: ChallengeWing[];
 
-  private constructor() {
-    this.wings = [
-      ChallengeWingBuilder.buildCrypt(),
-      ChallengeWingBuilder.buildLab(),
-      ChallengeWingBuilder.buildLibrary(),
-      ChallengeWingBuilder.buildBallroom(),
-      ChallengeWingBuilder.buildColosseum(),
-      ChallengeWingBuilder.buildBinding(),
-      ChallengeWingBuilder.buildGraph(),
-      ChallengeWingBuilder.buildSearch(),
-      ChallengeWingBuilder.buildArchitecture(),
-      ChallengeWingBuilder.buildTournament(),
+  constructor() {
+    this._wings = [
+      new CryptWingBuilder().wing,
+      new LabWingBuilder().wing,
+      new LibraryWingBuilder().wing,
+      new BallroomWingBuilder().wing,
+      new ColosseumWingBuilder().wing,
+      new BindingWingBuilder().wing,
+      new GraphWingBuilder().wing,
+      new SearchWingBuilder().wing,
+      new ArchitectureWingBuilder().wing,
+      new TournamentWingBuilder().wing,
     ];
   }
 
   all(): ChallengeList {
     const result: Challenge[] = [];
-    for (const wing of this.wings) {
+    for (const wing of this._wings) {
       result.push(...wing.all);
     }
     return result as unknown as ChallengeList;
@@ -193,28 +309,24 @@ class ChallengeCatalog {
 }
 
 class ChallengeRegistry {
-  private readonly catalog: ChallengeCatalog;
+  private readonly _catalog: ChallengeCatalog;
 
-  private constructor() {
-    this.catalog = ChallengeCatalog.INSTANCE;
+  constructor() {
+    this._catalog = ChallengeCatalog.INSTANCE;
   }
 
   all(): ChallengeList {
-    return this.catalog.all();
+    return this._catalog.all();
   }
 
   static readonly INSTANCE = new ChallengeRegistry();
 }
 
-function _allChallenges(): Challenges {
-  return Challenges.createAll();
-}
-
 export class Challenges {
-  private readonly members: ChallengeList;
+  private readonly _members: ChallengeList;
 
   private constructor(members?: ChallengeList) {
-    this.members = members ?? ChallengeRegistry.INSTANCE.all();
+    this._members = members ?? ChallengeRegistry.INSTANCE.all();
   }
 
   static createAll(): Challenges {
@@ -226,28 +338,32 @@ export class Challenges {
   }
 
   all(): ChallengeList {
-    return this.members;
+    return this._members;
   }
 
   find(id: string | undefined): Challenge | undefined {
-    return this.members.find((challenge) => challenge.id === id);
+    return this._members.find((c) => c.id === id);
   }
 
-  variantFor(challenge: Challenge, language: LanguageId): LessonVariant | undefined {
-    return challenge.variants.find((variant) => variant.language === language);
+  variantFor(c: Challenge, l: LanguageId): LessonVariant | undefined {
+    return this._match(c.variants, l);
   }
 
-  lesson(id: string | undefined, language: LanguageId): Lesson | undefined {
-    const challenge = this.find(id);
-    if (!challenge) {
+  private _match(variants: readonly LessonVariant[], l: LanguageId): LessonVariant | undefined {
+    const variant = variants.find((v) => v.language === l);
+    return variant;
+  }
+
+  lesson(id: string | undefined, l: LanguageId): Lesson | undefined {
+    const c = this.find(id);
+    if (!c) {
       return undefined;
     }
-    const variant = this.variantFor(challenge, language);
-    return variant ? { challenge, variant } : undefined;
+    const v = this.variantFor(c, l);
+    return v ? { challenge: c, variant: v } : undefined;
   }
 
-  getLessonTrack(lessonId: string): Track | undefined {
-    const registry = TracksRegistry.INSTANCE;
-    return registry.getLessonTrack(lessonId);
+  getLessonTrack(id: string): Track | undefined {
+    return TracksRegistry.getLessonTrack(id);
   }
 }

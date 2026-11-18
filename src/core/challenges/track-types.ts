@@ -65,6 +65,10 @@ export class TracksRegistry {
     return this.all.find((t) => t.hasLesson(lessonId));
   }
 
+  static getLessonTrack(lessonId: string): Track | undefined {
+    return TracksRegistry.INSTANCE.getLessonTrack(lessonId);
+  }
+
   allTracks(): readonly Track[] {
     return this.all;
   }

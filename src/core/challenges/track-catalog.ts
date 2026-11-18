@@ -203,6 +203,30 @@ class TrackChallengesData {
   get challenges(): Challenges {
     return this._challenges;
   }
+
+  positionOf(challengeId: string): number {
+    return this._track.positionOf(challengeId);
+  }
+
+  lessonAt(position: number): string | undefined {
+    return this._track.lessonAt(position);
+  }
+
+  count(): number {
+    return this._track.count();
+  }
+
+  hasLesson(lessonId: string): boolean {
+    return this._track.hasLesson(lessonId);
+  }
+
+  get trackMeta(): TrackMeta {
+    return TrackMeta.fromJson(this._track.meta);
+  }
+
+  get lessonIds(): readonly string[] {
+    return this._track.lessonIds;
+  }
 }
 
 export class TrackChallenges {
@@ -213,15 +237,15 @@ export class TrackChallenges {
   }
 
   get trackMeta(): TrackMeta {
-    return TrackMeta.fromJson(this.data.track.meta);
+    return this.data.trackMeta;
   }
 
   get lessonIds(): readonly string[] {
-    return this.data.track.lessonIds;
+    return this.data.lessonIds;
   }
 
   count(): number {
-    return this.data.track.count();
+    return this.data.count();
   }
 
   all(): readonly Challenge[] {
@@ -229,7 +253,7 @@ export class TrackChallenges {
   }
 
   find(id: string | undefined): Challenge | undefined {
-    if (!this.data.track.hasLesson(id ?? "")) {
+    if (!this.data.hasLesson(id ?? "")) {
       return undefined;
     }
     return this.data.challenges.find(id);
@@ -249,24 +273,24 @@ export class TrackChallenges {
   }
 
   positionOf(challenge: Challenge): number {
-    return this.data.track.positionOf(challenge.id) + 1;
+    return this.data.positionOf(challenge.id) + 1;
   }
 
   before(challenge: Challenge): Challenge | undefined {
-    const pos = this.data.track.positionOf(challenge.id);
+    const pos = this.data.positionOf(challenge.id);
     if (pos === 0) {
       return undefined;
     }
-    const prevId = this.data.track.lessonAt(pos - 1);
+    const prevId = this.data.lessonAt(pos - 1);
     return prevId ? this.data.challenges.find(prevId) : undefined;
   }
 
   after(challenge: Challenge): Challenge | undefined {
-    const pos = this.data.track.positionOf(challenge.id);
-    if (pos >= this.data.track.count() - 1) {
+    const pos = this.data.positionOf(challenge.id);
+    if (pos >= this.data.count() - 1) {
       return undefined;
     }
-    const nextId = this.data.track.lessonAt(pos + 1);
+    const nextId = this.data.lessonAt(pos + 1);
     return nextId ? this.data.challenges.find(nextId) : undefined;
   }
 }
@@ -293,4 +317,5 @@ class TrackCatalogBootstrap {
   }
 }
 
-new TrackCatalogBootstrap().run();
+const _trackCatalogBootstrap = new TrackCatalogBootstrap();
+_trackCatalogBootstrap.run();
