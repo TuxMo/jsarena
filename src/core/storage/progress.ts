@@ -16,7 +16,7 @@ export class CompletionKey {
   }
 }
 
-export class ProgressBook {
+class ProgressBookData {
   readonly #lessons: CompletedLessons;
   readonly #saved: SavedListener;
 
@@ -53,5 +53,29 @@ export class ProgressBook {
 
   adopt(keys: readonly string[]): Promise<boolean> {
     return this.#lessons.adopt(keys);
+  }
+}
+
+export class ProgressBook {
+  readonly #data: ProgressBookData;
+
+  constructor(store: LocalStore, saved: SavedListener) {
+    this.#data = new ProgressBookData(store, saved);
+  }
+
+  completed(): Promise<ReadonlySet<string>> {
+    return this.#data.completed();
+  }
+
+  completedByTrack(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
+    return this.#data.completedByTrack();
+  }
+
+  async markCompleted(lesson: LessonVersion, language: LanguageId): Promise<boolean> {
+    return this.#data.markCompleted(lesson, language);
+  }
+
+  adopt(keys: readonly string[]): Promise<boolean> {
+    return this.#data.adopt(keys);
   }
 }

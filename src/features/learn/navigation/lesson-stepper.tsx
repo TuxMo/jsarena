@@ -6,7 +6,7 @@ import { StepLink } from "./step-link";
 
 export type LessonStepperProps = { readonly lesson: TrackLesson };
 
-export function LessonStepper({ lesson }: LessonStepperProps) {
+function getTrackData(lesson: TrackLesson) {
   const { challenge, track } = lesson;
   const trackChallenges = new TrackChallenges(track);
   const pos = track.positionOf(challenge.id);
@@ -18,6 +18,11 @@ export function LessonStepper({ lesson }: LessonStepperProps) {
   const afterId = track.lessonAt(pos + 1);
   const before = beforeId ? trackChallenges.find(beforeId) : undefined;
   const after = afterId ? trackChallenges.find(afterId) : undefined;
+  return { position, before, after };
+}
+
+export function LessonStepper({ lesson }: LessonStepperProps) {
+  const { position, before, after } = getTrackData(lesson);
   return (
     <div className="lesson-stepper button-row">
       <StepLink target={before} label={EN.learn.previousStep} arrow={EN.learn.previousArrow} />

@@ -18,8 +18,12 @@ class CourseProgressData {
   }
 }
 
-export class CourseProgress {
-  constructor(private readonly completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) {}
+class CourseProgressCore {
+  private readonly _completedByTrack: ReadonlyMap<string, ReadonlySet<string>>;
+
+  constructor(completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) {
+    this._completedByTrack = completedByTrack;
+  }
 
   isDone(challenge: Challenge): boolean {
     const track = TracksRegistry.INSTANCE.getLessonTrack(challenge.id);
@@ -32,7 +36,7 @@ export class CourseProgress {
 
   doneCount(): number {
     let count = 0;
-    for (const [trackId, completed] of this.completedByTrack) {
+    for (const [trackId, completed] of this._completedByTrack) {
       const track = TracksRegistry.INSTANCE.find(trackId);
       if (!track) {
         continue;
@@ -44,10 +48,14 @@ export class CourseProgress {
   }
 
   forTrack(trackId: string): TrackProgress {
-    return new TrackProgress(trackId, this.completedByTrack.get(trackId) ?? new Set());
+    return new TrackProgress(trackId, this._completedByTrack.get(trackId) ?? new Set());
   }
 
-  withPassed(challengeId: string): CourseProgress {
+  get completedByTrack(): ReadonlyMap<string, ReadonlySet<string>> {
+    return this._completedByTrack;
+  }
+
+  withPassed(challengeId: string): CourseProgressCore {
     const track = TracksRegistry.INSTANCE.getLessonTrack(challengeId);
     if (!track) {
       return this;
@@ -57,11 +65,11 @@ export class CourseProgress {
     if (!challenge) {
       return this;
     }
-    const trackCompleted = new Set(this.completedByTrack.get(track.id) ?? []);
+    const trackCompleted = new Set(this._completedByTrack.get(track.id) ?? []);
     trackCompleted.add(this.keyOf(challenge));
-    const newMap = new Map(this.completedByTrack);
+    const newMap = new Map(this._completedByTrack);
     newMap.set(track.id, trackCompleted);
-    return new CourseProgress(newMap);
+    return new CourseProgressCore(newMap);
   }
 
   private keyOf(challenge: Challenge): string {
@@ -69,11 +77,39 @@ export class CourseProgress {
   }
 }
 
-export class TrackProgress {
-  constructor(
-    private readonly trackId: string,
-    private readonly completed: ReadonlySet<string>,
-  ) {}
+export class CourseProgress {
+  readonly #core: CourseProgressCore;
+
+  constructor(completedByTrack: ReadonlyMap<string, ReadonlySet<string>>) {
+    this.#core = new CourseProgressCore(completedByTrack);
+  }
+
+  isDone(challenge: Challenge): boolean {
+    return this.#core.isDone(challenge);
+  }
+
+  doneCount(): number {
+    return this.#core.doneCount();
+  }
+
+  forTrack(trackId: string): TrackProgress {
+    return this.#core.forTrack(trackId);
+  }
+
+  withPassed(challengeId: string): CourseProgress {
+    const newCore = this.#core.withPassed(challengeId);
+    return new CourseProgress(newCore.completedByTrack);
+  }
+}
+
+class TrackProgressCore {
+  private readonly trackId: string;
+  private readonly completed: ReadonlySet<string>;
+
+  constructor(trackId: string, completed: ReadonlySet<string>) {
+    this.trackId = trackId;
+    this.completed = completed;
+  }
 
   isDone(challenge: Challenge): boolean {
     return this.completed.has(CompletionKey.of(challenge, "javascript").value());
@@ -99,7 +135,34 @@ export class TrackProgress {
 
   total(): number {
     const track = TracksRegistry.INSTANCE.find(this.trackId);
-    return track ? new TrackChallenges(track).count() : 0;
+    if (!track) {
+      return 0;
+    }
+    return new TrackChallenges(track).count();
+  }
+}
+
+export class TrackProgress {
+  readonly #core: TrackProgressCore;
+
+  constructor(trackId: string, completed: ReadonlySet<string>) {
+    this.#core = new TrackProgressCore(trackId, completed);
+  }
+
+  isDone(challenge: Challenge): boolean {
+    return this.#core.isDone(challenge);
+  }
+
+  doneCount(): number {
+    return this.#core.doneCount();
+  }
+
+  next(): Challenge | undefined {
+    return this.#core.next();
+  }
+
+  total(): number {
+    return this.#core.total();
   }
 }
 

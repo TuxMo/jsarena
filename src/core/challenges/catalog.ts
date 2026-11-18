@@ -53,7 +53,11 @@ class ChallengeRegistry {
   private readonly challenges: Challenge[];
 
   private constructor() {
-    this.challenges = [
+    this.challenges = this.buildChallenges();
+  }
+
+  private buildChallenges(): Challenge[] {
+    return [
       new WanderingSkeleton().challenge(),
       new LexicalSpecter().challenge(),
       new GhostOfZero().challenge(),
@@ -139,10 +143,7 @@ export class Challenges {
       return undefined;
     }
     const variant = this.variantFor(challenge, language);
-    if (!variant) {
-      return undefined;
-    }
-    return { challenge, variant };
+    return variant ? { challenge, variant } : undefined;
   }
 
   static getLessonTrack(lessonId: string): Track | undefined {

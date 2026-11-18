@@ -1,6 +1,7 @@
 import { TrackChallenges } from "../../../core/challenges/track-catalog";
-import { TracksRegistry } from "../../../core/challenges/track-types";
+import { type Track, TracksRegistry } from "../../../core/challenges/track-types";
 import EN from "../../../core/ui/locale/en.json";
+import type { TrackProgress } from "./course-progress";
 import { LessonLink } from "./lesson-link";
 import { useCourseProgress } from "./use-course-progress";
 
@@ -10,15 +11,34 @@ export type LessonSidebarProps = {
   readonly passed?: boolean | undefined;
 };
 
-export function LessonSidebar({ currentId, trackId, passed = false }: LessonSidebarProps) {
-  const stored = useCourseProgress();
-  const track = TracksRegistry.INSTANCE.find(trackId);
-  if (!track) {
-    return null;
-  }
-  const trackChallenges = new TrackChallenges(track);
-  const progress = passed ? stored.withPassed(currentId) : stored;
-  const trackProgress = progress.forTrack(trackId);
+function getTrack(trackId: string) {
+  return TracksRegistry.INSTANCE.find(trackId);
+}
+
+function getTrackChallenges(track: Track) {
+  return new TrackChallenges(track);
+}
+
+function getProgress(
+  stored: ReturnType<typeof useCourseProgress>,
+  passed: boolean,
+  currentId: string,
+) {
+  return passed ? stored.withPassed(currentId) : stored;
+}
+
+function renderSidebar({
+  track,
+  trackProgress,
+  currentId,
+  trackId,
+}: {
+  track: Track;
+  trackProgress: TrackProgress;
+  currentId: string;
+  trackId: string;
+}) {
+  const trackChallenges = getTrackChallenges(track);
   const title = track.meta.title;
   return (
     <nav className="card lesson-nav" aria-label={EN.learn.lessons}>
@@ -37,4 +57,15 @@ export function LessonSidebar({ currentId, trackId, passed = false }: LessonSide
       </ol>
     </nav>
   );
+}
+
+export function LessonSidebar({ currentId, trackId, passed = false }: LessonSidebarProps) {
+  const stored = useCourseProgress();
+  const track = getTrack(trackId);
+  if (!track) {
+    return null;
+  }
+  const progress = getProgress(stored, passed, currentId);
+  const trackProgress = progress.forTrack(trackId);
+  return renderSidebar({ track, trackProgress, currentId, trackId });
 }

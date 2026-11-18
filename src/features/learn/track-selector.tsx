@@ -6,34 +6,25 @@ import { PageHeading } from "../../core/ui/page-header";
 import type { CourseProgress } from "./navigation/course-progress";
 import { useCourseProgress } from "./navigation/use-course-progress";
 
-export function TrackSelector() {
-  const progress = useCourseProgress();
-  return (
-    <section className="track-selector">
-      <PageHeading title={EN.learn.title} />
-      <p className="lede">{EN.learn.intro}</p>
-      <ol aria-label={EN.learn.tracks} className="track-list">
-        {TracksRegistry.INSTANCE.allTracks().map((track) => (
-          <li key={track.id}>
-            <TrackCard track={track} progress={progress} />
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-export function TrackCard({
-  track,
-  progress,
-}: {
-  readonly track: Track;
-  readonly progress: CourseProgress;
-}) {
+function getTrackCardData(track: Track, progress: CourseProgress) {
   const trackProgress = progress.forTrack(track.id);
   const done = trackProgress.doneCount();
   const total = track.count();
   const nextLesson = trackProgress.next();
+  return { done, total, nextLesson };
+}
+
+function renderTrackCard({
+  track,
+  done,
+  total,
+  nextLesson,
+}: {
+  track: Track;
+  done: number;
+  total: number;
+  nextLesson: { readonly title: string } | undefined;
+}) {
   return (
     <Link className="track-card" to={AppRoute.LEARN.learnTrack(track.id)}>
       <div className="track-icon" aria-hidden="true">
@@ -60,4 +51,32 @@ export function TrackCard({
       </div>
     </Link>
   );
+}
+
+export function TrackSelector() {
+  const progress = useCourseProgress();
+  return (
+    <section className="track-selector">
+      <PageHeading title={EN.learn.title} />
+      <p className="lede">{EN.learn.intro}</p>
+      <ol aria-label={EN.learn.tracks} className="track-list">
+        {TracksRegistry.INSTANCE.allTracks().map((track) => (
+          <li key={track.id}>
+            <TrackCard track={track} progress={progress} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function TrackCard({
+  track,
+  progress,
+}: {
+  readonly track: Track;
+  readonly progress: CourseProgress;
+}) {
+  const { done, total, nextLesson } = getTrackCardData(track, progress);
+  return renderTrackCard({ track, done, total, nextLesson });
 }

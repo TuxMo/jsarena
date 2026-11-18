@@ -13,10 +13,12 @@ class TrackIdResolver {
   }
 }
 
-export class CompletedLessons {
-  #store: LocalStore;
-  #chain: Chain;
-  #resolver: TrackIdResolver;
+class CompletedLessonsData {
+  readonly #store: LocalStore;
+  readonly #chain: Chain;
+  readonly #resolver: TrackIdResolver;
+  static readonly KEY = "progress";
+  static readonly SCHEMA_VERSION = ProgressSchema.CURRENT.version();
 
   constructor(store: LocalStore) {
     this.#store = store;
@@ -24,12 +26,9 @@ export class CompletedLessons {
     this.#resolver = new TrackIdResolver();
   }
 
-  static KEY = "progress";
-  static SCHEMA_VERSION = ProgressSchema.CURRENT.version();
-
   async read(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
-    const shape = new SchemaRecordShape(CompletedLessons.SCHEMA_VERSION);
-    const data = shape.field(await this.#store.read(CompletedLessons.KEY), "completed");
+    const shape = new SchemaRecordShape(CompletedLessonsData.SCHEMA_VERSION);
+    const data = shape.field(await this.#store.read(CompletedLessonsData.KEY), "completed");
     const trackMap = (data ?? {}) as TrackProgressMap;
     return this.buildTrackMap(trackMap);
   }
@@ -80,9 +79,33 @@ export class CompletedLessons {
     for (const [tid, set] of updated) {
       obj[tid] = [...set];
     }
-    return this.#store.write(CompletedLessons.KEY, {
-      schemaVersion: CompletedLessons.SCHEMA_VERSION,
+    return this.#store.write(CompletedLessonsData.KEY, {
+      schemaVersion: CompletedLessonsData.SCHEMA_VERSION,
       completed: obj,
     });
+  }
+}
+
+export class CompletedLessons {
+  readonly #data: CompletedLessonsData;
+
+  constructor(store: LocalStore) {
+    this.#data = new CompletedLessonsData(store);
+  }
+
+  async read(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
+    return this.#data.read();
+  }
+
+  async completedByTrack(): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
+    return this.#data.completedByTrack();
+  }
+
+  async adopt(keys: readonly string[]): Promise<boolean> {
+    return this.#data.adopt(keys);
+  }
+
+  async adoptForTrack(trackId: string, keys: readonly string[]): Promise<boolean> {
+    return this.#data.adoptForTrack(trackId, keys);
   }
 }

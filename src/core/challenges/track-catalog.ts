@@ -26,10 +26,15 @@ class TrackLessonData {
 }
 
 export class TrackCatalogBuilder {
+  private readonly data: TrackLessonData;
+
+  constructor() {
+    this.data = TrackLessonData.INSTANCE;
+  }
+
   build(): void {
-    const data = TrackLessonData.INSTANCE;
-    for (const meta of data.getMeta()) {
-      const lessonIds = data.getLessons()[meta.id] ?? [];
+    for (const meta of this.data.getMeta()) {
+      const lessonIds = this.data.getLessons()[meta.id] ?? [];
       const track = new Track(meta as TrackMeta, lessonIds);
       TracksRegistry.INSTANCE.register(track);
     }
@@ -122,10 +127,7 @@ export class TrackChallenges {
       return undefined;
     }
     const variant = this.variantFor(challenge, language);
-    if (!variant) {
-      return undefined;
-    }
-    return { challenge, variant, track: this.track };
+    return variant ? { challenge, variant, track: this.track } : undefined;
   }
 
   positionOf(challenge: Challenge): number {
@@ -151,4 +153,16 @@ export class TrackChallenges {
   }
 }
 
-new TrackCatalogBuilder().build();
+class TrackCatalogBootstrap {
+  private readonly builder: TrackCatalogBuilder;
+
+  constructor() {
+    this.builder = new TrackCatalogBuilder();
+  }
+
+  initialize(): void {
+    this.builder.build();
+  }
+}
+
+new TrackCatalogBootstrap().initialize();
