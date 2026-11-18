@@ -21,7 +21,9 @@ describe("PageRoutes", () => {
       { path: "/learn" },
     );
     await expect
-      .element(page.getByRole("link", { name: new RegExp(Challenges.ALL.all()[0].title) }).first())
+      .element(
+        page.getByRole("link", { name: new RegExp(Challenges.createAll().all()[0].title) }).first(),
+      )
       .toBeVisible();
   });
 });

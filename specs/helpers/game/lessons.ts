@@ -8,15 +8,19 @@ import { Language } from "@src/core/contracts/strategy";
 import { ReplayBuilder } from "@src/core/replay/record";
 import { specActor, specArena } from "./arena";
 
+function allChallenges(): Challenges {
+  return Challenges.createAll();
+}
+
 export function javascriptVariant(challenge: Challenge): LessonVariant {
-  const variant = Challenges.ALL.variantFor(challenge, Language.JAVASCRIPT.name);
+  const variant = allChallenges().variantFor(challenge, Language.JAVASCRIPT.name);
   if (variant === undefined) {
     throw new Error(`${challenge.id} has no JavaScript variant`);
   }
   return variant;
 }
 
-export function javascriptLesson(challenge: Challenge = Challenges.ALL.all()[0]): TrackLesson {
+export function javascriptLesson(challenge: Challenge = allChallenges().all()[0]): TrackLesson {
   const track = TracksRegistry.INSTANCE.getLessonTrack(challenge.id);
   if (!track) {
     throw new Error(`No track found for lesson ${challenge.id}`);
@@ -25,7 +29,9 @@ export function javascriptLesson(challenge: Challenge = Challenges.ALL.all()[0])
   return { challenge, variant, track };
 }
 
-export function javascriptTrackLesson(challenge: Challenge = Challenges.ALL.all()[0]): TrackLesson {
+export function javascriptTrackLesson(
+  challenge: Challenge = allChallenges().all()[0],
+): TrackLesson {
   return javascriptLesson(challenge);
 }
 

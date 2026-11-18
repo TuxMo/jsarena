@@ -4,8 +4,12 @@ import { TracksRegistry } from "@src/core/challenges/track-types";
 import { CourseProgress, TrackProgress } from "@src/features/learn/navigation/course-progress";
 import { describe, expect, it } from "vitest";
 
+function _allChallenges(): Challenges {
+  return Challenges.createAll();
+}
+
 function challengeAt(index: number) {
-  const challenge = Challenges.ALL.all()[index];
+  const challenge = Challenges.createAll().all()[index];
   if (challenge === undefined) {
     throw new Error(`No challenge at ${index}`);
   }
@@ -19,7 +23,14 @@ const makeKey = (challengeId: string) => `${challengeId}@1:javascript`;
 
 const FIRST_DONE = new Map<string, ReadonlySet<string>>([["js", new Set([makeKey(first.id)])]]);
 const ALL_JS_DONE = new Map<string, ReadonlySet<string>>([
-  ["js", new Set(Challenges.ALL.all().map((c) => makeKey(c.id)))],
+  [
+    "js",
+    new Set(
+      Challenges.createAll()
+        .all()
+        .map((c) => makeKey(c.id)),
+    ),
+  ],
 ]);
 
 describe("CourseProgress", () => {

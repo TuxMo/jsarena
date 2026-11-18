@@ -23,7 +23,7 @@ describe("useCourseProgress", () => {
 
   it("reads the completed lessons from the saved progress", async () => {
     const services = await specServices();
-    await services.progress.markCompleted(Challenges.ALL.all()[0], "javascript");
+    await services.progress.markCompleted(Challenges.createAll().all()[0], "javascript");
     await renderInApp(<Probe />, { services });
     await expect.element(page.getByText("done: 1")).toBeVisible();
   });

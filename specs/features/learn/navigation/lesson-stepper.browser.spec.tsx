@@ -13,17 +13,18 @@ const jsTrack = TracksRegistry.INSTANCE.find("js");
 if (!jsTrack) {
   throw new Error("js track not found");
 }
-const jsLessons = Challenges.ALL.all().filter((c) => jsTrack.hasLesson(c.id));
+const allChallenges = Challenges.createAll()
+  .all()
+  .filter((c) => jsTrack.hasLesson(c.id));
 
 function challengeAt(index: number) {
-  const challenge = jsLessons[index];
+  const challenge = allChallenges[index];
   if (challenge === undefined) {
     throw new Error(`No lesson at ${index}`);
   }
   return challenge;
 }
 
-const allChallenges = jsLessons;
 const first = challengeAt(0);
 const second = challengeAt(1);
 const third = challengeAt(2);

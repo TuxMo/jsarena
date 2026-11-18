@@ -12,6 +12,6 @@ export class BattleLocation {
   }
 
   fromLesson(): Challenge | undefined {
-    return Challenges.ALL.find(this.params.get(RouteParameter.FROM.name) ?? "");
+    return Challenges.createAll().find(this.params.get(RouteParameter.FROM.name) ?? "");
   }
 }

@@ -49,52 +49,109 @@ import type { Challenge, LessonVariant } from "./types";
 export type Lesson = { readonly challenge: Challenge; readonly variant: LessonVariant };
 export type ChallengeList = readonly [Challenge, ...Challenge[]];
 
-class ChallengeRegistry {
-  private readonly challenges: Challenge[];
+class ChallengeWing {
+  readonly challenges: Challenge[];
 
-  private constructor() {
-    this.challenges = this.buildChallenges();
+  constructor(challenges: Challenge[]) {
+    this.challenges = challenges;
   }
 
-  private buildChallenges(): Challenge[] {
-    return [
+  static create(challenges: Challenge[]): ChallengeWing {
+    return new ChallengeWing(challenges);
+  }
+
+  get all(): Challenge[] {
+    return this.challenges;
+  }
+}
+
+class ChallengeWingBuilder {
+  private constructor() {}
+
+  static buildCrypt(): ChallengeWing {
+    return ChallengeWing.create([
       new WanderingSkeleton().challenge(),
       new LexicalSpecter().challenge(),
       new GhostOfZero().challenge(),
       new AbyssStalker().challenge(),
       new SlipperySlime().challenge(),
+    ]);
+  }
+
+  static buildLab(): ChallengeWing {
+    return ChallengeWing.create([
       new StringySpider().challenge(),
       new NanBanshee().challenge(),
       new LooseMummy().challenge(),
       new HalfHeartedHomunculus().challenge(),
+    ]);
+  }
+
+  static buildLibrary(): ChallengeWing {
+    return ChallengeWing.create([
       new AlphabeticGhoul().challenge(),
+      new AmnesiacApparition().challenge(),
       new ConfusedCollector().challenge(),
       new MutatingMimic().challenge(),
-      new AmnesiacApparition().challenge(),
+    ]);
+  }
+
+  static buildBallroom(): ChallengeWing {
+    return ChallengeWing.create([
       new DeMorgansPoltergeist().challenge(),
       new EndlessPatrol().challenge(),
       new ResettingReplicant().challenge(),
       new LeakyLich().challenge(),
+    ]);
+  }
+
+  static buildColosseum(): ChallengeWing {
+    return ChallengeWing.create([
       new BlindHunter().challenge(),
       new DiagonalDrifter().challenge(),
       new RecklessBerserker().challenge(),
       new WallBumper().challenge(),
+    ]);
+  }
+
+  static buildBinding(): ChallengeWing {
+    return ChallengeWing.create([
       new ThisBindingPhantom().challenge(),
       new PrototypeWraith().challenge(),
+    ]);
+  }
+
+  static buildGraph(): ChallengeWing {
+    return ChallengeWing.create([
       new BfsBanshee().challenge(),
       new DijkstraPhantom().challenge(),
       new AStarWraith().challenge(),
+    ]);
+  }
+
+  static buildSearch(): ChallengeWing {
+    return ChallengeWing.create([
       new MultiGoalRevenant().challenge(),
       new MinimaxImp().challenge(),
       new AlphaBetaShade().challenge(),
       new ExpectimaxPhantom().challenge(),
       new MemoizedWraith().challenge(),
       new MctsLich().challenge(),
+    ]);
+  }
+
+  static buildArchitecture(): ChallengeWing {
+    return ChallengeWing.create([
       new StatefulSpecter().challenge(),
       new ModularWraith().challenge(),
       new ConfigurablePhantom().challenge(),
       new ObservableRevenant().challenge(),
       new ProfilingBanshee().challenge(),
+    ]);
+  }
+
+  static buildTournament(): ChallengeWing {
+    return ChallengeWing.create([
       new LearningShade().challenge(),
       new MemoryPhantom().challenge(),
       new CounterPickWraith().challenge(),
@@ -102,14 +159,55 @@ class ChallengeRegistry {
       new EndgameTablebaseLich().challenge(),
       new TimeManagerShade().challenge(),
       new TournamentPhantom().challenge(),
+    ]);
+  }
+}
+
+class ChallengeCatalog {
+  private readonly wings: ChallengeWing[];
+
+  private constructor() {
+    this.wings = [
+      ChallengeWingBuilder.buildCrypt(),
+      ChallengeWingBuilder.buildLab(),
+      ChallengeWingBuilder.buildLibrary(),
+      ChallengeWingBuilder.buildBallroom(),
+      ChallengeWingBuilder.buildColosseum(),
+      ChallengeWingBuilder.buildBinding(),
+      ChallengeWingBuilder.buildGraph(),
+      ChallengeWingBuilder.buildSearch(),
+      ChallengeWingBuilder.buildArchitecture(),
+      ChallengeWingBuilder.buildTournament(),
     ];
   }
 
-  static readonly INSTANCE = new ChallengeRegistry();
+  all(): ChallengeList {
+    const result: Challenge[] = [];
+    for (const wing of this.wings) {
+      result.push(...wing.all);
+    }
+    return result as unknown as ChallengeList;
+  }
+
+  static readonly INSTANCE = new ChallengeCatalog();
+}
+
+class ChallengeRegistry {
+  private readonly catalog: ChallengeCatalog;
+
+  private constructor() {
+    this.catalog = ChallengeCatalog.INSTANCE;
+  }
 
   all(): ChallengeList {
-    return this.challenges as unknown as ChallengeList;
+    return this.catalog.all();
   }
+
+  static readonly INSTANCE = new ChallengeRegistry();
+}
+
+function _allChallenges(): Challenges {
+  return Challenges.createAll();
 }
 
 export class Challenges {
@@ -119,9 +217,11 @@ export class Challenges {
     this.members = members ?? ChallengeRegistry.INSTANCE.all();
   }
 
-  static readonly ALL = new Challenges();
+  static createAll(): Challenges {
+    return new Challenges();
+  }
 
-  static of(challenges: readonly Challenge[]): Challenges {
+  static from(challenges: readonly Challenge[]): Challenges {
     return new Challenges(challenges as ChallengeList);
   }
 
@@ -146,7 +246,8 @@ export class Challenges {
     return variant ? { challenge, variant } : undefined;
   }
 
-  static getLessonTrack(lessonId: string): Track | undefined {
-    return TracksRegistry.INSTANCE.getLessonTrack(lessonId);
+  getLessonTrack(lessonId: string): Track | undefined {
+    const registry = TracksRegistry.INSTANCE;
+    return registry.getLessonTrack(lessonId);
   }
 }

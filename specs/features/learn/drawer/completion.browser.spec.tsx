@@ -12,7 +12,7 @@ afterEach(async () => {
   disposeServices();
 });
 
-const all = Challenges.ALL.all();
+const all = Challenges.createAll().all();
 const first = all[0];
 const second = all[1];
 const last = all[all.length - 1];

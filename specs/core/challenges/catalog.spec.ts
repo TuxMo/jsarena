@@ -20,6 +20,10 @@ function evaluate(challenge: Challenge, variant: LessonVariant, source: string) 
   ).run();
 }
 
+function allChallenges(): Challenges {
+  return Challenges.createAll();
+}
+
 const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "wandering-skeleton": "stepped-on-trap",
   "lexical-specter": "out-of-rounds",
@@ -67,15 +71,21 @@ const EXPECTED_STARTER_FAILURES: Readonly<Record<string, string>> = {
   "tournament-phantom": "out-of-rounds",
 };
 
-const VARIANTS = Challenges.ALL.all().flatMap((challenge) =>
-  challenge.variants.map(
-    (variant) => [`${challenge.id} in ${variant.language}`, challenge, variant] as const,
-  ),
-);
+const VARIANTS = allChallenges()
+  .all()
+  .flatMap((challenge) =>
+    challenge.variants.map(
+      (variant) => [`${challenge.id} in ${variant.language}`, challenge, variant] as const,
+    ),
+  );
 
 describe("challenge catalog", () => {
   it("offers forty-four lessons in order across five wings", () => {
-    expect(Challenges.ALL.all().map((challenge) => challenge.id)).toEqual([
+    expect(
+      allChallenges()
+        .all()
+        .map((challenge) => challenge.id),
+    ).toEqual([
       "wandering-skeleton",
       "lexical-specter",
       "ghost-of-zero",
@@ -86,9 +96,9 @@ describe("challenge catalog", () => {
       "loose-mummy",
       "half-hearted-homunculus",
       "alphabetic-ghoul",
+      "amnesiac-apparition",
       "confused-collector",
       "mutating-mimic",
-      "amnesiac-apparition",
       "de-morgans-poltergeist",
       "endless-patrol",
       "resetting-replicant",
@@ -124,58 +134,70 @@ describe("challenge catalog", () => {
   });
 
   it("finds a lesson by ID", () => {
-    expect(Challenges.ALL.find("blind-hunter")?.title).toBe("The Blind Hunter");
+    expect(allChallenges().find("blind-hunter")?.title).toBe("The Blind Hunter");
   });
 
   it("finds nothing for an unknown ID", () => {
-    expect(Challenges.ALL.find("missing")).toBeUndefined();
+    expect(allChallenges().find("missing")).toBeUndefined();
   });
 
   it("finds a lesson's variant for a language", () => {
     expect(
-      Challenges.ALL.variantFor(Challenges.ALL.all()[0] as Challenge, "javascript")?.language,
+      allChallenges().variantFor(allChallenges().all()[0] as Challenge, "javascript")?.language,
     ).toBe("javascript");
   });
 
   it("finds no variant for a language the lesson has not been written in", () => {
     expect(
-      Challenges.ALL.variantFor(Challenges.ALL.all()[0] as Challenge, "python"),
+      allChallenges().variantFor(allChallenges().all()[0] as Challenge, "python"),
     ).toBeUndefined();
   });
 
   it("finds a lesson together with its variant for a language", () => {
-    const found = Challenges.ALL.lesson("endless-patrol", "javascript");
+    const found = allChallenges().lesson("endless-patrol", "javascript");
     expect([found?.challenge.id, found?.variant.language]).toEqual([
       "endless-patrol",
       "javascript",
     ]);
   });
   it("finds no lesson without an ID", () => {
-    expect(Challenges.ALL.lesson(undefined, "javascript")).toBeUndefined();
+    expect(allChallenges().lesson(undefined, "javascript")).toBeUndefined();
   });
   it("finds no lesson for an unknown ID", () => {
-    expect(Challenges.ALL.lesson("missing", "javascript")).toBeUndefined();
+    expect(allChallenges().lesson("missing", "javascript")).toBeUndefined();
   });
   it("finds no lesson that has not been written in the language", () => {
-    const javascriptOnly = Challenges.ALL.all()[0] as Challenge;
-    expect(Challenges.ALL.lesson(javascriptOnly.id, "python")).toBeUndefined();
+    const javascriptOnly = allChallenges().all()[0] as Challenge;
+    expect(allChallenges().lesson(javascriptOnly.id, "python")).toBeUndefined();
   });
   it("gives every lesson at least two fixtures, each with its own ID", () => {
     expect(
-      Challenges.ALL.all().map((challenge) => {
-        const ids = challenge.fixtures.map((fixture) => fixture.id);
-        return [challenge.id, ids.length >= 2, new Set(ids).size === ids.length];
-      }),
-    ).toEqual(Challenges.ALL.all().map((challenge) => [challenge.id, true, true]));
+      allChallenges()
+        .all()
+        .map((challenge) => {
+          const ids = challenge.fixtures.map((fixture) => fixture.id);
+          return [challenge.id, ids.length >= 2, new Set(ids).size === ids.length];
+        }),
+    ).toEqual(
+      allChallenges()
+        .all()
+        .map((challenge) => [challenge.id, true, true]),
+    );
   });
 
   it("never offers two variants of a lesson in the same language", () => {
     expect(
-      Challenges.ALL.all().map((challenge) => {
-        const languages = challenge.variants.map((variant) => variant.language);
-        return [challenge.id, new Set(languages).size === languages.length];
-      }),
-    ).toEqual(Challenges.ALL.all().map((challenge) => [challenge.id, true]));
+      allChallenges()
+        .all()
+        .map((challenge) => {
+          const languages = challenge.variants.map((variant) => variant.language);
+          return [challenge.id, new Set(languages).size === languages.length];
+        }),
+    ).toEqual(
+      allChallenges()
+        .all()
+        .map((challenge) => [challenge.id, true]),
+    );
   });
 });
 

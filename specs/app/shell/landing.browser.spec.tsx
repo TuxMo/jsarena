@@ -16,7 +16,7 @@ describe("Landing", () => {
     await renderInApp(<Landing />);
     await expect
       .element(page.getByRole("link", { name: "Start debugging" }))
-      .toHaveAttribute("href", `/learn/${Challenges.ALL.all()[0].id}`);
+      .toHaveAttribute("href", `/learn/${Challenges.createAll().all()[0].id}`);
   });
 
   it("offers the Monster Pit and the gallery", async () => {

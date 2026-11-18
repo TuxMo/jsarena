@@ -16,7 +16,8 @@ const jsTrack = TracksRegistry.INSTANCE.find("js");
 if (!jsTrack) {
   throw new Error("js track not found");
 }
-const jsLessons = Challenges.ALL.all().filter((c) => jsTrack.hasLesson(c.id));
+const allChallenges = Challenges.createAll().all();
+const jsLessons = allChallenges.filter((c) => jsTrack.hasLesson(c.id));
 const firstLesson = jsLessons[0];
 if (!firstLesson) {
   throw new Error("No first lesson");

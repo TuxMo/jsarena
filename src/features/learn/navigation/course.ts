@@ -1,7 +1,7 @@
 import { Challenges } from "../../../core/challenges/catalog";
 import type { Challenge } from "../../../core/challenges/types";
 export class Course {
-  static readonly STANDARD = new Course(Challenges.ALL);
+  static readonly STANDARD = new Course(Challenges.createAll());
   private constructor(private readonly challenges: Challenges) {}
   private all(): readonly Challenge[] {
     return this.challenges.all();
