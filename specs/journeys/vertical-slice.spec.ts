@@ -85,6 +85,7 @@ test.describe
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "Learn" })
         .click();
+      await page.getByRole("link", { name: /JavaScript/ }).click();
       await expect(
         page.getByRole("link", { name: /The Wandering Skeleton.*Completed/ }),
       ).toBeVisible();

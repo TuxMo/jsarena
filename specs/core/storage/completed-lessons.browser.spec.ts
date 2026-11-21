@@ -1,5 +1,6 @@
 import { CompletedLessons } from "@src/core/storage/completed-lessons";
 import { LocalStore } from "@src/core/storage/local-store";
+import { ProgressSchema } from "@src/core/versions/progress-entry";
 import { describe, expect, it } from "vitest";
 
 async function completedLessons() {
@@ -29,5 +30,21 @@ describe("CompletedLessons", () => {
     const { completed, store } = await completedLessons();
     await store.write("progress", { schemaVersion: 2, completed: [7] });
     expect((await completed.read()).size).toBe(0);
+  });
+
+  it("keeps only text completion keys from each track", async () => {
+    const { completed, store } = await completedLessons();
+    await store.write("progress", {
+      schemaVersion: ProgressSchema.CURRENT.version(),
+      completed: { js: ["wandering-skeleton@1:javascript", 7], algo: null },
+    });
+    expect([...(await completed.read())]).toEqual(["wandering-skeleton@1:javascript"]);
+  });
+
+  it("groups adopted completion keys by their lesson track", async () => {
+    const { completed } = await completedLessons();
+    await completed.adopt(["wandering-skeleton@1:javascript", "blind-hunter@1:javascript"]);
+    const tracks = await completed.completedByTrack();
+    expect([...tracks.keys()].sort()).toEqual(["algo", "js"]);
   });
 });

@@ -34,18 +34,6 @@ const ALL_JS_DONE = new Map<string, ReadonlySet<string>>([
 ]);
 
 describe("CourseProgress", () => {
-  it("knows which lessons are completed in the player's language", () => {
-    const progress = new CourseProgress(FIRST_DONE);
-    expect([progress.isDone(first), progress.isDone(second)]).toEqual([true, false]);
-  });
-
-  it("does not count a lesson completed only in another language", () => {
-    const progress = new CourseProgress(
-      new Map([["js", new Set(["wandering-skeleton@1:python"])]]),
-    );
-    expect(progress.isDone(first)).toBe(false);
-  });
-
   it("counts the completed lessons across all tracks", () => {
     expect(new CourseProgress(FIRST_DONE).doneCount()).toBe(1);
   });
@@ -63,7 +51,14 @@ describe("CourseProgress", () => {
   });
 
   it("counts a lesson that just passed as completed", () => {
-    expect(new CourseProgress(new Map()).withPassed(first.id).isDone(first)).toBe(true);
+    expect(new CourseProgress(new Map()).withPassed(first.id).forTrack("js").isDone(first)).toBe(
+      true,
+    );
+  });
+
+  it("ignores a passed challenge that belongs to no track", () => {
+    const progress = new CourseProgress(FIRST_DONE);
+    expect(progress.withPassed("outside-track")).toBe(progress);
   });
 });
 
@@ -97,5 +92,12 @@ describe("TrackProgress", () => {
       throw new Error("js track not found");
     }
     expect(new TrackProgress("js", new Set()).total()).toBe(new TrackChallenges(jsTrack).count());
+  });
+
+  it("has no lessons for an unknown track", () => {
+    const progress = new TrackProgress("missing", new Set());
+    expect(progress.total()).toBe(0);
+    expect(progress.next()).toBeUndefined();
+    expect(progress.doneCount()).toBe(0);
   });
 });

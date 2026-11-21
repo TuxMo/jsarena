@@ -6,7 +6,7 @@ import type { Challenge } from "../../core/challenges/types";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
 import { Template } from "../../core/ui/text/template";
-import type { TrackProgress } from "./navigation/course-progress";
+import type { CourseProgress, TrackProgress } from "./navigation/course-progress";
 import { useCourseProgress } from "./navigation/use-course-progress";
 
 export type TileProps = {
@@ -16,43 +16,141 @@ export type TileProps = {
   readonly next: boolean;
 };
 
-function getTrack(trackId: string) {
-  return TracksRegistry.INSTANCE.find(trackId);
+class LessonListData {
+  private readonly trackId: string;
+  private readonly courseProgress: CourseProgress;
+
+  constructor(trackId: string, courseProgress: CourseProgress) {
+    this.trackId = trackId;
+    this.courseProgress = courseProgress;
+  }
+
+  track(): Track | undefined {
+    const registry = TracksRegistry.INSTANCE;
+    return registry.find(this.trackId);
+  }
+
+  challenges(track: Track): TrackChallenges {
+    return new TrackChallenges(track);
+  }
+
+  progress(): TrackProgress {
+    return this.courseProgress.forTrack(this.trackId);
+  }
 }
 
-function getTrackChallenges(track: Track) {
-  return new TrackChallenges(track);
+class TrackHeaderData {
+  private readonly track: Track;
+  private readonly progress: TrackProgress;
+
+  constructor(track: Track, progress: TrackProgress) {
+    this.track = track;
+    this.progress = progress;
+  }
+
+  next(): Challenge | undefined {
+    return this.progress.next();
+  }
+
+  count(total: number): string {
+    return new Template(EN.learn.courseProgress).fill({ done: this.progress.doneCount(), total });
+  }
+
+  nextPath(next: Challenge): string {
+    return AppRoute.LEARN.learnLesson(this.track.id, next.id);
+  }
+
+  title(): string {
+    const metadata = this.track.meta;
+    return metadata.title;
+  }
+
+  description(): string {
+    const metadata = this.track.meta;
+    return metadata.description;
+  }
 }
 
-function getTrackProgress(progress: ReturnType<typeof useCourseProgress>, trackId: string) {
-  return progress.forTrack(trackId);
+export function LessonList({ trackId }: { readonly trackId: string }) {
+  const progress = useCourseProgress();
+  return <LessonListContent trackId={trackId} progress={progress} />;
 }
 
-function renderTrackHeader({
+export function LessonListContent({
+  trackId,
+  progress,
+}: {
+  readonly trackId: string;
+  readonly progress: CourseProgress;
+}) {
+  const data = new LessonListData(trackId, progress);
+  return <LessonListDataView data={data} />;
+}
+
+export function LessonListDataView({ data }: { readonly data: LessonListData }) {
+  const track = data.track();
+  if (!track) {
+    return null;
+  }
+  return (
+    <LessonListView track={track} progress={data.progress()} challenges={data.challenges(track)} />
+  );
+}
+
+export function LessonListView({
+  track,
+  progress,
+  challenges,
+}: {
+  readonly track: Track;
+  readonly progress: TrackProgress;
+  readonly challenges: TrackChallenges;
+}) {
+  const next = progress.next();
+  const lessons = challenges.all();
+  return (
+    <section className="lesson-list">
+      <TrackHeader track={track} progress={progress} trackChallenges={challenges} />
+      <ol aria-label={EN.learn.lessons}>
+        {lessons.map((challenge, index) => (
+          <li key={challenge.id}>
+            <LessonTile
+              trackId={track.id}
+              challenge={challenge}
+              position={index + 1}
+              done={progress.isDone(challenge)}
+              next={challenge === next}
+            />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function TrackHeader({
   track,
   progress,
   trackChallenges,
 }: {
-  track: Track;
-  progress: TrackProgress;
-  trackChallenges: TrackChallenges;
+  readonly track: Track;
+  readonly progress: TrackProgress;
+  readonly trackChallenges: TrackChallenges;
 }) {
-  const next = progress.next();
+  const data = new TrackHeaderData(track, progress);
+  const next = data.next();
   const total = trackChallenges.count();
-  const count = new Template(EN.learn.courseProgress).fill({
-    done: progress.doneCount(),
-    total,
-  });
+  const count = data.count(total);
   return (
     <header className="card course-header">
       <Link className="back-to-tracks" to={AppRoute.LEARN.path()}>
         ← {EN.learn.tracks}
       </Link>
       <div className="track-header-content">
-        <PageHeading title={track.meta.title} />
-        <p className="lede">{track.meta.description}</p>
-        {next !== undefined && (
-          <Link className="call-to-action" to={AppRoute.LEARN.learnLesson(track.id, next.id)}>
+        <PageHeading title={data.title()} />
+        <p className="lede">{data.description()}</p>
+        {next && (
+          <Link className="call-to-action" to={data.nextPath(next)}>
             {new Template(EN.learn.continue).fill({ title: next.title })}
           </Link>
         )}
@@ -63,7 +161,7 @@ function renderTrackHeader({
   );
 }
 
-function renderLessonTile({
+export function LessonTile({
   trackId,
   challenge,
   position,
@@ -72,53 +170,13 @@ function renderLessonTile({
 }: TileProps & { readonly trackId: string }) {
   const label = new Template(EN.learn.numbered).fill({ position, title: challenge.title });
   const className = next ? "lesson-card next" : "lesson-card";
+  const path = AppRoute.LEARN.learnLesson(trackId, challenge.id);
   return (
-    <Link className={className} to={AppRoute.LEARN.learnLesson(trackId, challenge.id)}>
+    <Link className={className} to={path}>
       <strong>{label}</strong>
       <span>{challenge.concept}</span>
       {done && <span className="badge done">{EN.learn.completed}</span>}
       {next && <span className="badge next">{EN.learn.nextUp}</span>}
     </Link>
   );
-}
-
-export function LessonList({ trackId }: { readonly trackId: string }) {
-  const progress = useCourseProgress();
-  const track = getTrack(trackId);
-  if (!track) {
-    return null;
-  }
-  const trackChallenges = getTrackChallenges(track);
-  const trackProgress = getTrackProgress(progress, trackId);
-  const next = trackProgress.next();
-  return (
-    <section className="lesson-list">
-      <TrackHeader track={track} progress={trackProgress} trackChallenges={trackChallenges} />
-      <ol aria-label={EN.learn.lessons}>
-        {trackChallenges.all().map((challenge, index) => (
-          <li key={challenge.id}>
-            <LessonTile
-              trackId={trackId}
-              challenge={challenge}
-              position={index + 1}
-              done={trackProgress.isDone(challenge)}
-              next={challenge === next}
-            />
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-export function TrackHeader(props: {
-  readonly track: Track;
-  readonly progress: TrackProgress;
-  readonly trackChallenges: TrackChallenges;
-}) {
-  return renderTrackHeader(props);
-}
-
-export function LessonTile(props: TileProps & { readonly trackId: string }) {
-  return renderLessonTile(props);
 }

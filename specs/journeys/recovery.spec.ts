@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("an endless loop freezes only the monster, explains itself, and the page keeps working", async ({
   page,
 }) => {
-  await page.goto("/learn/endless-patrol");
+  await page.goto("/learn/algo/endless-patrol");
   await page.getByRole("button", { name: "Run" }).click();
 
   const alert = page.getByRole("alert");

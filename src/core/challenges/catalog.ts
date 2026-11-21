@@ -43,7 +43,6 @@ import { MemoryPhantom } from "./lessons/tournament/memory-phantom";
 import { OpeningBookPhantom } from "./lessons/tournament/opening-book-phantom";
 import { TimeManagerShade } from "./lessons/tournament/time-manager-shade";
 import { TournamentPhantom } from "./lessons/tournament/tournament-phantom";
-import { type Track, TracksRegistry } from "./track-types";
 import type { Challenge, LessonVariant } from "./types";
 
 export type Lesson = { readonly challenge: Challenge; readonly variant: LessonVariant };
@@ -361,9 +360,5 @@ export class Challenges {
     }
     const v = this.variantFor(c, l);
     return v ? { challenge: c, variant: v } : undefined;
-  }
-
-  getLessonTrack(id: string): Track | undefined {
-    return TracksRegistry.getLessonTrack(id);
   }
 }

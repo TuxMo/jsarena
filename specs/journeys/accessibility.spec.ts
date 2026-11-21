@@ -78,14 +78,14 @@ function focusFinding(): string {
   return visible && ratio >= 3 ? "" : `${focused.tagName} "${label}" ratio ${ratio.toFixed(2)}`;
 }
 
-async function runLesson(page: Page, lesson: string) {
-  await page.goto(`/learn/${lesson}`);
+async function runLesson(page: Page, track: string, lesson: string) {
+  await page.goto(`/learn/${track}/${lesson}`);
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByText(/^Passed \d+ of \d+ checks\.$/)).toBeVisible(RUN);
 }
 
 async function keepSavesLocal(player: Player) {
-  const lesson = "/learn/blind-hunter";
+  const lesson = "/learn/algo/blind-hunter";
   await player.page.goto(lesson);
   await typeAtEnd(player.page, "// kept in this browser");
   await expect.poll(() => savedRecords(player.page)).toContain("// kept in this browser");
@@ -113,25 +113,25 @@ test.describe("automated accessibility scan", () => {
   });
 
   test("a lesson before it is run", async ({ page }) => {
-    await page.goto("/learn/wandering-skeleton");
+    await page.goto("/learn/js/wandering-skeleton");
     await expect(page.getByRole("textbox", { name: "Strategy code" })).toBeVisible();
     await scan(page, "lesson before run");
   });
 
   test("a lesson after a run, with the arena, results, and turn log", async ({ page }) => {
-    await runLesson(page, "wandering-skeleton");
+    await runLesson(page, "js", "wandering-skeleton");
     await page.getByRole("button", { name: "Next turn" }).click();
     await scan(page, "lesson after run");
   });
 
   test("a lesson whose strategy ran out of time, with the error panel", async ({ page }) => {
-    await runLesson(page, "endless-patrol");
+    await runLesson(page, "algo", "endless-patrol");
     await expect(page.getByRole("alert")).toBeVisible();
     await scan(page, "lesson with error panel");
   });
 
   test("a lesson with hints shown and the replace-code question open", async ({ page }) => {
-    await page.goto("/learn/wandering-skeleton");
+    await page.goto("/learn/js/wandering-skeleton");
     await page.getByRole("button", { name: "Hints", exact: true }).click();
     await page.getByRole("button", { name: "Show a hint" }).click();
     await page.getByRole("button", { name: "Show a hint" }).click();
@@ -142,7 +142,7 @@ test.describe("automated accessibility scan", () => {
   });
 
   test("the Player API panel when it is open", async ({ page }) => {
-    await page.goto("/learn/wandering-skeleton");
+    await page.goto("/learn/js/wandering-skeleton");
     await page.getByRole("button", { name: "Player API" }).click();
     await expect(page.getByRole("heading", { name: "What decide receives" })).toBeVisible();
     await scan(page, "player api panel");
@@ -219,10 +219,10 @@ test.describe("automated accessibility scan", () => {
 
     test("the import offer and the sync status states", async ({ browser }) => {
       const player = await openPlayer(browser);
-      await player.page.goto("/learn/blind-hunter");
+      await player.page.goto("/learn/algo/blind-hunter");
       await typeAtEnd(player.page, "// kept for the offer");
       await expect.poll(() => savedRecords(player.page)).toContain("// kept for the offer");
-      await signInAt(player, "/learn/blind-hunter");
+      await signInAt(player, "/learn/algo/blind-hunter");
       await expect(player.page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(player.page.getByText("Bring this browser's saves online?")).toBeVisible();
       await scan(player.page, "import offer");
@@ -398,7 +398,7 @@ test.describe("automated accessibility scan", () => {
     test.use({ viewport: { width: 375, height: 800 } });
 
     test("a lesson after a run, with the lesson list open", async ({ page }) => {
-      await runLesson(page, "wandering-skeleton");
+      await runLesson(page, "js", "wandering-skeleton");
       await expect(page.getByRole("region", { name: "Lesson arena" })).toBeVisible();
       await scan(page, "narrow lesson");
       await page.getByRole("button", { name: "Lessons", exact: true }).click();

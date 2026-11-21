@@ -1,56 +1,44 @@
 import { useParams } from "react-router";
 import { RouteParameter } from "../../app/routes/app-route";
 import { NotFound } from "../../app/shell/not-found";
-import { TrackChallenges } from "../../core/challenges/track-catalog";
-import { TracksRegistry } from "../../core/challenges/track-types";
+import { TrackChallenges, type TrackLesson } from "../../core/challenges/track-catalog";
+import { type Track, TracksRegistry } from "../../core/challenges/track-types";
 import { Language } from "../../core/contracts/strategy";
 import { LessonLoader } from "./lesson-loader";
 
-class LessonPageData {
-  readonly trackId: string;
-  readonly lessonId: string;
+class LessonSelection {
+  private readonly parameters: Record<string, string | undefined>;
 
-  constructor(params: Record<string, string | undefined>) {
-    this.trackId = params[RouteParameter.TRACK_ID.name] ?? "";
-    this.lessonId = params[RouteParameter.LESSON_ID.name] ?? "";
+  constructor(parameters: Record<string, string | undefined>) {
+    this.parameters = parameters;
   }
 
-  isValid(): boolean {
-    return this.trackId !== "" && this.lessonId !== "";
-  }
-}
-
-class LessonFinder {
-  readonly track: TrackChallenges;
-
-  constructor(trackId: string) {
-    const track = TracksRegistry.INSTANCE.find(trackId);
+  lesson(): TrackLesson | undefined {
+    const track = this.track();
     if (!track) {
-      throw new Error("Track not found");
+      return undefined;
     }
-    this.track = new TrackChallenges(track);
+    return new TrackChallenges(track).lesson(this.lessonId(), Language.JAVASCRIPT.name);
   }
 
-  find(lessonId: string, language: string) {
-    return this.track.lesson(lessonId, language);
+  private track(): Track | undefined {
+    const registry = TracksRegistry.INSTANCE;
+    return registry.find(this.trackId());
+  }
+
+  private trackId(): string {
+    return this.parameters[RouteParameter.TRACK_ID.name] ?? "";
+  }
+
+  private lessonId(): string {
+    return this.parameters[RouteParameter.LESSON_ID.name] ?? "";
   }
 }
 
 export function LessonPage() {
-  const params = useParams();
-  const data = new LessonPageData(params);
-  if (!data.isValid()) {
-    return <NotFound />;
-  }
-
-  try {
-    const finder = new LessonFinder(data.trackId);
-    const lesson = finder.find(data.lessonId, Language.JAVASCRIPT.name);
-    if (!lesson) {
-      return <NotFound />;
-    }
-    return <LessonLoader key={data.lessonId} lesson={lesson} />;
-  } catch {
-    return <NotFound />;
-  }
+  const selection = new LessonSelection(useParams());
+  const lesson = selection.lesson();
+  const challenge = lesson?.challenge;
+  const lessonId = challenge?.id;
+  return lesson && lessonId ? <LessonLoader key={lessonId} lesson={lesson} /> : <NotFound />;
 }

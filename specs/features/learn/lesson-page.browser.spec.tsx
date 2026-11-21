@@ -8,12 +8,14 @@ import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
 import type { Services } from "@src/app/services/services";
 import { WanderingSkeleton } from "@src/core/challenges/lessons/crypt/wandering-skeleton";
+import { TracksRegistry } from "@src/core/challenges/track-types";
 import { Language } from "@src/core/contracts/strategy";
 import { RuntimeRegistry } from "@src/core/sandbox/registry";
 import { SandboxClient } from "@src/core/sandbox/worker/client";
 import { SandboxTiming } from "@src/core/sandbox/worker/timing";
 import { LocalDraft } from "@src/core/storage/draft";
-import { MemoryRouter } from "react-router";
+import { LessonPage } from "@src/features/learn/lesson-page";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -37,8 +39,10 @@ const skeleton = javascriptVariant(wanderingSkeleton);
 
 async function openLesson(lessonId: string, services?: Services) {
   const ready = services ?? (await specServices());
+  const track = TracksRegistry.INSTANCE.getLessonTrack(lessonId);
+  const trackId = track?.id ?? "js";
   await render(
-    <MemoryRouter initialEntries={[`/learn/${lessonId}`]}>
+    <MemoryRouter initialEntries={[`/learn/${trackId}/${lessonId}`]}>
       <App services={ready} />
     </MemoryRouter>,
   );
@@ -118,8 +122,37 @@ describe("lesson layout", () => {
 
   it("explains an unknown lesson", async () => {
     await render(
-      <MemoryRouter initialEntries={["/learn/missing"]}>
+      <MemoryRouter initialEntries={["/learn/js/missing"]}>
         <App services={await specServices()} />
+      </MemoryRouter>,
+    );
+    await expect.element(page.getByRole("heading", { name: "This crypt is empty" })).toBeVisible();
+  });
+
+  it("explains an unknown track", async () => {
+    await render(
+      <MemoryRouter initialEntries={["/learn/missing/wandering-skeleton"]}>
+        <App services={await specServices()} />
+      </MemoryRouter>,
+    );
+    await expect.element(page.getByRole("heading", { name: "This crypt is empty" })).toBeVisible();
+  });
+
+  it("explains missing lesson route parameters", async () => {
+    await render(
+      <MemoryRouter>
+        <LessonPage />
+      </MemoryRouter>,
+    );
+    await expect.element(page.getByRole("heading", { name: "This crypt is empty" })).toBeVisible();
+  });
+
+  it("explains a track route without a lesson parameter", async () => {
+    await render(
+      <MemoryRouter initialEntries={["/learn/js"]}>
+        <Routes>
+          <Route path="/learn/:trackId" element={<LessonPage />} />
+        </Routes>
       </MemoryRouter>,
     );
     await expect.element(page.getByRole("heading", { name: "This crypt is empty" })).toBeVisible();
@@ -343,12 +376,12 @@ describe("fixture results", () => {
     await revealSolution();
     await userEvent.click(page.getByRole("button", { name: "Run" }));
     await expect
-      .element(page.getByRole("link", { name: "Next lesson: The Ghost of Zero" }), RUN_TIMEOUT)
+      .element(page.getByRole("link", { name: "Next lesson: The Lexical Specter" }), RUN_TIMEOUT)
       .toBeVisible();
   });
 
   it("does not offer a next lesson after the last one", async () => {
-    await openLesson("wall-bumper");
+    await openLesson("prototype-wraith");
     await revealSolution();
     await userEvent.click(page.getByRole("button", { name: "Run" }));
     await expect

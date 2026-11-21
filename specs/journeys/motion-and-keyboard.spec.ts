@@ -31,7 +31,7 @@ function occupiedShare(page: Page, column: number, row: number): Promise<number>
 }
 
 async function runLessonOne(page: Page, { autoplays }: { readonly autoplays: boolean }) {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible({
     timeout: 30_000,
@@ -82,7 +82,7 @@ test.describe("with full motion", () => {
 });
 
 test("the lesson can be played from the keyboard alone", async ({ page }) => {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   const editor = page.getByRole("textbox", { name: "Strategy code" });
   await editor.focus();
   await page.keyboard.press("Tab");
@@ -97,13 +97,13 @@ test("the lesson can be played from the keyboard alone", async ({ page }) => {
 });
 
 test("a keyboard user can skip straight to the page content", async ({ page }) => {
-  await page.goto("/learn");
-  await expect(page.getByRole("heading", { level: 1, name: "Haunted Runtime" })).toBeVisible();
+  await page.goto("/learn/js");
+  await expect(page.getByRole("heading", { level: 1, name: "JavaScript" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Continue: The Wandering Skeleton" })).toBeFocused();
+  await expect(page.getByRole("link", { name: /Tracks/ })).toBeFocused();
 });
 
 test("focus is always visible", async ({ page }) => {
@@ -118,7 +118,7 @@ test("focus is always visible", async ({ page }) => {
 });
 
 test("the code editor shows a focus ring that is not clipped", async ({ page }) => {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   await page.getByRole("textbox", { name: "Strategy code" }).focus();
   const ring = await page.locator(".code-editor").evaluate((editor) => {
     const style = getComputedStyle(editor);
@@ -142,7 +142,7 @@ async function leftOf(locator: Locator): Promise<number> {
 test("a wide screen puts the goal on top, the arena beside the code, then the controls", async ({
   page,
 }) => {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   const arena = page.getByRole("region", { name: "Lesson arena" });
   const code = page.getByRole("region", { name: "Your strategy" });
   const goal = await topOf(page, page.getByRole("region", { name: "Goal" }));
@@ -154,7 +154,7 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
 });
 
 test("the details below the controls show one tab at a time", async ({ page }) => {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   const reference = page.getByText(/^Each turn the arena calls decide\(state\) once/);
   await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
   await expect(page.getByText("No problems found.")).toBeHidden();
@@ -165,7 +165,7 @@ test("the details below the controls show one tab at a time", async ({ page }) =
 
 test("a narrow screen stacks the goal, the arena, the code and the controls", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   const tops = await Promise.all(
     [
       page.getByRole("region", { name: "Goal" }),
@@ -179,6 +179,6 @@ test("a narrow screen stacks the goal, the arena, the code and the controls", as
 
 test("a narrow screen keeps the run controls in reach while scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
 });

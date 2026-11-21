@@ -8,11 +8,11 @@ test("signing in returns to the same page and signing out keeps the browser as i
   baseURL,
 }) => {
   await chooseGoogleAccount(context, uniqueName("subject"), baseURL as string);
-  await page.goto("/learn/blind-hunter");
+  await page.goto("/learn/algo/blind-hunter");
   await typeAtEnd(page, "// kept through sign-in");
   await expect.poll(() => savedRecords(page)).toContain("// kept through sign-in");
   await signIn(page);
-  await expect(page).toHaveURL(/\/learn\/blind-hunter/);
+  await expect(page).toHaveURL(/\/learn\/algo\/blind-hunter/);
   await expect(page.getByText("No handle yet")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Sign in with Google" }).first()).toBeVisible();

@@ -35,7 +35,7 @@ describe("landing page", () => {
       .toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Start debugging" }))
-      .toHaveAttribute("href", "/learn/wandering-skeleton");
+      .toHaveAttribute("href", "/learn/js/wandering-skeleton");
     await expect
       .element(page.getByRole("link", { name: "Enter the Monster Pit" }))
       .toHaveAttribute("href", "/battle");
@@ -71,16 +71,16 @@ describe("navigation", () => {
 
 describe("lesson list", () => {
   it("lists lessons in order", async () => {
-    await visit("/learn");
+    await visit("/learn/js");
     const titles = page.getByRole("list", { name: "Lessons" }).getByRole("link");
     await expectText(titles.nth(0), /The Wandering Skeleton/);
-    await expectText(titles.nth(2), /The Abyss Stalker/);
+    await expectText(titles.nth(3), /The Abyss Stalker/);
   });
 
   it("marks completed lessons in words", async () => {
     const services = await specServices();
     await services.progress.markCompleted({ id: "endless-patrol", version: 1 }, "javascript");
-    await visit("/learn", services);
+    await visit("/learn/algo", services);
     await expect
       .element(page.getByRole("link", { name: /The Endless Patrol.*Completed/ }))
       .toBeVisible();
@@ -115,7 +115,7 @@ describe("without local storage", () => {
 
   it("keeps a lesson playable with the code in the editor", async () => {
     const services = await new ServiceComposer({ indexedDB: undefined }).compose();
-    await visit("/learn/wandering-skeleton", services);
+    await visit("/learn/js/wandering-skeleton", services);
     await expectText(
       page.getByRole("textbox", { name: "Strategy code" }),
       /return cell !== "wall";/,

@@ -10,7 +10,7 @@ const PUBLIC_CALLS = [
 
 test("playing without an account makes no request that needs a session", async ({ page }) => {
   const calls = recordApiCalls(page);
-  await page.goto("/learn/blind-hunter");
+  await page.goto("/learn/algo/blind-hunter");
   await typeAtEnd(page, "// anonymous edit");
   await page.goto("/battle");
   await page.getByRole("button", { name: "Run" }).first().click();

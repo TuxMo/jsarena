@@ -18,6 +18,7 @@ export class AppRoute {
   static readonly GALLERY = new AppRoute("/gallery");
   static readonly LEADERBOARD = new AppRoute("/leaderboard");
   static readonly ANY = new AppRoute("*");
+  private static readonly INTRO_TRACK = "js";
   private static readonly INTRO_LESSON = "wandering-skeleton";
   private constructor(private readonly text: string) {}
   path(): string {
@@ -39,6 +40,6 @@ export class AppRoute {
     return `${this.learnTrack(trackId)}/${lessonId}`;
   }
   intro(): string {
-    return this.child(AppRoute.INTRO_LESSON);
+    return this.learnLesson(AppRoute.INTRO_TRACK, AppRoute.INTRO_LESSON);
   }
 }

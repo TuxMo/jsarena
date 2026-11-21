@@ -84,4 +84,9 @@ describe("LessonSidebar", () => {
     await renderInApp(<LessonSidebar currentId={second.id} trackId="js" />, { services });
     await expect.element(page.getByText("Completed")).not.toBeInTheDocument();
   });
+
+  it("renders no lesson navigation for an unknown track", async () => {
+    await renderInApp(<LessonSidebar currentId={first.id} trackId="missing" />);
+    await expect.element(page.getByRole("navigation", { name: "Lessons" })).not.toBeInTheDocument();
+  });
 });

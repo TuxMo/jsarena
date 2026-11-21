@@ -1,5 +1,6 @@
 import { DraftSchema } from "@src/core/storage/draft";
 import { DraftKey } from "@src/core/versions/draft-key";
+import { ProgressSchema } from "@src/core/versions/progress-entry";
 import { ProgressKey } from "@src/core/versions/progress-key";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -17,7 +18,12 @@ import {
 
 const send = syncApi();
 const DRAFT = { schemaVersion: DraftSchema.CURRENT.version(), versionIds: [], forkSource: null };
-const PROGRESS = { schemaVersion: 2, payload: {}, savedAt: 1, contentHash: HASH };
+const PROGRESS = {
+  schemaVersion: ProgressSchema.CURRENT.version(),
+  payload: {},
+  savedAt: 1,
+  contentHash: HASH,
+};
 const DRAFT_PATH = `/api/drafts/${DraftKey.battle("d").value()}`;
 const PROGRESS_PATH = `/api/progress/${ProgressKey.of({ id: "l", version: 1 }).value()}`;
 

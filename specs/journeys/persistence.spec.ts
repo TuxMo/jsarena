@@ -38,7 +38,7 @@ async function typeAtEnd(page: Page, text: string): Promise<void> {
 test("deep links to both modes load directly", async ({ page }) => {
   for (const [path, heading] of [
     ["/learn", "Haunted Runtime"],
-    ["/learn/blind-hunter", "The Blind Hunter"],
+    ["/learn/algo/blind-hunter", "The Blind Hunter"],
     ["/battle", "Monster Pit"],
     ["/monsters", "Monster gallery"],
   ] as const) {
@@ -48,7 +48,7 @@ test("deep links to both modes load directly", async ({ page }) => {
 });
 
 test("a lesson draft survives a page reload", async ({ page }) => {
-  await page.goto("/learn/blind-hunter");
+  await page.goto("/learn/algo/blind-hunter");
   await typeAtEnd(page, "// kept across reloads");
   await expect.poll(() => storedRecords(page), POLL).toContain("// kept across reloads");
   await page.reload();
@@ -58,7 +58,7 @@ test("a lesson draft survives a page reload", async ({ page }) => {
 });
 
 test("battle edits made after Try in Battle survive a reload", async ({ page }) => {
-  await page.goto("/learn/wandering-skeleton");
+  await page.goto("/learn/js/wandering-skeleton");
   await page.getByRole("button", { name: "Try in Battle" }).first().click();
   await expect(page).toHaveURL(/\/battle\?draft=[0-9a-f-]+&from=wandering-skeleton$/);
   await typeAtEnd(page, "// my battle tweak");

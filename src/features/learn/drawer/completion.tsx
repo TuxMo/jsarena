@@ -7,6 +7,28 @@ import { Template } from "../../../core/ui/text/template";
 
 export type CompletionProps = { readonly lesson: TrackLesson; readonly onBattle: () => void };
 
+class CompletionNavigation {
+  private readonly lesson: TrackLesson;
+
+  constructor(lesson: TrackLesson) {
+    this.lesson = lesson;
+  }
+
+  link(): string | undefined {
+    const { challenge, track } = this.lesson;
+    const nextId = track.lessonAt(track.positionOf(challenge.id) + 1);
+    return nextId ? AppRoute.LEARN.learnLesson(track.id, nextId) : undefined;
+  }
+
+  title(): string | undefined {
+    const { challenge, track } = this.lesson;
+    const nextId = track.lessonAt(track.positionOf(challenge.id) + 1);
+    const challenges = new TrackChallenges(track);
+    const next = nextId ? challenges.find(nextId) : undefined;
+    return next?.title;
+  }
+}
+
 export class CompletionView {
   private readonly lesson: TrackLesson;
   private readonly onBattle: () => void;
@@ -17,12 +39,10 @@ export class CompletionView {
   }
 
   render() {
-    const { challenge, variant, track } = this.lesson;
-    const trackChallenges = new TrackChallenges(track);
-    const pos = track.positionOf(challenge.id);
-    const nextId = track.lessonAt(pos + 1);
-    const nextLink = nextId ? AppRoute.LEARN.learnLesson(track.id, nextId) : null;
-    const nextTitle = nextId ? trackChallenges.find(nextId)?.title : "";
+    const { variant } = this.lesson;
+    const navigation = new CompletionNavigation(this.lesson);
+    const nextLink = navigation.link();
+    const nextTitle = navigation.title();
     return (
       <section className="completion">
         <h2>{EN.learn.complete}</h2>
@@ -43,5 +63,5 @@ export class CompletionView {
 }
 
 export function Completion(props: CompletionProps) {
-  return new CompletionView(props).render();
+  return <>{new CompletionView(props).render()}</>;
 }

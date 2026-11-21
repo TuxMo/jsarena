@@ -43,17 +43,11 @@ export class Track {
   }
 }
 
-export class TracksRegistry {
+class TracksRegistryInstance {
   private readonly all: Track[] = [];
 
-  static readonly INSTANCE = new TracksRegistry();
-
-  private constructor() {}
-
-  register(track: Track): void {
-    if (!this.all.some((t) => t.id === track.id)) {
-      this.all.push(track);
-    }
+  add(track: Track): void {
+    this.all.push(track);
     this.all.sort((a, b) => a.order - b.order);
   }
 
@@ -65,11 +59,44 @@ export class TracksRegistry {
     return this.all.find((t) => t.hasLesson(lessonId));
   }
 
-  static getLessonTrack(lessonId: string): Track | undefined {
-    return TracksRegistry.INSTANCE.getLessonTrack(lessonId);
-  }
-
   allTracks(): readonly Track[] {
     return this.all;
   }
 }
+
+export class TracksRegistry {
+  private readonly instance: TracksRegistryInstance;
+  static readonly INSTANCE = new TracksRegistry();
+
+  private constructor() {
+    this.instance = new TracksRegistryInstance();
+    this.registerTracks();
+  }
+
+  private registerTracks(): void {
+    for (const metadata of trackMetadata.tracks) {
+      this.instance.add(this.trackFrom(metadata));
+    }
+  }
+
+  private trackFrom(metadata: (typeof trackMetadata.tracks)[number]): Track {
+    const lessons: TrackLessons = trackLessons.trackLessons;
+    const difficulty = metadata.difficulty as TrackMeta["difficulty"];
+    return new Track({ ...metadata, difficulty }, lessons[metadata.id] as readonly string[]);
+  }
+
+  find(id: string): Track | undefined {
+    return this.instance.find(id);
+  }
+
+  getLessonTrack(lessonId: string): Track | undefined {
+    return this.instance.getLessonTrack(lessonId);
+  }
+
+  allTracks(): readonly Track[] {
+    return this.instance.allTracks();
+  }
+}
+
+import trackLessons from "./track-lessons.json";
+import trackMetadata from "./tracks.json";

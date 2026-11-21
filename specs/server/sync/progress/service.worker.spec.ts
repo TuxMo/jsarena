@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { ProgressSchema } from "@src/core/versions/progress-entry";
 import { ProgressKey } from "@src/core/versions/progress-key";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -20,7 +21,7 @@ beforeAll(prepareDatabase);
 
 function entry(overrides: Record<string, unknown> = {}) {
   return {
-    schemaVersion: 2,
+    schemaVersion: ProgressSchema.CURRENT.version(),
     payload: { solved: true },
     savedAt: 1_000,
     contentHash: HASH,
@@ -138,10 +139,11 @@ describe("GET /api/sync/progress", () => {
     const user = await createAccount();
     const inserts = Array.from({ length: 51 }, (_, index) =>
       env.DB.prepare(
-        `INSERT INTO progress (userId, key, schemaVersion, payloadJson, savedAt, contentHash) VALUES (?, ?, 2, '{}', 1, ?)`,
+        `INSERT INTO progress (userId, key, schemaVersion, payloadJson, savedAt, contentHash) VALUES (?, ?, ?, '{}', 1, ?)`,
       ).bind(
         user,
         ProgressKey.of({ id: `l${String(index).padStart(2, "0")}`, version: 1 }).value(),
+        ProgressSchema.CURRENT.version(),
         HASH,
       ),
     );

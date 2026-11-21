@@ -6,28 +6,54 @@ import { StepLink } from "./step-link";
 
 export type LessonStepperProps = { readonly lesson: TrackLesson };
 
-function getTrackData(lesson: TrackLesson) {
-  const { challenge, track } = lesson;
-  const trackChallenges = new TrackChallenges(track);
-  const pos = track.positionOf(challenge.id);
-  const position = new Template(EN.learn.position).fill({
-    position: pos + 1,
-    total: track.count(),
-  });
-  const beforeId = track.lessonAt(pos - 1);
-  const afterId = track.lessonAt(pos + 1);
-  const before = beforeId ? trackChallenges.find(beforeId) : undefined;
-  const after = afterId ? trackChallenges.find(afterId) : undefined;
-  return { position, before, after };
+class LessonSteps {
+  private readonly lesson: TrackLesson;
+
+  constructor(lesson: TrackLesson) {
+    this.lesson = lesson;
+  }
+
+  position(): string {
+    const { challenge, track } = this.lesson;
+    const position = track.positionOf(challenge.id) + 1;
+    return new Template(EN.learn.position).fill({ position, total: track.count() });
+  }
+
+  before() {
+    return this.challengeAt(-1);
+  }
+
+  after() {
+    return this.challengeAt(1);
+  }
+
+  private challengeAt(offset: number) {
+    const { challenge, track } = this.lesson;
+    const position = track.positionOf(challenge.id) + offset;
+    const lessonId = track.lessonAt(position);
+    return lessonId ? new TrackChallenges(track).find(lessonId) : undefined;
+  }
 }
 
 export function LessonStepper({ lesson }: LessonStepperProps) {
-  const { position, before, after } = getTrackData(lesson);
+  const steps = new LessonSteps(lesson);
+  const { track } = lesson;
+  const trackId = track.id;
   return (
     <div className="lesson-stepper button-row">
-      <StepLink target={before} label={EN.learn.previousStep} arrow={EN.learn.previousArrow} />
-      <span className="pill">{position}</span>
-      <StepLink target={after} label={EN.learn.nextStep} arrow={EN.learn.nextArrow} />
+      <StepLink
+        target={steps.before()}
+        trackId={trackId}
+        label={EN.learn.previousStep}
+        arrow={EN.learn.previousArrow}
+      />
+      <span className="pill">{steps.position()}</span>
+      <StepLink
+        target={steps.after()}
+        trackId={trackId}
+        label={EN.learn.nextStep}
+        arrow={EN.learn.nextArrow}
+      />
     </div>
   );
 }
