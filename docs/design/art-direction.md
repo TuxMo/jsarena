@@ -6,6 +6,8 @@ This document makes the launch visual direction repeatable for future pages, les
 
 Checked-in production assets and approved reference images are the visual source of truth. A generative prompt can reproduce the direction, but it cannot guarantee byte-identical output. Never replace an approved production asset merely because a newly generated result uses the same prompt.
 
+Reference identity and approval status live in `docs/design/reference-manifest.md`. An image that is present in the repository but not approved in that manifest is not an implementation target.
+
 ## Core idea
 
 JS Arena is a haunted developer console inside a theatrical monster arena.
@@ -118,6 +120,16 @@ Use uppercase sparingly for page bands and primary action labels. Body copy rema
 - Secondary controls live in toolbars, menus, drawers, or preferences.
 - Workbench arena and editor have equal conceptual importance on desktop.
 - Environmental art remains visible at margins and through intentional negative space.
+
+## Icon language
+
+- Prefer simple code-native line or filled icons with consistent optical size and stroke weight.
+- Gold icons identify primary progress/action only when the surrounding control shares that role.
+- Cyan icons identify focus, technical state, movement, or secondary action.
+- Never use an icon without a visible label when its meaning is not universally clear.
+- Icon-only header controls require accessible names and tooltips, but the tooltip is not their only explanation.
+- Avoid mixing emoji, platform-native glyphs, detailed illustrations, and a formal icon set in the same control system.
+- Do not add a third-party icon package merely to approximate a concept image; select or create the smallest coherent code-native set during the design-system phase.
 
 ## Monster direction
 
@@ -240,6 +252,8 @@ Label each input as a style/composition reference, not an edit target, unless an
 
 Never feed unrelated pages merely to increase reference count. Conflicting references increase drift.
 
+Before generating a new asset, record its intended overlay rectangle, crop focal point, and required desktop/tablet/mobile aspect ratios. A beautiful image that cannot support the approved UI composition is rejected.
+
 ## Asset review checklist
 
 Reject an output if any answer is no:
@@ -326,4 +340,15 @@ When adding a future page:
 11. Run quality, build, behavioral, visual, size, accessibility, and manual review gates.
 
 This procedure is mandatory for maintaining visual continuity. A future agent must not approximate the style from memory or from a prose summary alone.
+
+## Prohibited shortcuts
+
+- Do not use a concept screenshot as a page background.
+- Do not crop a monster, button, banner text, table, or editor out of a concept for production use.
+- Do not generate text inside environmental art.
+- Do not replace procedural monsters with generated raster sprites.
+- Do not compensate for a poor crop by placing opaque panels over the entire environment.
+- Do not add arbitrary glow, gradients, or gothic corners to make an unrelated design feel themed.
+- Do not select fonts, colors, or spacing by visual guess after `docs/design/system-spec.md` has been approved.
+- Do not regenerate an approved asset without creating a new manifest entry and approval record.
 

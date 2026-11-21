@@ -28,6 +28,11 @@ if (!secondLesson) {
 }
 
 describe("LessonList", () => {
+  it("renders no course for an unknown track", async () => {
+    const { container } = await renderInApp(<LessonList trackId="unknown" />);
+    expect(container.querySelector(".lesson-list")).toBeNull();
+  });
+
   it("lists every lesson in order with a link to it", async () => {
     const { container } = await renderInApp(<LessonList trackId="js" />);
     const links = [...container.querySelectorAll("ol a")].map((link) => link.getAttribute("href"));

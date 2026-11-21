@@ -21,6 +21,12 @@ Read these before making non-trivial changes:
 - [`docs/PROJECT-RULES.md`](docs/PROJECT-RULES.md) — product boundaries, untrusted-code policy, procedural visuals, budget, `.kiro` preservation, release checks
 - [`docs/BUILD-SPEC.md`](docs/BUILD-SPEC.md) — product, scope, technical design, hosting, implementation stages, testing, submission
 
+Read these before any user-experience, visual-design, responsive-layout, motion, appearance-generator, or generated-asset work:
+
+- [`docs/design/redesign-plan.md`](docs/design/redesign-plan.md) — authoritative launch UX scope, page/state inventory, approved decisions, delivery order, and acceptance gates
+- [`docs/design/art-direction.md`](docs/design/art-direction.md) — repeatable visual language and asset-generation rules
+- [`docs/design/reference-manifest.md`](docs/design/reference-manifest.md) — exact reference checksums, approval status, limitations, and missing required references
+
 ## Project Overview
 
 JS Arena is one browser-based JavaScript learning game at jsarena.com with Learn and Battle modes, built for the Kiroween Costume Contest category. Both modes share one headless deterministic simulation engine. Player code runs in QuickJS inside a Web Worker. Monsters are seeded procedural SVG, generated locally.
@@ -116,6 +122,7 @@ When working in any file or module, identify violations of standards (naming, si
 ```
 .kiro/                     # Specs, steering, hooks (tracked)
 docs/                      # Build spec, rules, standards, decisions, guides
+docs/design/               # Launch UX plan, repeatable art direction, approval manifest, and checked-in visual references
 docs/standards/            # Engineering standards (core.md, nodejs.md)
 src/core/                  # Engine, sandbox, replay, appearance, renderer, challenges, opponents, storage, ui
 src/core/contracts/        # Serializable types shared by every layer: actions, decisions, events, state, view, strategy, turn

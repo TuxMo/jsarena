@@ -1,14 +1,36 @@
-# JS Arena Launch Redesign Plan
+# JS Arena Launch UX Redesign Plan
 
 ## Status
 
-This document is the authoritative implementation plan for the pre-launch JS Arena redesign. It records the decisions made with the owner on 2026-11-21 and 2026-11-22 so implementation does not depend on the conversation in which the decisions were made.
+This document is the authoritative user-experience and visual-design plan for the pre-launch JS Arena redesign. It records the decisions made with the owner on 2026-11-21 and 2026-11-22 so design work does not depend on the conversation in which the decisions were made.
 
-No production implementation described here has begun. The checked-in desktop images under `docs/design/references/desktop/` are concept references. Tablet, mobile, track-detail, and shared-state references still need to be created and approved before their corresponding production slices begin.
+Cold-handoff audit completed on 2026-11-22. The audit narrowed this document to UX/design authority, added discoverability through `AGENTS.md`, recorded concept checksums and approval limits, and added explicit stop conditions so missing design decisions cannot be silently invented.
 
-The redesign is complete only when every acceptance condition in this document is met. A visually similar partial conversion is not completion.
+No production implementation described here has begun. The checked-in desktop images under `docs/design/references/desktop/` are concept references. Tablet, mobile, track-detail, and shared-state references still need to be created and approved before their corresponding UX slices begin.
 
-## Authority and engineering rules
+The UX redesign is complete only when every acceptance condition in this document is met. A visually similar partial conversion is not completion.
+
+## Scope boundary
+
+This plan defines:
+
+- Information architecture.
+- Page hierarchy and navigation.
+- User journeys and interaction behavior.
+- Responsive desktop, tablet, and mobile compositions.
+- Visible states, feedback, labels, and copy requirements.
+- Accessibility behavior.
+- Motion and sound behavior.
+- Visual language, generated art direction, and procedural-monster appearance.
+- UX acceptance evidence and visual-regression coverage.
+
+This plan does **not** choose code architecture, class structure, database layout, query implementation, endpoint design, cache design, migration mechanics, or deployment infrastructure. Those decisions belong in behavior-specific specifications written immediately before implementation, under the repository standards.
+
+When this plan says a feature must exist, it defines the user-visible contract. An implementer must not infer permission to invent its internal architecture here. An implementer must also not omit the UX because its internal design has not yet been specified.
+
+If a required behavior lacks an implementation specification, stop that implementation slice, write and review the behavior-specific spec, then continue. Do not fill the gap with a convenient UI-only imitation.
+
+## Authority and implementation guardrails
 
 All implementation remains governed by:
 
@@ -20,7 +42,7 @@ All implementation remains governed by:
 
 The redesign does not relax test-driven development, production abstraction rules, size limits, security boundaries, deterministic simulation, accessibility, coverage, or quality gates. The application continues to run player code only inside QuickJS in a Web Worker.
 
-Every production behavior is developed red, green, refactor. Every module with behavior has a mirrored spec under `specs/`. Visual screenshot tests complement behavioral tests and never substitute for them.
+Every later production behavior is developed red, green, refactor. Every module with behavior has a mirrored spec under `specs/`. Visual screenshot tests complement behavioral tests and never substitute for them. This paragraph constrains implementation; it does not prescribe its architecture.
 
 ## Product intent
 
@@ -47,7 +69,7 @@ The redesign preserves real content and existing behavior. It does not replace r
 - Gallery status labels are Ranked and Unranked. “Local” is not a bot identity and must not be used as a listing badge.
 - Ranked means the bot has at least one verified ranked match. Unranked means it does not.
 - Public bot match history contains verified matches only.
-- Public match history may show opponent, outcome, rating change, date, safe replay events, and the recorded replay.
+- When authoritative verified history exists, public match history shows opponent, outcome, rating change, date, safe replay events, and the recorded replay.
 - Submitted, voided, sensitive, or source-bearing private data is never exposed through public history.
 - The weekly leaderboard uses net rating change from verified rating-ledger entries during a rolling seven-day window.
 - The multi-track dashboard resumes the most recently active incomplete track at its first incomplete lesson.
@@ -69,16 +91,27 @@ The redesign preserves real content and existing behavior. It does not replace r
 - Name suggestions come from curated, reviewed vocabulary. They do not use unrestricted model output or an arbitrary dictionary.
 - Owner-written descriptions are optional, bounded, validated, moderated, and rendered only as text.
 - There is no nameless publishing flow because drafts always have an assigned display name.
+- An anonymous local draft may receive its generated name before an owner account exists. Owner-scoped uniqueness is confirmed when the draft becomes associated with an owner.
+- A conflict involving an untouched generated name offers a new safe suggestion automatically. A conflict involving a user-edited name asks the user to choose another name; never silently rename user-authored text.
+- The UI distinguishes the local draft identity from the stable published bot identity. It must not claim that a local draft already has a public URL, revision history, rating, or rank.
 
-### Pre-launch data policy
+UX limits to use in references and validation copy:
+
+- Display name: 1–48 visible characters after trimming and whitespace collapse.
+- Description: optional, 0–280 visible characters.
+- Gallery search: 1–100 visible characters after trimming.
+- Counters show current and maximum values before the limit is exceeded.
+- Validation appears beside the relevant field and remains available to assistive technology.
+
+If later technical validation requires a stricter UTF-8 byte bound for safe storage, the visible character limit remains the UX contract and the implementation must choose a byte bound that safely contains it. Do not expose database terminology to the user.
+
+### Pre-launch UX state
 
 - This is the first clean launch version.
-- There are no external users and no production data that must survive.
-- Existing D1 data, local drafts, local progress, local settings, and local replays may be cleared before release.
-- Schemas and migrations may be rebuilt or squashed into the clean launch design.
-- Compatibility scaffolding for the current pre-launch schema is not required.
-- Versioning must still be correct for all data created after launch.
-- The production reset happens only after the redesign is stable and verified.
+- There are no external users whose saved state must constrain the UX redesign.
+- The launch experience is designed for a fresh visitor, a returning local learner, and a signed-in learner from clean launch data.
+- Existing pre-launch data may be cleared before release, so the UX does not need legacy-data recovery screens.
+- Version and compatibility behavior for data created after launch remains required, but its internal design is outside this UX plan.
 
 ### Procedural appearances
 
@@ -96,7 +129,7 @@ The redesign preserves real content and existing behavior. It does not replace r
 
 - Remove Monster Gallery from primary navigation.
 - Keep `/monsters`, redesigned as Monster Lab.
-- Monster Lab is linked from Change look, suitable help/footer entry points, and a small “How monsters are made” path.
+- Monster Lab is linked from every Change look control and from the footer link “How monsters are made.” It is not added to primary navigation.
 - Monster Lab is a real appearance creation and inspection tool, not a duplicate public gallery.
 - Published Gallery remains the social browsing destination and owns the primary label Gallery.
 
@@ -108,7 +141,7 @@ The redesign preserves real content and existing behavior. It does not replace r
 - Reduced forces reduced presentation.
 - Full forces full presentation.
 - The control moves out of the persistent header into a clearly explained Preferences panel.
-- Full mode may include restrained candle flicker, monster idle poses, arena focus pulses, panel transitions, and event animations.
+- Full mode includes restrained candle flicker, monster idle poses, arena focus pulses, short panel transitions, and truthful event animations where those surfaces are visible.
 - Reduced mode uses static semantic equivalents and preserves all meaning.
 
 ### Responsive product boundary
@@ -123,6 +156,20 @@ The redesign preserves real content and existing behavior. It does not replace r
 - Implement in small independently green commits.
 - Do not deploy a partially redesigned application.
 - Deploy only after all page families, responsive states, functional additions, quality gates, visual tests, and owner review are complete.
+
+### Deferred verification limitation
+
+Authoritative server-side re-execution of ranked matches is not part of this UX redesign. The current system stores ranked submissions as `submitted`; it does not currently promote them to `verified`.
+
+Until a separate authoritative-verification project is approved and implemented:
+
+- The interface must not call a submitted result verified.
+- Ranked/Unranked badges, verified wins, verified match counts, public verified history, and rolling verified rankings may legitimately show Unranked, zero, or empty states.
+- Empty states must explain that verified competitive records are not available yet without implying a system failure.
+- Concept images containing populated ranked data are layout references, not permission to fabricate data.
+- The UX must be ready to display truthful verified data later, but this plan does not design the verifier.
+
+Track the absence of authoritative verification as a release limitation. Do not silently redefine `submitted` as `verified` to make the mockups look populated.
 
 ## Canonical references
 
@@ -141,7 +188,34 @@ The Monster Lab image began as a Monster Gallery concept. Its surface treatment 
 
 The existing references use a 1672 by 941 desktop canvas. This is the canonical concept viewport, not the only supported production viewport.
 
+### How to interpret concept references
+
+Treat concept images as authoritative for visual hierarchy, proportions, density, palette relationships, surface treatment, and art direction. Do not copy them literally where they show invented product content.
+
+Specifically:
+
+- Render all text as real HTML or editor content; never crop text out of the concept image.
+- Render all controls as real accessible controls; never use a screenshot region as UI.
+- Render all monsters through the procedural generator; never extract raster monsters from a concept.
+- Render boards, health, results, rankings, and progress from real state.
+- Replace invented course names, sample counts, handles, statistics, and code with deterministic representative real fixtures in references and tests.
+- Do not infer below-the-fold behavior from a single desktop image. Create and approve the missing state/reference.
+- Do not preserve a concept error merely for visual similarity. Record the conflict and obtain a corrected reference.
+- Do not use the concept image as a production background.
+
+The target is the same designed system rendered by the real application, not an image recreation layered over the application.
+
 ## Reference work required before production implementation
+
+The design phase must produce these durable artifacts before page implementation begins:
+
+- `docs/design/reference-manifest.md`: checksums and approval status for every reference.
+- `docs/design/system-spec.md`: exact approved fonts, weights, token values, control sizes, spacing scale, radii, shadows, focus treatment, and responsive viewport registry.
+- `docs/design/copy.md`: approved labels, helper text, empty-state copy, validation copy, deferred-verification explanations, and destructive confirmations.
+- `docs/design/assets/manifest.md`: production environmental asset provenance, prompts, crops, optimization, budgets, and checksums.
+- `docs/design/progress.md`: implementation-phase evidence ledger.
+
+Only the reference manifest exists today. The other files are required deliverables, not optional suggestions. Do not create empty placeholder documents and mark the phase complete.
 
 ### Desktop references still required
 
@@ -182,6 +256,58 @@ Create an approved mobile reference for every canonical page family and state fa
 
 No page family begins production implementation until its desktop, tablet, mobile, and applicable shared-state references are approved. If real data produces a noticeable mismatch, update and approve the reference first.
 
+Approval is recorded in `docs/design/reference-manifest.md`; conversation approval alone is insufficient. An approval record identifies the exact file checksum, viewport, date, approver, and limitations. Changing an approved image invalidates its approval until the new checksum is reviewed.
+
+## Cold-handoff rules
+
+An implementer starting without prior context must follow these rules in order:
+
+1. Read this document, `docs/design/art-direction.md`, and `docs/design/reference-manifest.md` completely.
+2. Read the repository authority documents listed above.
+3. Check the reference manifest for the page family. If desktop, tablet, mobile, or required state references are missing or unapproved, stop and request them.
+4. Replace invented concept content with a representative deterministic fixture using real application vocabulary before treating a composition as final.
+5. Write the user-visible behavioral contract for the slice. Do not design internal architecture in this UX document.
+6. Write the failing behavioral and visual checks required by repository standards.
+7. Implement only the approved slice. Do not “clean up” unrelated page families silently.
+8. Compare the actual rendered page with the approved references at the exact recorded viewports.
+9. Record evidence and remaining limitations in the phase ledger described below.
+10. Do not deploy until every phase is complete and the owner approves the complete preview.
+
+### Stop instead of inventing
+
+Stop and ask the owner when any of these occurs:
+
+- A reference is missing, unapproved, or contradicts real content.
+- A desktop decision has no approved tablet/mobile equivalent.
+- A control shown in a concept has no real behavior.
+- Real content does not fit without a noticeable hierarchy or layout change.
+- A chosen font changes wrapping enough to alter the composition.
+- An environmental asset cannot preserve the recorded crop and overlay-safe region.
+- Accessibility requires a visible change not represented in the reference.
+- A requested visual state would make submitted or local data look verified.
+- A new dependency, paid service, recurring cost, or external asset license appears necessary.
+- A project-rule conflict is found.
+
+Do not resolve these by hiding content, shrinking text below the approved scale, adding scroll traps, fabricating data, weakening tests, or changing the reference without approval.
+
+## Phase evidence ledger
+
+Create and maintain `docs/design/progress.md` when implementation begins. Each phase entry records:
+
+- Phase and page family.
+- Approved reference checksums used.
+- User-visible behavior completed.
+- Desktop, tablet, and mobile viewports reviewed.
+- Full and reduced motion reviewed where applicable.
+- Accessibility states reviewed.
+- Commands actually run and their outcomes.
+- Visual diff artifact or approved screenshot paths.
+- Known limitations.
+- Owner review status.
+- Commit containing the phase.
+
+An unchecked phase is incomplete even if its page appears visually close.
+
 ## Complete page and state inventory
 
 ### Shared application shell
@@ -202,7 +328,21 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Global loading fallback.
 - Route failure boundary.
 - Footer with truthful local/unverified and sandbox messaging.
+- Sound never begins before user interaction.
+- Mute state and control remain available wherever sound is introduced.
 - Desktop, tablet, and mobile navigation.
+
+Shell behavior must satisfy these UX rules:
+
+- Desktop uses one compact header row; signed-in state must not create a second row.
+- Primary navigation contains Learn, Battle, Gallery, and Leaderboard. Monster Lab is absent from primary navigation.
+- Anonymous state exposes a clear Sign in action without making authentication a prerequisite for Learn or Battle.
+- Signed-in state exposes one account trigger containing avatar/identity treatment. Handle editing, sign out, and account deletion live inside the account flow.
+- Account deletion is separated from routine items and requires a destructive confirmation naming the consequence.
+- Sync status uses a compact control/status treatment with an accessible label. It must not render loose “Synced” text at the page edge.
+- Preferences contains explained motion choices and sound/mute only when sound exists.
+- Mobile navigation behavior must come from an approved reference; do not automatically introduce a hamburger or bottom bar without approval.
+- The footer remains visually secondary but readable and reachable.
 
 ### Landing `/`
 
@@ -212,6 +352,16 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Signed-in account state.
 - Storage unavailable state.
 - Environmental art loading/fallback state.
+
+Landing hierarchy is fixed:
+
+1. One concise promise headline.
+2. One supporting explanation.
+3. Progress-aware primary Learn action.
+4. Secondary Battle action.
+5. Three-step Repair code, Watch it run, Battle monsters explanation.
+
+At the canonical desktop viewport the headline, supporting copy, both actions, and the three-step explanation are visible without scrolling. Do not enlarge the headline until actions fall below the fold. Environmental art carries atmosphere but never contains the real headline or controls.
 
 ### Learn tracks `/learn`
 
@@ -227,6 +377,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Signed-in synced progress.
 - Loading and storage failure.
 
+The resume card is visually dominant only when resumable progress exists. Track cards show real track title, concise purpose, difficulty where the product owns it, completed/total lessons, progress, and one explicit action. Coming-soon cards are visibly unavailable and are not focusable as launch actions.
+
 ### Track detail `/learn/:trackId`
 
 - Track description.
@@ -238,6 +390,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Track complete state.
 - Unknown track failure.
 - Loading state.
+
+This is a deliberate course overview, not an avoidable interstitial. It lets learners understand the track, inspect lesson order, revisit completed lessons, and choose a lesson. Continue remains the dominant action while individual lesson links remain directly usable.
 
 ### Lesson workbench `/learn/:trackId/:lessonId`
 
@@ -258,6 +412,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Publish action and outcomes.
 - Desktop, tablet, mobile, full motion, and reduced motion.
 
+Desktop composition uses a compact lesson rail, central arena, and code editor with the objective band above and the details drawer below. Arena and code have equal conceptual priority. The objective band is concise and must not become a large parchment article. Secondary actions belong in the editor/workbench toolbar or drawer rather than competing with Run.
+
 ### Battle `/battle`
 
 - Initial duel preview.
@@ -274,6 +430,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Ranked setup, challenge, submitted, verified, and failure states.
 - Desktop, tablet, mobile, full motion, and reduced motion.
 
+Desktop composition uses a compact opponent rail, central arena, and code editor with the objective band above and the details drawer below. Opponent cards prioritize name, avatar, and one concise behavior description. Import, export, appearance, and language are secondary toolbar actions. Run Match is the dominant action.
+
 ### Monster Lab `/monsters`
 
 - Direct exploration mode.
@@ -289,6 +447,10 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Non-color role marker preview.
 - Save/apply success and failure.
 
+The lab must clearly distinguish temporary preview changes from the appearance currently attached to a draft. Apply commits the preview to the originating draft; Cancel/back leaves the draft unchanged. Reroll is reversible before apply. Direct exploration mode may copy/share a recipe representation but must not imply that an anonymous preview is already a saved or published bot.
+
+The contact sheet is a secondary inspection mode, not the landing view. The primary lab view gives one monster enough space to judge silhouette, face, palette, accessories, expression, and pose at both inspection and gameplay sizes.
+
 ### Published Gallery `/gallery`
 
 - Search by name, handle, and description.
@@ -300,9 +462,11 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Loading subsequent page.
 - Empty catalogue.
 - No search results.
-- API failure and retry.
+- Remote failure and retry.
 - Ranked and Unranked cards.
 - Moderated entries excluded.
+
+Search, filters, and sort remain visible and understandable without overwhelming the results. Active constraints are visibly represented and can be cleared individually and together. Gallery and Monster Lab must not share ambiguous headings: Gallery is about player-published strategies; Monster Lab is about appearance creation.
 
 ### Bot detail `/gallery/:itemId`
 
@@ -319,6 +483,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Owner/moderation state where applicable.
 - Missing, hidden, and taken-down behavior.
 
+Challenge This Bot is the dominant action when available. Copy to Battle is secondary. Report is quiet and separated. Overview, Match History, and Source must not imply that withheld source or unavailable verified history is a loading failure.
+
 ### Leaderboard `/leaderboard`
 
 - Overall current rating.
@@ -330,6 +496,8 @@ No page family begins production implementation until its desktop, tablet, mobil
 - Deterministic ties.
 - Empty board.
 - Loading and failure.
+
+The ranking data remains the dominant content. When at least three authoritative ranked entries exist, show the approved restrained top-three treatment above the usable table. With fewer than three entries, do not render empty podium placeholders. Overall, Last 7 days, and My Monsters are clearly labeled modes. Until verification exists, approved empty states replace illustrative populated rankings.
 
 ### Not found `*`
 
@@ -440,11 +608,10 @@ Decorative assets are hidden from assistive technology. Route-specific plates ar
 
 ## Procedural generator design
 
-### Appearance recipe
+### Appearance customization contract
 
-Define a serializable exact recipe containing:
+The Monster Lab visibly exposes these stable choices:
 
-- Generator version.
 - Seed.
 - Silhouette.
 - Palette.
@@ -454,7 +621,9 @@ Define a serializable exact recipe containing:
 - Compatible silhouette-specific traits.
 - Role marker where the presentation contract requires it.
 
-Recipe values are named vocabulary/domain values rather than loose type-code maps. The recipe validates itself through owned compatibility policies.
+The user can return to an applied appearance and see the same selected choices. Copy/share behavior includes enough version information to reproduce the appearance, but the serialized representation and internal model belong in the later behavior-specific specification.
+
+Unavailable combinations are disabled or explained before Apply; do not let the user construct an appearance and reject it only at the final action without earlier guidance.
 
 ### Rendering style
 
@@ -491,84 +660,89 @@ Poses and reactions:
 
 Every event-to-expression/pose mapping remains truthful. Do not imply knowledge of arbitrary player intent.
 
-### Determinism and caching
+### Visible stability
 
-- The same recipe/version yields the same SVG structure.
+- The same saved appearance produces the same visible generated structure.
 - Cosmetic randomness has its own stream.
 - Appearance never changes engine results.
-- Textures are cached by version, recipe, layer, expression, and pose.
-- Cache growth is bounded.
-- Unused generated textures are destroyed or evicted.
 - Replays snapshot recipes.
 
-## Functional data and API changes
+## User-visible data contracts
 
-### Bot records
+This section defines what the interface may show. It deliberately does not choose storage, endpoint, query, or caching architecture.
 
-The clean launch schema needs:
+### Bot identity shown to users
 
-- Immutable bot ID.
-- Owner ID.
+The interface distinguishes:
+
+- Local draft: generated display name, editable description, appearance, and strategy; no public identity claims.
+- Published bot: stable public link plus display name, owner handle, revision, and applicable moderation/listing state.
+- Ranked state: only present when authoritative verified evidence exists.
+
+Renaming changes display text everywhere after refresh/synchronization but does not present the bot as newly created. Public links and existing history remain visually associated with the same identity.
+
+### Gallery result contract
+
+Each card may show only values the application can truthfully supply:
+
+- Appearance.
 - Display name.
-- Normalized owner-scoped name.
-- Optional description.
-- Appearance recipe JSON.
-- Visibility, lifecycle, and moderation state.
-- Current revision.
-- Created and updated times.
+- Owner handle.
+- Owner-written description.
+- Current rating when meaningful.
+- Verified wins and verified matches when available.
+- Ranked or Unranked status under the approved definition.
+- View Bot action.
 
-Add the owner-scoped uniqueness constraint to the clean schema. Name generation must check the same normalized uniqueness policy as manual edits.
+Search covers display name, owner handle, and description. Filters apply before results are presented. Sorting choices are Newest, Highest rated, Most wins, and Most played. Pagination or Load more must preserve the selected search, filters, and sort without duplicates or visible reordering of already shown results.
 
-### Statistics
+When authoritative verified statistics do not exist, show truthful zero/empty/unranked states. Never fill concept-card numbers with placeholders in production.
 
-Expose only verified statistics:
+### Public match-history contract
 
-- Verified matches.
-- Verified wins.
-- Current rating.
-- Rolling-window rating delta where applicable.
+When verified history exists, each entry shows:
 
-Choose a cohesive statistics model rather than repeating expensive or inconsistent aggregation logic across routes. Updates must remain transactionally consistent with verified match settlement.
+- Opponent display identity.
+- Outcome.
+- Rating change.
+- Match date/time in a clearly stated local or absolute format.
+- Safe recorded replay events.
+- Replay action.
 
-### Gallery query
+Do not show private source, internal account IDs, moderation internals, submitted matches, or voided matches. Until verification exists, show the approved empty explanation rather than hiding the tab without explanation.
 
-Add bounded typed query values for:
+### Leaderboard contract
 
-- Search text.
-- Silhouette.
-- Ranked status.
-- Sort order.
-- Cursor.
+The visible modes are:
 
-Each sort owns a stable cursor compatible with its complete deterministic ordering. Search and filters must apply before pagination. Private, inactive, hidden, taken-down, or ineligible records remain unreachable.
+- Overall: current authoritative rating order.
+- Last 7 days: net authoritative verified rating change during the rolling seven-day window.
+- My Monsters: signed-in owner’s eligible bots with rank context.
 
-### Match history
+The label must say “Last 7 days,” not “This week.” Ties must render in a stable, non-jumping order, but the internal tie implementation belongs in a later behavioral specification.
 
-Add a paginated public verified-history endpoint or a cohesive extension of the bot endpoint. Responses include only safe summary and replay fields. Source, account IDs, moderation internals, submitted matches, and voided matches remain excluded.
+### Remote-list interaction contract
 
-### Leaderboard
+- Search submission and filter changes provide immediate visible acknowledgement.
+- Loading a new query does not leave stale results presented as if they match the new query.
+- Load more keeps existing results visible while its request is pending.
+- A failed subsequent page does not discard already loaded results.
+- Empty catalogue and no-results states use different copy and recovery actions.
+- Changing filters remains keyboard accessible and does not unexpectedly move focus.
 
-Add typed period selection:
+## Learn progress UX rules
 
-- Overall: current rating ordering.
-- Last seven days: sum of non-voided verified ledger deltas within the rolling window.
-- Mine: the signed-in owner’s eligible bots with rank context.
-
-Time comes from the injected platform clock. Ordering and ties are deterministic.
-
-## Learn progress behavior
-
-Build a track progress projection over existing lesson-version completion records:
+The interface consistently presents:
 
 - Available lesson count.
 - Completed lesson count.
 - Completion percentage.
 - Current/first incomplete lesson.
-- Last activity time sufficient to choose the resume track.
+- The most recently active incomplete track for resume.
 - Complete track state.
 - Explored track count.
 
-The projection owns progress decisions. React components only render its answers. Progress remains local-first and synchronizes through the existing progress boundary.
+Progress remains local-first and synchronizes when signed in under existing product behavior. The UX must not show different completion percentages for the same learner state on Landing, Learn tracks, and Track detail.
 
 ## Initial arena previews
 
@@ -584,6 +758,8 @@ Learn and Battle must render real initial state before a run:
 ## Responsive behavior
 
 Breakpoints are selected where composition fails, not from arbitrary device labels.
+
+Before styling begins, the approved reference manifest must record the exact CSS viewport width and height for every desktop, tablet, and mobile reference. It must also record the intended behavior between reference widths. “Responsive” without those recorded values is not an implementable instruction.
 
 ### Desktop
 
@@ -609,8 +785,38 @@ Breakpoints are selected where composition fails, not from arbitrary device labe
 - Code remains functional and reachable but secondary.
 - Opponent and lesson navigation use approved compact patterns.
 - Tables transform only according to approved mobile references.
-- Dialogs may become sheets.
+- The approved mobile reference decides which dialogs become bottom sheets. Until that reference exists, stop rather than choosing during implementation.
 - Safe areas and virtual keyboard behavior are tested.
+
+### Content stress cases
+
+Every responsive page is reviewed with:
+
+- Longest real lesson and track names.
+- A 48-character bot name.
+- A 280-character description.
+- A long owner handle allowed by the account contract.
+- Four-digit and larger ratings/counts.
+- Zero results and many results.
+- Browser text zoom.
+- Translated-text expansion of approximately 30%, even though launch copy is English.
+- Editor diagnostics containing long identifiers and line references.
+
+Do not solve stress failures with ellipsis when the hidden value is necessary to make a decision. Where truncation is acceptable, expose the full value through an accessible detail or title pattern approved in the state sheet.
+
+## Interaction consistency rules
+
+- One page has one visually dominant next action.
+- Gold is reserved for that primary action or the current highest-value selection; do not make every button gold.
+- Cyan identifies focus, secondary action, active technical state, and arena emphasis.
+- Destructive actions never share primary styling and never appear beside routine actions without separation.
+- A card is clickable only when the entire card has one unambiguous destination. Cards containing multiple actions use explicit links/buttons instead.
+- Hover is enhancement only; every hover affordance has keyboard and touch equivalents.
+- Pending actions disable duplicate submission and show progress without changing their label to an unrelated phrase.
+- Error feedback stays adjacent to the source and summary feedback moves focus only when necessary.
+- Filters and tabs preserve focus predictably.
+- Opening a modal or sheet records the trigger; closing returns focus to it unless it no longer exists.
+- Mobile sheets never trap the editor behind an uncloseable virtual keyboard state.
 
 ## Motion behavior
 
@@ -648,6 +854,13 @@ Preferences explains:
 
 The control has a clear accessible name and is not permanently expanded in the header.
 
+Preferences also owns sound when sound exists:
+
+- Sound on/off is clearly labeled; do not rely on an unlabeled speaker icon.
+- Sound defaults must comply with the existing rule that audio starts only after user interaction.
+- Muting removes no information because every event has a visual and textual counterpart.
+- If launch contains no audible assets, do not show a nonfunctional sound control. Preserve the state-sheet location for later use and record sound as not implemented.
+
 ## Visual regression suite
 
 ### Commands
@@ -662,10 +875,14 @@ When these commands are added, update `package.json`, `AGENTS.md`, workflow spec
 
 ### Separation
 
-- Visual specs live in their own approved specs subtree, not in production source.
+- Visual specs live under `specs/visual/`, not in production source.
 - Behavioral Playwright journeys remain separate.
-- The visual project has its own configuration or explicit Playwright project.
+- Use the dedicated `playwright.visual.config.ts` configuration.
 - Visual failures produce diff artifacts.
+- `pnpm visual` must never update baselines.
+- `pnpm visual:update` is the only baseline-update command and must fail under CI.
+- CI runs visual checks in a separate named step/job so visual drift is distinguishable from journey failures.
+- The visual harness uses the existing local Worker/D1/Google-double safety model; it must not contact production, Google, or Cloudflare hosts.
 
 ### Determinism
 
@@ -691,46 +908,49 @@ Capture:
 - Representative full and reduced presentation states.
 - Generator contact sheets.
 
-Use strict but realistic thresholds appropriate for the canonical Chrome environment. A changed baseline is reviewed intentionally; it is never updated merely to make CI pass.
+Concept mockups are not used directly as pixel-diff baselines because they contain generated raster UI and illustrative data. The correct workflow is:
 
-## Test strategy
+1. Implement against the approved concept and real fixture content.
+2. Render at the exact approved viewport with deterministic fixtures.
+3. Compare side by side with the concept and resolve visible deviations.
+4. Obtain owner approval of the actual browser screenshot.
+5. Record its checksum in the reference manifest.
+6. Commit that browser screenshot as the regression baseline.
 
-### Domain and value behavior
+Use `maxDiffPixelRatio` no greater than `0.001` in the canonical Chrome environment. A page-specific relaxation requires owner approval recorded beside the baseline; never increase the global threshold merely to make CI pass. Fonts are self-hosted, animations are placed in a deterministic capture state, and device scale is fixed. A changed baseline is reviewed intentionally; it is never updated merely to make CI pass.
 
-- Appearance recipes and compatibility.
-- Name normalization and uniqueness.
-- Safe name generation and exhaustion/collision behavior.
-- Description validation.
-- Gallery search/filter/sort cursors.
-- Ranked status.
-- Verified statistics.
-- Rolling seven-day rating calculation.
-- Track progress and resume selection.
-- Motion preference resolution.
-- Initial board preview selection.
+## UX validation strategy
 
-### Worker integration
+The UX plan requires evidence at three levels. Internal implementation tests are designed later under repository standards.
 
-- Clean schema migration.
-- Create, rename, and describe a bot.
-- Owner-scoped name conflict.
-- Gallery query combinations and pagination.
-- Match history access and data exclusion.
-- Overall and rolling leaderboard queries.
-- Visibility, moderation, and account deletion effects.
-- No external Google or Cloudflare connections under worker specs.
+### Interaction contracts
 
-### Browser/component behavior
+Verify user-observable behavior for:
 
-- Font loading and editor integration where relevant.
-- Generated SVG texture loading.
-- Generator cache and cleanup.
-- Full and reduced renderer outcomes.
-- Responsive component state behavior.
-- Dialog focus, escape, and focus return.
+- Generated name visibility, rename, conflict, description count, and validation.
+- Appearance choice, compatibility feedback, preview, apply, and undo/recovery.
+- Search, filters, sorting, loading more, empty results, and retry.
+- Ranked/Unranked truthfulness and deferred-verification empty states.
+- Track progress, recommended resume, and direct track/lesson launch.
+- Motion preference explanation and full/reduced outcomes.
+- Initial Learn and Battle board previews.
+- Dialog focus, escape, cancellation, confirmation, and focus return.
 - Menu and popover keyboard behavior.
+- Mobile Arena, Code, and Details switching.
 
-### Journeys
+### Visual contracts
+
+Verify:
+
+- Fonts are loaded before capture.
+- Every approved viewport matches its approved composition.
+- Long real content does not break hierarchy.
+- Generated monsters remain readable at actual rendered sizes.
+- Full and reduced presentation end in equivalent meaningful states.
+- Loading, empty, failure, moderation, validation, and destructive states match approved state sheets.
+- Focus, hover, selected, disabled, pending, and destructive treatments are visually distinct.
+
+### End-to-end journeys
 
 Preserve and update existing journeys for:
 
@@ -756,11 +976,13 @@ Add journeys for:
 - Verified match history and replay.
 - Rolling seven-day leaderboard.
 
-Coverage remains 100% for lines, branches, functions, and statements. Tests must increase behavioral confidence; no coverage workarounds are permitted.
+Until authoritative verification is implemented, the verified-history and rolling-leaderboard journeys assert truthful empty/unranked behavior, not fabricated populated data.
 
-## Implementation sequence
+Coverage remains 100% for lines, branches, functions, and statements under the repository rules. Tests must increase behavioral confidence; no coverage workarounds are permitted.
 
-Every numbered slice is independently green and reviewable.
+## UX delivery sequence
+
+Every numbered slice is independently reviewable. Production implementation for a slice begins only after its UX references and user-visible behavior are approved.
 
 ### 1. Documentation and reference contract
 
@@ -773,16 +995,18 @@ Every numbered slice is independently green and reviewable.
 
 ### 2. Visual test harness
 
-- Add failing visual harness/spec proving the current UI does not match the approved first reference.
+- Prove the harness with a small deterministic fixture and intentional diff; do not add a permanently failing whole-application comparison.
 - Add standalone visual scripts.
 - Add canonical fixtures and artifact reporting.
 - Update command and workflow documentation.
+- For each later page slice, write its visual check within that slice and approve the rendered baseline only after comparing it with the concept reference.
 
 ### 3. Font and token foundation
 
 - Add licensed font files and notices.
 - Introduce semantic token layers.
-- Specify foundational components test-first.
+- Approve exact font families, weights, numeric token values, and text wrapping in a design-system reference before production styling.
+- Specify foundational components test-first during implementation.
 - Keep existing pages functional while components migrate.
 
 ### 4. Shared components and state sheets
@@ -853,29 +1077,32 @@ Every numbered slice is independently green and reviewable.
 
 ### 13. Bot identity and description
 
-- Clean schema.
 - Draft-time safe name assignment.
 - Rename and uniqueness.
 - Description create/edit/publish.
 - Account and deletion integration.
+- Write a separate behavioral specification before implementation; this UX plan does not choose its internal persistence or API design.
 
-### 14. Gallery API and UI
+### 14. Gallery behavior and UI
 
-- Search, filters, sorts, cursors, and statistics.
+- Search, filters, sorts, pagination behavior, and statistics.
 - Ranked/Unranked truthfulness.
 - Responsive cards and all remote states.
+- Write a separate behavioral specification before implementation; treat verified populated states as future-facing until authoritative verification exists.
 
 ### 15. Bot detail and verified history
 
 - Overview, source, history, and replay.
 - Challenge, copy, fork, and report behavior.
 - Data exclusion and moderation behavior.
+- Implement the truthful no-verified-history state now; populated verified history remains conditional on the separately deferred verifier.
 
 ### 16. Leaderboard
 
 - Overall, rolling seven-day, and Mine.
 - Verified statistics and appearances.
 - Responsive table/card behavior.
+- Implement truthful empty states for modes that have no authoritative verified data.
 
 ### 17. Landing
 
@@ -899,7 +1126,7 @@ Every numbered slice is independently green and reviewable.
 - Contrast and non-color meaning.
 - Asset loading, route splitting, bundle size, and runtime performance.
 
-### 20. Clean launch reset and release
+### 20. Launch readiness and release ordering
 
 - Rehearse empty database setup locally.
 - Rehearse fresh browser storage onboarding.
@@ -912,6 +1139,8 @@ Every numbered slice is independently green and reviewable.
 - Run smoke, behavioral, accessibility, and visual verification.
 - Promote only the approved version.
 - Verify production and record release metadata.
+
+Database reset, migrations, and deployment mechanics are governed by separate operational and implementation plans. Their presence here is a release ordering constraint, not a database-architecture decision.
 
 ## Quality gates
 
@@ -952,13 +1181,13 @@ Never claim a command passed without running it.
 - Prevent layout shift.
 - Preload only the critical landing font/art variant justified by measurement.
 - Do not generate textures inside the render loop.
-- Keep appearance caches bounded.
 - Test low-end/mobile layout and interaction performance.
 - The full visual direction must not make editor input or replay controls lag.
 
 ## Accessibility acceptance
 
 - Existing zero-finding axe policy remains.
+- Normal text meets at least 4.5:1 contrast; large text and meaningful UI graphics meet at least 3:1.
 - Keyboard access and visible focus remain complete.
 - Skip navigation and route-focus behavior remain.
 - Dialogs trap and restore focus correctly.
@@ -966,8 +1195,13 @@ Never claim a command passed without running it.
 - Reduced motion preserves all information.
 - No meaning depends only on color, sound, or animation.
 - Generated monsters retain role markers and readable silhouettes.
-- Mobile controls meet touch target requirements.
+- Primary mobile touch targets are at least 44 by 44 CSS pixels; any justified exception still meets the applicable WCAG target-size requirement.
 - Editor escape and keyboard behavior remain usable.
+- All non-editor UI reflows without loss at 200% browser zoom and remains understandable at 400% text zoom. The CodeMirror editor remains operable at 200% zoom without trapping keyboard focus.
+- Forced-colors/high-contrast mode retains focus, selection, status, and control boundaries.
+- Decorative environmental images are ignored by assistive technology.
+- Background status updates that need announcement use a polite live region; blocking failures use an alert; decorative and rapidly changing replay frames are not individually announced. The textual event log remains the accessible replay counterpart.
+- Sound starts only after interaction, can be muted when present, and never carries unique information.
 
 ## Security and truthfulness acceptance
 
