@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: not deployed.** Nothing has been published, no DNS record has been touched, and no Cloudflare resource exists. Every step below needs explicit owner authorization and owner-held credentials. `pnpm check:release` fails until `docs/release.md` records the owner authorization and the production `database_id` is real. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
+**Status: deployed.** Commit `11d2ff7f51b17309acbfd9f7db1c8631140f8f5c` is deployed at <https://jsarena.com> as Cloudflare version `1749ade2-034f-49da-b568-7bb9808bc1e8`. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
 
 ## Target
 
@@ -15,7 +15,7 @@ pnpm build        # writes dist/
 
 `dist/` holds `index.html`, hashed chunks, one CSS file, the sandbox worker chunk, and the QuickJS WASM file (about 500 KB, 236 KB gzipped). Hosting must serve `.wasm` as `application/wasm`.
 
-## Security headers (planned)
+## Security headers
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
@@ -26,11 +26,11 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval
 - `style-src 'unsafe-inline'` is needed for React inline styles and CodeMirror.
 - `connect-src 'self'` holds because the browser talks only to the same-origin API. Google sign-in is a full-page redirect, not a fetch.
 
-Untested against a deployed build. Run the journeys against the preview with the header in place and watch for violations.
+The production deployment serves the policy with Cloudflare Web Analytics origins added to `script-src` and `connect-src`. The release smoke check verifies the policy, SPA fallback, API health, and the `application/wasm` content type.
 
 ## Manual steps (owner-authorized, in order)
 
-None of these has been performed.
+These steps describe the repeatable release process. The current production release completed them on 2026-11-21.
 
 1. **Inspect DNS.** List the existing `jsarena.com` records. Change only the records the app needs; leave every unrelated record as is.
 2. **Create the production D1 database.** Put its identifier in `env.production.d1_databases[0].database_id` in `wrangler.jsonc`, replacing the all-zero placeholder.
@@ -44,4 +44,4 @@ None of these has been performed.
 
 ## Deferred
 
-Server-side re-checks of ranked matches (ranked results stay `submitted`), private strategies, and the production deployment itself.
+Server-side re-checks of ranked matches (ranked results stay `submitted`) and private strategies.
