@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: deployed.** Commit `11d2ff7f51b17309acbfd9f7db1c8631140f8f5c` is deployed at <https://jsarena.com> as Cloudflare version `1749ade2-034f-49da-b568-7bb9808bc1e8`. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
+**Status: deployed.** Commit `11d2ff7f51b17309acbfd9f7db1c8631140f8f5c` is deployed at <https://jsarena.com> as Cloudflare version `7762c3ba-1c58-4c9b-841d-42157e353730`. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
 
 ## Target
 
