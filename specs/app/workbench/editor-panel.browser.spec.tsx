@@ -12,7 +12,17 @@ describe("EditorPanel", () => {
   it("explains when an edit would make the strategy too long", async () => {
     const draft = LocalDraft.fresh(
       { language: "javascript", source: "x".repeat(32 * 1024) },
-      { seed: 1, generatorVersion: 1 },
+      {
+        seed: 1,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
       1,
     ).record();
     await render(<EditorPanel controller={specController({ draft })} diagnostic={undefined} />);

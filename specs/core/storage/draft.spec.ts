@@ -2,7 +2,17 @@ import { DraftSchema, LocalDraft } from "@src/core/storage/draft";
 import { LocalDraftShape } from "@src/core/storage/shapes/draft";
 import { describe, expect, it } from "vitest";
 
-const appearance = { seed: 4, generatorVersion: 1 };
+const appearance = {
+  seed: 4,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const draft = LocalDraft.fresh({ language: "javascript", source: "first" }, appearance, 100);
 function js(source: string) {
   return { language: "javascript", source };
@@ -98,9 +108,36 @@ describe("restoredPrevious", () => {
 });
 describe("withAppearance", () => {
   it("changes only the appearance and time", () => {
-    expect(draft.withAppearance({ seed: 99, generatorVersion: 1 }, 500).record()).toEqual({
+    expect(
+      draft
+        .withAppearance(
+          {
+            seed: 99,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
+          500,
+        )
+        .record(),
+    ).toEqual({
       ...draft.record(),
-      appearance: { seed: 99, generatorVersion: 1 },
+      appearance: {
+        seed: 99,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
       updatedAt: 500,
     });
   });

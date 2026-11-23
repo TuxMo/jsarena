@@ -12,10 +12,34 @@ const withBat = {
       {
         actorId: "bat",
         role: "dummy" as const,
-        appearance: { seed: 2, generatorVersion: 1 },
+        appearance: {
+          seed: 2,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         name: "Bat",
       },
-      { actorId: "ghost", role: "dummy" as const, appearance: { seed: 3, generatorVersion: 1 } },
+      {
+        actorId: "ghost",
+        role: "dummy" as const,
+        appearance: {
+          seed: 3,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+      },
     ],
   },
 };

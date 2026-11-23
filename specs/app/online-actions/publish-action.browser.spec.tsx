@@ -15,7 +15,17 @@ afterEach(async () => {
 const WAIT = "function decide() { return { type: 'wait' }; }";
 const DRAFT = LocalDraft.fresh(
   { language: "javascript", source: WAIT },
-  { seed: 4, generatorVersion: 1 },
+  {
+    seed: 4,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   1,
 ).record();
 const PUBLISHED = () => json({ itemId: "item-1", revision: 1 }, 201);

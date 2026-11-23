@@ -6,7 +6,17 @@ const withheld: BotPageView = {
   id: "item-1",
   displayName: "Crypt Keeper",
   ownerHandle: "tess",
-  appearance: { seed: 4, generatorVersion: 1 },
+  appearance: {
+    seed: 4,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   firstPublishedAt: 1,
   revision: 1,
   rating: 1000,

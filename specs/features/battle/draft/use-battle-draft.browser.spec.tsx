@@ -19,7 +19,17 @@ function Harness({ probe }: { readonly probe: Probe }) {
   return null;
 }
 
-const appearance = { seed: 3, generatorVersion: 1 };
+const appearance = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const BATTLE_STARTER = { language: "javascript", source: STARTER };
 
 const strategyOf = (probe: Probe) =>

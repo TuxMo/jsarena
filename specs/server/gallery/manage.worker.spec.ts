@@ -8,7 +8,17 @@ const unpublish = (player: string | undefined, id: string) =>
   send({ method: "DELETE", path: `/api/published/${id}`, player });
 const edit = (overrides: Record<string, unknown> = {}) => ({
   displayName: "Renamed",
-  appearance: { seed: 99, generatorVersion: 2 },
+  appearance: {
+    seed: 99,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   visibility: "public",
   ...overrides,
 });
@@ -30,7 +40,17 @@ describe("display name and appearance changes", () => {
       Record<string, unknown>
     >();
     expect(item).toMatchObject({ displayName: "Renamed", currentRevision: 1 });
-    expect(JSON.parse(item?.appearanceJson as string)).toEqual({ seed: 99, generatorVersion: 2 });
+    expect(JSON.parse(item?.appearanceJson as string)).toEqual({
+      seed: 99,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    });
     expect(await count("published_revision", "rating = 1333")).toBe(1);
     expect(await count("published_revision")).toBe(1);
   });

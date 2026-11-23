@@ -73,7 +73,17 @@ export const publishBody = (source: string, overrides: Record<string, unknown> =
   language: "javascript",
   source,
   displayName: "Spec Bot",
-  appearance: { seed: 7, generatorVersion: 1 },
+  appearance: {
+    seed: 7,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   forkSource: null,
   visibility: "public",
   ...overrides,

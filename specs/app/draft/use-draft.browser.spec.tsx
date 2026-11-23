@@ -15,7 +15,17 @@ afterEach(async () => {
   disposeServices();
 });
 
-const appearance = { seed: 5, generatorVersion: 1 };
+const appearance = {
+  seed: 5,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 type Probe = { current: DraftControls | undefined };
 
@@ -123,7 +133,19 @@ describe("useDraft editing", () => {
     const services = await specServices();
     const { probe } = await mount(services, sourceFor(services, "a", "start"));
     const imported = { language: "other", source: "imported" };
-    await act(async () => controller(probe).adopt(imported, { seed: 99, generatorVersion: 1 }));
+    await act(async () =>
+      controller(probe).adopt(imported, {
+        seed: 99,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      }),
+    );
     expect([
       controller(probe).draft().strategy,
       controller(probe).draft().appearance.seed,
@@ -150,7 +172,17 @@ describe("useDraft editing", () => {
     const { probe } = await mount(services, sourceFor(services, "a", "start"));
     await act(async () => controller(probe).reroll());
     await act(async () =>
-      controller(probe).adopt(javascript("imported"), { seed: 77, generatorVersion: 1 }),
+      controller(probe).adopt(javascript("imported"), {
+        seed: 77,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      }),
     );
     expect([controller(probe).canUndoReroll(), controller(probe).draft().appearance.seed]).toEqual([
       false,

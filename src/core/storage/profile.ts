@@ -1,4 +1,4 @@
-import { GeneratorVersion } from "../appearance/catalog";
+import { AppearanceGenerator } from "../appearance/generator";
 import type { AppearanceIdentity } from "../contracts/appearance";
 import type { LocalStore } from "./local-store";
 import { SchemaRecordShape } from "./shapes/schema-record";
@@ -17,7 +17,7 @@ class SingleFlight<Value> {
 }
 export class ProfileBook {
   private static readonly KEY = "profile";
-  private static readonly VERSION = 1;
+  private static readonly VERSION = 2;
   readonly #store: LocalStore;
   #flight: SingleFlight<AppearanceIdentity>;
   constructor(store: LocalStore, entropy: () => number) {
@@ -37,7 +37,7 @@ export class ProfileBook {
     return stored ?? this.#create(entropy);
   }
   async #create(entropy: () => number): Promise<AppearanceIdentity> {
-    const created = { seed: entropy() >>> 0, generatorVersion: GeneratorVersion.CURRENT.value() };
+    const created = AppearanceGenerator.CURRENT.create(entropy() >>> 0);
     await this.saveAppearance(created);
     return created;
   }

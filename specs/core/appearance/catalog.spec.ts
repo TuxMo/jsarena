@@ -27,8 +27,8 @@ describe("catalog", () => {
   });
   it("recognises only the current generator version", () => {
     expect([GeneratorVersion.CURRENT.matches(1), GeneratorVersion.CURRENT.matches(2)]).toEqual([
-      true,
       false,
+      true,
     ]);
   });
 });

@@ -1,3 +1,4 @@
+import { AppearanceGenerator } from "@src/core/appearance/generator";
 import { ChallengeEvaluation } from "@src/core/challenges/evaluate";
 import { Hero } from "@src/core/challenges/objectives";
 import type { Challenge } from "@src/core/challenges/types";
@@ -54,7 +55,17 @@ function runnerReturning(
   return { decide: vi.fn().mockResolvedValue(result) };
 }
 
-const appearance = { seed: 3, generatorVersion: 1 };
+const appearance = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const strategy = { language: "javascript", source: "code" };
 
 describe("evaluateChallenge", () => {
@@ -102,7 +113,12 @@ describe("evaluateChallenge", () => {
     ).run();
     expect(run.results[0]?.replay.combatants).toEqual([
       { actorId: Hero.ACTOR.id, role: "player", appearance, language: "javascript" },
-      { actorId: "bat", role: "dummy", appearance: { seed: 9, generatorVersion: 1 }, name: "Bat" },
+      {
+        actorId: "bat",
+        role: "dummy",
+        appearance: AppearanceGenerator.CURRENT.create(9),
+        name: "Bat",
+      },
     ]);
   });
 

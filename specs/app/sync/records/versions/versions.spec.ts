@@ -5,7 +5,17 @@ import { type Draft, DraftSchema, LocalDraft } from "@src/core/storage/draft";
 import type { StrategyVersion } from "@src/core/versions/version";
 import { describe, expect, it } from "vitest";
 
-const APPEARANCE = { seed: 7, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 7,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const HEX = /^[0-9a-f]{64}$/;
 
 function draftOf(source: string, history: readonly string[], updatedAt: number): Draft {
@@ -108,11 +118,21 @@ describe("VersionedDraft", () => {
   it("keeps the local appearance when a version carries none", async () => {
     const [current] = await new DraftSnapshot(draftOf("now", [], 100), []).versions();
     const bare = { ...(current as StrategyVersion), metadata: {} };
-    const local = { ...draftOf("old", [], 5), appearance: { seed: 9, generatorVersion: 1 } };
-    expect(new VersionedDraft(local, [bare]).draft()?.appearance).toEqual({
-      seed: 9,
-      generatorVersion: 1,
-    });
+    const local = {
+      ...draftOf("old", [], 5),
+      appearance: {
+        seed: 9,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
+    };
+    expect(new VersionedDraft(local, [bare]).draft()?.appearance).toEqual(local.appearance);
   });
 
   it("builds nothing from a version with no usable appearance and no local draft", async () => {

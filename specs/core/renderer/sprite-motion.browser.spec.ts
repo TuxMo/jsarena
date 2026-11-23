@@ -23,7 +23,17 @@ const actor: PresentedActor = {
   actorId: "hero",
   role: "player",
   label: "You",
-  appearance: { seed: 1, generatorVersion: 1 },
+  appearance: {
+    seed: 1,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   position: { x: 0, y: 0 },
   health: 10,
   maxHealth: 10,

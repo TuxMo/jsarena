@@ -8,12 +8,32 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 const hero: Combatant = {
   actorId: "hero",
   role: "player",
-  appearance: { seed: 11, generatorVersion: 1 },
+  appearance: {
+    seed: 11,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
 };
 const ghost: Combatant = {
   actorId: "ghost",
   role: "opponent",
-  appearance: { seed: 22, generatorVersion: 1 },
+  appearance: {
+    seed: 22,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
 };
 
 let game: Phaser.Game;

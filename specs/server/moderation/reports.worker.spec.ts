@@ -33,7 +33,9 @@ beforeEach(async () => {
   await env.DB.prepare(`UPDATE player SET handleKey = 'author_one' WHERE userId = 'author'`).run();
   await seedBot({ id: "bot-1", ownerId: "author" });
   await env.DB.prepare(`UPDATE published_item SET appearanceJson = ?`)
-    .bind('{"seed":7,"generatorVersion":1}')
+    .bind(
+      '{"seed":7,"generatorVersion":2,"recipe":{"silhouette":"ghost","paletteId":"moonlight","eyes":"round","mouth":"grin","accessory":"none"}}',
+    )
     .run();
 });
 

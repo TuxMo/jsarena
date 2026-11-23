@@ -264,7 +264,17 @@ describe("drafts", () => {
       "blind-hunter",
       LocalDraft.fresh(
         javascript("function decide() { return { type: 'wait' }; }"),
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );
@@ -278,7 +288,21 @@ describe("drafts", () => {
     const services = await specServices();
     await services.drafts.saveLearnDraft(
       "blind-hunter",
-      LocalDraft.fresh(javascript("// mine"), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript("// mine"),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openLesson("blind-hunter", services);
     await userEvent.click(page.getByRole("button", { name: "Reset to starter code" }));
@@ -309,7 +333,21 @@ describe("timeouts and stopping", () => {
     const source = "function decide() { return { type: 'wait' }; }";
     await services.drafts.saveLearnDraft(
       "endless-patrol",
-      LocalDraft.fresh(javascript(source), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(source),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     const runtimes = neverReadyRuntimes();
     await openLesson("endless-patrol", { ...services, runtimes });
@@ -336,7 +374,17 @@ describe("timeouts and stopping", () => {
       "blind-hunter",
       LocalDraft.fresh(
         javascript("function decide(state) {\n  return state.nothing.here;\n}"),
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );

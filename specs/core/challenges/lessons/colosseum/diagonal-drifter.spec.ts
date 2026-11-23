@@ -19,7 +19,17 @@ function attempt(source: string) {
     {
       challenge: diagonalDrifter,
       strategy: javascript(source),
-      appearance: { seed: 1, generatorVersion: 1 },
+      appearance: {
+        seed: 1,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
     },
     runtime,
   ).run();

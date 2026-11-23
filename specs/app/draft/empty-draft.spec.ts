@@ -9,7 +9,17 @@ import { describe, expect, it, vi } from "vitest";
 const SOURCE = { load: vi.fn(), save: vi.fn(), fallback: vi.fn() };
 const DRAFT = LocalDraft.fresh(
   { language: "javascript", source: "code" },
-  { seed: 1, generatorVersion: 1 },
+  {
+    seed: 1,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   1,
 ).record();
 const EMPTY: DraftState = EmptyDraft.START;

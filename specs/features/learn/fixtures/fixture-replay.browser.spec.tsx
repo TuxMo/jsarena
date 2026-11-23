@@ -38,7 +38,17 @@ describe("FixtureReplay", () => {
         {
           actorId: "bat",
           role: "dummy",
-          appearance: { seed: 2, generatorVersion: 1 },
+          appearance: {
+            seed: 2,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
           name: "Bat",
         },
       ],

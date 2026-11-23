@@ -21,18 +21,26 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: canonical quality gate; 4,508 tests with 100% lines, branches, functions, and statements; production build; 67 Playwright journeys; BrowserOS desktop inspection.
 - Known difference: the landing environmental plate does not yet contain procedural foreground monsters. They must come from the redesigned generator, never a baked concept image.
 
-## Active checkpoint
-
 ### Track detail
 
+- Commit: `296daf6`
 - Implemented: real 14-lesson JavaScript sequence, truthful Start/Continue/Review lesson actions, compact progress summary, responsive vertical sequence, and dominant next-lesson action.
 - Preserved difference: concept-only lesson avatars were omitted because the real lesson contract owns no per-lesson appearance. No decorative identity was invented.
-- Verification in progress: focused browser behavior, standards, responsive browser inspection, full quality, build, and journeys.
+- Verification: canonical quality gate, production build, 67 Playwright journeys, and all nine responsive visual baselines.
+
+## Active checkpoint
+
+### Procedural appearance system
+
+- Implemented: generator version 2, explicit persisted recipes, recipe-owned rendering choices, silhouette compatibility validation, and recipe propagation through profiles, drafts, transfer files, APIs, published bots, ranked matches, and replay snapshots.
+- Intentional reset: profile schema version 1 is discarded rather than migrated, matching the approved prelaunch clean-start policy.
+- Verification: canonical quality gate with 4,520 tests and 100% coverage, production build, 67 Playwright journeys, and all nine responsive visual baselines.
+- Next dependency: redesigned SVG layers, expressions, poses, texture keys, and the fixed contact-sheet review surface.
 
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
-2. Procedural appearance recipe and generator redesign.
+2. Procedural renderer redesign and contact sheet.
 3. Initial arena previews and responsive workbench foundation.
 4. Monster Lab.
 5. Lesson and Battle workbenches.

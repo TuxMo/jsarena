@@ -14,7 +14,17 @@ import { SyncQueue } from "@src/core/storage/sync/queue";
 import { describe, expect, it, vi } from "vitest";
 
 const KEY = "battle:one";
-const APPEARANCE = { seed: 1, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 1,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 async function fixture() {
   const store = await LocalStore.open({ name: `jsarena-spec-${crypto.randomUUID()}` });
   const cloud = new Cloud();

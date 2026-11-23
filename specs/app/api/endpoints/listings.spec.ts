@@ -6,7 +6,17 @@ const entry = {
   id: "i1",
   displayName: "Gloom",
   ownerHandle: "ada",
-  appearance: { seed: 7, generatorVersion: 1 },
+  appearance: {
+    seed: 7,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   firstPublishedAt: 100,
   revision: 2,
   rating: 1200,

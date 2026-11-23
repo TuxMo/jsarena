@@ -16,7 +16,17 @@ const OWN = {
   ownItemId: "own-item",
   opponentItemId: "rival-item",
   strategy: WAIT,
-  appearance: { seed: 3, generatorVersion: 1 },
+  appearance: {
+    seed: 3,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
 };
 const RESULT_TIMEOUT = { timeout: 30_000 };
 

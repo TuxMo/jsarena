@@ -1,3 +1,4 @@
+import type { AppearanceRecipe, SilhouetteName } from "../contracts/appearance";
 import type { Coordinates } from "../contracts/state";
 import silhouettes from "./data/silhouettes.json";
 import type { AccessoryName, EyeStyleName, MouthStyleName } from "./parts";
@@ -37,12 +38,14 @@ export class Silhouette<Name extends string = string> {
   accessories(): readonly AccessoryName[] {
     return this.definition.accessories as AccessoryName[];
   }
+  accepts(recipe: AppearanceRecipe): boolean {
+    const eyes = this.eyes().includes(recipe.eyes);
+    const mouth = this.mouths().includes(recipe.mouth);
+    const accessory = this.accessories().includes(recipe.accessory);
+    return eyes && mouth && accessory;
+  }
 }
-export type SilhouetteName =
-  | typeof Silhouette.SKELETON.name
-  | typeof Silhouette.GHOST.name
-  | typeof Silhouette.BLOB.name
-  | typeof Silhouette.IMP.name;
+export type { SilhouetteName };
 export class Silhouettes {
   static readonly ALL = new Silhouettes([
     Silhouette.SKELETON,
@@ -57,5 +60,8 @@ export class Silhouettes {
   }
   names(): SilhouetteName[] {
     return this.members.map((member) => member.name);
+  }
+  accepts(recipe: AppearanceRecipe): boolean {
+    return this.find(recipe.silhouette).accepts(recipe);
   }
 }

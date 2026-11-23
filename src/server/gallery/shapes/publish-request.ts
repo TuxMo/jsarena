@@ -2,20 +2,13 @@ import { Language } from "../../../core/contracts/strategy";
 import { DisplayNameLength } from "../../../core/identity/display-name";
 import { ByteSize } from "../../../core/limits/byte-size";
 import { RevisionShape } from "../../../core/publish/revision";
-import { SeedShape } from "../../../core/random/seed";
 import { LiteralShape, NullableShape } from "../../../core/shape/collections";
 import { ExactShape } from "../../../core/shape/exact";
-import { NumberBounds, NumberShape } from "../../../core/shape/numbers";
 import type { ParsedOf } from "../../../core/shape/shape";
 import { ReferenceShape, StrategySourceShape, StringShape } from "../../../core/shape/text";
+import { AppearanceIdentityShape } from "../../../core/storage/shapes/strategy";
 export class AppearanceShape {
-  private static readonly GENERATOR_VERSION_LIMIT = 1_000_000;
-  private readonly shape = new ExactShape({
-    seed: new SeedShape(),
-    generatorVersion: new NumberShape(
-      NumberBounds.between(0, AppearanceShape.GENERATOR_VERSION_LIMIT),
-    ),
-  });
+  private readonly shape = new AppearanceIdentityShape();
   parse(candidate: unknown) {
     return this.shape.parse(candidate);
   }

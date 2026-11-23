@@ -6,7 +6,17 @@ const file = {
   ...StrategyFileFormat.CURRENT.header(),
   name: "Lantern",
   strategy: { language: "javascript", source: "x" },
-  appearance: { seed: 1, generatorVersion: 1 },
+  appearance: {
+    seed: 1,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
 };
 describe("ImportRules", () => {
   const rules = new ImportRules(["javascript"]);

@@ -21,7 +21,17 @@ describe("LanguageText.logLine", () => {
 
 describe("CombatantLanguages", () => {
   it("finds each combatant's language and nothing for others", () => {
-    const appearance = { seed: 1, generatorVersion: 1 };
+    const appearance = {
+      seed: 1,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    };
     const languageOf = new CombatantLanguages([
       { actorId: "hero", role: "player", appearance, language: "javascript" },
       { actorId: "bat", role: "dummy", appearance },

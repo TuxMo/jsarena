@@ -1,3 +1,4 @@
+import { AppearanceGenerator } from "../../../core/appearance/generator";
 import type { AppearanceIdentity } from "../../../core/contracts/appearance";
 import type { Strategy } from "../../../core/contracts/strategy";
 import type { TurnRecord } from "../../../core/contracts/turn";
@@ -49,7 +50,7 @@ export class RankedMatch {
     }).run();
   }
   #combatantsOf({ own, opponent, seed, appearance }: RankedSides): Combatant[] {
-    const rivalAppearance = { seed, generatorVersion: appearance.generatorVersion };
+    const rivalAppearance = AppearanceGenerator.CURRENT.create(seed);
     return [
       {
         actorId: DuelSide.PLAYER.id,

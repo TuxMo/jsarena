@@ -121,7 +121,11 @@ describe("ArenaRules", () => {
 
 describe("ArenaSetup create properties", () => {
   const seeds = fc.integer({ min: 0, max: 2 ** 32 - 1 });
-  const identities = fc.record({ seed: seeds, generatorVersion: fc.integer({ min: 0, max: 3 }) });
+  const identities = fc.record({
+    seed: seeds,
+    generatorVersion: fc.integer({ min: 0, max: 3 }),
+    recipe: fc.constant(AppearanceGenerator.CURRENT.create(1).recipe),
+  });
   it("derives the same arena from a seed however many appearances were generated before", () => {
     fc.assert(
       fc.property(seeds, fc.array(identities, { maxLength: 20 }), (seed, cosmetic) => {

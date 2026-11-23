@@ -6,6 +6,7 @@ import { ExactShape } from "../shape/exact";
 import { NumberBounds, NumberShape } from "../shape/numbers";
 import type { ParsedOf } from "../shape/shape";
 import { StrategySourceShape, StringShape } from "../shape/text";
+import { AppearanceIdentityShape } from "../storage/shapes/strategy";
 
 class EntryFields {
   private readonly shortText = new StringShape(ByteSize.bytes(1024));
@@ -19,7 +20,7 @@ class EntryFields {
   entry() {
     const text = this.shortText;
     const whole = this.wholeNumber;
-    const appearance = new ExactShape({ seed: whole, generatorVersion: whole });
+    const appearance = new AppearanceIdentityShape();
     return {
       id: text,
       displayName: text,

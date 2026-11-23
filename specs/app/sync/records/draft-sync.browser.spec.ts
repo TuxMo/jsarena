@@ -13,7 +13,17 @@ import { LocalStore } from "@src/core/storage/local-store";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-const APPEARANCE = { seed: 3, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const KEY = "battle:one";
 
 function draftOf(source: string, updatedAt: number, earlier: readonly string[] = []): Draft {

@@ -2,6 +2,7 @@ import type { Appearance } from "@src/core/appearance/catalog";
 import { type ExpressionName, Expressions } from "@src/core/appearance/expression";
 import { FaceLayer } from "@src/core/appearance/face-layer";
 import { AppearanceGenerator } from "@src/core/appearance/generator";
+import type { AppearanceIdentity } from "@src/core/contracts/appearance";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
@@ -10,10 +11,20 @@ const EXPRESSIONS = Expressions.ALL.names();
 function faceSvg(look: Appearance, expression: ExpressionName): string {
   return new FaceLayer(look).svg(expression);
 }
-function generateAppearance(identity: { seed: number; generatorVersion: number }): Appearance {
+function generateAppearance(identity: AppearanceIdentity): Appearance {
   return AppearanceGenerator.CURRENT.generate(identity);
 }
-const appearance = generateAppearance({ seed: 8, generatorVersion: 1 });
+const appearance = generateAppearance({
+  seed: 8,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+});
 
 describe("faceSvg", () => {
   it("draws a distinct face for each of the five expressions", () => {
@@ -49,7 +60,8 @@ describe("faceSvg", () => {
         fc.integer({ min: 0, max: 2 ** 32 - 1 }),
         fc.constantFrom(...EXPRESSIONS),
         (seed, expression) => {
-          const markup = faceSvg(generateAppearance({ seed, generatorVersion: 1 }), expression);
+          const identity = AppearanceGenerator.CURRENT.create(seed);
+          const markup = faceSvg(generateAppearance(identity), expression);
           const svg = markup.slice(markup.indexOf(">") + 1).replace(/#[0-9a-f]{6}/g, "");
           const numbers = [...svg.matchAll(/-?\d+(\.\d+)?/g)].map((match) => Number(match[0]));
           expect(numbers.every((value) => value >= 0 && value <= SVG_SIZE)).toBe(true);

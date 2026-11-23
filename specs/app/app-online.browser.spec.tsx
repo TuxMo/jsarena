@@ -10,7 +10,17 @@ import { json, SIGN_OUT } from "./account/support";
 import { disposeLaunched, launch } from "./online";
 import { Cloud } from "./sync/cloud";
 
-const APPEARANCE = { seed: 4, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 4,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const SECOND = 1000;
 
 afterEach(async () => {

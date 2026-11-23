@@ -16,7 +16,17 @@ afterEach(async () => {
 const lesson = javascriptLesson();
 const draft = LocalDraft.fresh(
   { language: "javascript", source: lesson.variant.starter },
-  { seed: 1, generatorVersion: 1 },
+  {
+    seed: 1,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
   1,
 ).record();
 type CarryProbe = { current?: LessonCarry; location?: string; state?: unknown };

@@ -8,16 +8,30 @@ import { describe, expect, it } from "vitest";
 
 describe("AppearanceIdentityShape", () => {
   const shape = new AppearanceIdentityShape();
-  it("accepts an unsigned 32-bit seed with a positive generator version", () => {
-    expect(shape.parse({ seed: 4_294_967_295, generatorVersion: 1 }).isAccepted()).toBe(true);
+  const recipe = {
+    silhouette: "skeleton",
+    paletteId: "bone",
+    eyes: "hollow",
+    mouth: "teeth",
+    accessory: "hat",
+  };
+  it("accepts an unsigned 32-bit seed, version, and compatible explicit recipe", () => {
+    const identity = { seed: 4_294_967_295, generatorVersion: 2, recipe };
+    expect(shape.parse(identity).isAccepted()).toBe(true);
   });
   it.each([
-    ["a negative seed", { seed: -1, generatorVersion: 1 }],
-    ["a seed beyond 32 bits", { seed: 2 ** 32, generatorVersion: 1 }],
-    ["a fractional seed", { seed: 1.5, generatorVersion: 1 }],
-    ["a zero generator version", { seed: 1, generatorVersion: 0 }],
-    ["a missing seed", { generatorVersion: 1 }],
-    ["an extra key", { seed: 1, generatorVersion: 1, color: "red" }],
+    ["a negative seed", { seed: -1, generatorVersion: 2, recipe }],
+    ["a seed beyond 32 bits", { seed: 2 ** 32, generatorVersion: 2, recipe }],
+    ["a fractional seed", { seed: 1.5, generatorVersion: 2, recipe }],
+    ["a zero generator version", { seed: 1, generatorVersion: 0, recipe }],
+    ["a missing seed", { generatorVersion: 2, recipe }],
+    ["a missing recipe", { seed: 1, generatorVersion: 2 }],
+    ["an invalid trait", { seed: 1, generatorVersion: 2, recipe: { ...recipe, eyes: "tiny" } }],
+    [
+      "an incompatible trait",
+      { seed: 1, generatorVersion: 2, recipe: { ...recipe, eyes: "tall" } },
+    ],
+    ["an extra key", { seed: 1, generatorVersion: 2, recipe, color: "red" }],
     ["a string", "seed"],
     ["null", null],
   ])("rejects %s", (_description, value) => {

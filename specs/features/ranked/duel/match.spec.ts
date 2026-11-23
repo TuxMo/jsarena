@@ -6,7 +6,17 @@ import { describe, expect, it } from "vitest";
 
 const RUN_TIMEOUT = { timeout: 30_000 };
 const WAIT = { language: "javascript", source: "function decide() { return { type: 'wait' }; }" };
-const APPEARANCE = { seed: 3, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 async function play(seed: number) {
   const runtimes = await realSandbox();

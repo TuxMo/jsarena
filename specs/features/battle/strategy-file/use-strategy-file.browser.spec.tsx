@@ -92,11 +92,31 @@ describe("strategy file hooks", () => {
     const text = new StrategyExport({
       name: "Lantern",
       strategy: WAIT,
-      appearance: { seed: 9, generatorVersion: 1 },
+      appearance: {
+        seed: 9,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
     }).text();
     await act(async () => file(probe).importing.run(strategyFile(text)));
     expect(file(probe).notices.statusOr("")).toBe("Imported Lantern.");
-    expect(controller.adopt).toHaveBeenCalledWith(WAIT, { seed: 9, generatorVersion: 1 });
+    expect(controller.adopt).toHaveBeenCalledWith(WAIT, {
+      seed: 9,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    });
   });
 
   it("explains a file it cannot import and keeps the draft", async () => {

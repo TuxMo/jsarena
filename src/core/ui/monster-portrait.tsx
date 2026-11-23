@@ -23,11 +23,7 @@ export function MonsterPortrait({
   expression = Expression.NEUTRAL.name,
   size = PortraitSize.DEFAULT.pixels(),
 }: MonsterPortraitProps) {
-  const { seed, generatorVersion } = appearance;
-  const look = useMemo(
-    () => AppearanceGenerator.CURRENT.generate({ seed, generatorVersion }),
-    [seed, generatorVersion],
-  );
+  const look = useMemo(() => AppearanceGenerator.CURRENT.generate(appearance), [appearance]);
   const label = new Template(EN.look.portrait).fill({ name, look: new LookDescriber(look).text() });
   return (
     <span

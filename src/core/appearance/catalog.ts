@@ -1,9 +1,6 @@
-import type { AppearanceIdentity } from "../contracts/appearance";
-import type { PaletteName } from "./palette";
-import type { AccessoryName, EyeStyleName, MouthStyleName } from "./parts";
-import type { SilhouetteName } from "./silhouette";
+import type { AppearanceIdentity, AppearanceRecipe } from "../contracts/appearance";
 export class GeneratorVersion {
-  static readonly CURRENT = new GeneratorVersion(1);
+  static readonly CURRENT = new GeneratorVersion(2);
   private constructor(private readonly version: number) {}
   value(): number {
     return this.version;
@@ -12,11 +9,7 @@ export class GeneratorVersion {
     return candidate === this.version;
   }
 }
-export type Appearance = AppearanceIdentity & {
-  readonly fallback: boolean;
-  readonly silhouette: SilhouetteName;
-  readonly paletteId: PaletteName;
-  readonly eyes: EyeStyleName;
-  readonly mouth: MouthStyleName;
-  readonly accessory: AccessoryName;
-};
+export type Appearance = AppearanceIdentity &
+  AppearanceRecipe & {
+    readonly fallback: boolean;
+  };

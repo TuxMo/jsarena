@@ -9,14 +9,36 @@ describe("RerollMemory", () => {
     expect(RerollMemory.NONE.canUndo()).toBe(false);
   });
   it("offers an undo once an appearance was remembered", () => {
-    expect(RerollMemory.NONE.remembering({ seed: 1, generatorVersion: 1 }).canUndo()).toBe(true);
+    expect(
+      RerollMemory.NONE.remembering({
+        seed: 1,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      }).canUndo(),
+    ).toBe(true);
   });
 });
 
 describe("RerollMemory undo", () => {
   const draft = LocalDraft.fresh(
     { language: "javascript", source: "code" },
-    { seed: 1, generatorVersion: 1 },
+    {
+      seed: 1,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
     1,
   ).record();
   const loaded = new LoadedDraft(
@@ -27,7 +49,27 @@ describe("RerollMemory undo", () => {
     expect(RerollMemory.NONE.undo(loaded, 2)).toBe(loaded);
   });
   it("brings back the remembered appearance", () => {
-    const remembered = RerollMemory.NONE.remembering({ seed: 9, generatorVersion: 1 });
-    expect(remembered.undo(loaded, 2).draft().appearance).toEqual({ seed: 9, generatorVersion: 1 });
+    const remembered = RerollMemory.NONE.remembering({
+      seed: 9,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    });
+    expect(remembered.undo(loaded, 2).draft().appearance).toEqual({
+      seed: 9,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    });
   });
 });

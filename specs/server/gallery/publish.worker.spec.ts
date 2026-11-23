@@ -90,7 +90,22 @@ describe("publish", () => {
     ["an unknown field", publishBody({ extra: 1 })],
     ["a missing field", { ...publishBody(), versionId: undefined }],
     ["an unknown language", publishBody({ language: "cobol" })],
-    ["a bad appearance", publishBody({ appearance: { seed: -1, generatorVersion: 1 } })],
+    [
+      "a bad appearance",
+      publishBody({
+        appearance: {
+          seed: -1,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+      }),
+    ],
     ["a bad fork source", publishBody({ forkSource: { itemId: "x" } })],
   ])("rejects %s as shape.invalid", async (_name, body) => {
     const response = await publish("ada", body);

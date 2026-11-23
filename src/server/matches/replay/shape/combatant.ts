@@ -1,10 +1,9 @@
 import { ByteSize } from "../../../../core/limits/byte-size";
-import { SeedShape } from "../../../../core/random/seed";
 import { CombatantRoles } from "../../../../core/replay/record";
 import { LiteralShape, OneOfShape } from "../../../../core/shape/collections";
 import { ExactShape } from "../../../../core/shape/exact";
-import { IntegerShape, NumberBounds } from "../../../../core/shape/numbers";
 import { ReferenceShape, StringShape } from "../../../../core/shape/text";
+import { AppearanceIdentityShape } from "../../../../core/storage/shapes/strategy";
 
 export class CombatantShape {
   private static readonly LABEL_BYTES = 128;
@@ -27,10 +26,7 @@ export class CombatantShape {
     return {
       actorId: new ReferenceShape(),
       role: new LiteralShape(...CombatantRoles.ALL.names()),
-      appearance: new ExactShape({
-        seed: new SeedShape(),
-        generatorVersion: new IntegerShape(NumberBounds.POSITIVE_INTEGER),
-      }),
+      appearance: new AppearanceIdentityShape(),
     };
   }
 }

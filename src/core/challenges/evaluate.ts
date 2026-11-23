@@ -1,4 +1,4 @@
-import { GeneratorVersion } from "../appearance/catalog";
+import { AppearanceGenerator } from "../appearance/generator";
 import { ActionType } from "../contracts/action";
 import type { AppearanceIdentity } from "../contracts/appearance";
 import { DecisionKind, type DecisionResult } from "../contracts/decision";
@@ -47,10 +47,7 @@ class FixtureDummies {
     return this.dummies.map((dummy) => ({
       actorId: dummy.id,
       role: CombatantRole.DUMMY.name,
-      appearance: {
-        seed: dummy.appearanceSeed,
-        generatorVersion: GeneratorVersion.CURRENT.value(),
-      },
+      appearance: AppearanceGenerator.CURRENT.create(dummy.appearanceSeed),
       name: dummy.name,
     }));
   }

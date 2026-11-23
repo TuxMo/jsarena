@@ -18,7 +18,17 @@ describe("RankedPairing", () => {
       ownItemId: "own-1",
       opponentItemId: "rival-1",
       strategy: { language: "javascript", source: "function decide() {}" },
-      appearance: { seed: 7, generatorVersion: 1 },
+      appearance: {
+        seed: 7,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
     });
   });
 

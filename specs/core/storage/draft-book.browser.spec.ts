@@ -3,7 +3,17 @@ import { DraftBook } from "@src/core/storage/draft-book";
 import { LocalStore } from "@src/core/storage/local-store";
 import { describe, expect, it, vi } from "vitest";
 
-const appearance = { seed: 4, generatorVersion: 1 };
+const appearance = {
+  seed: 4,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 function javascript(source: string) {
   return LocalDraft.fresh({ language: "javascript", source }, appearance, 1).record();

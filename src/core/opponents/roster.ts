@@ -1,4 +1,4 @@
-import { GeneratorVersion } from "../appearance/catalog";
+import { AppearanceGenerator } from "../appearance/generator";
 import type { AppearanceIdentity } from "../contracts/appearance";
 import { Language, type Strategy } from "../contracts/strategy";
 import { ChaserSource, type OpponentSource, PatrolSource, SurvivorSource } from "./strategies";
@@ -17,7 +17,7 @@ class Profile {
   ) {}
   opponent(names: Pick<Opponent, "id" | "name" | "shortName" | "temperament">): Opponent {
     const strategy = { language: Language.JAVASCRIPT.name, source: this.source.text() };
-    const appearance = { seed: this.seed, generatorVersion: GeneratorVersion.CURRENT.value() };
+    const appearance = AppearanceGenerator.CURRENT.create(this.seed);
     return { ...names, strategy, appearance };
   }
 }

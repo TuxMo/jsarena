@@ -18,7 +18,17 @@ afterEach(async () => {
 });
 
 const WAITING = 'function decide() { return { type: "wait" }; }';
-const appearance = { seed: 9, generatorVersion: 1 };
+const appearance = {
+  seed: 9,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 const draftOf = (source: string) =>
   LocalDraft.fresh({ language: "javascript", source }, appearance, 1).record();

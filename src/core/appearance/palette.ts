@@ -1,3 +1,4 @@
+import type { PaletteName } from "../contracts/appearance";
 import palettes from "./data/palettes.json";
 
 type Colors = {
@@ -33,13 +34,7 @@ export class Palette<Name extends string = string> {
     return "#ffffff";
   }
 }
-export type PaletteName =
-  | typeof Palette.BONE.name
-  | typeof Palette.ECTOPLASM.name
-  | typeof Palette.PUMPKIN.name
-  | typeof Palette.MOONLIGHT.name
-  | typeof Palette.BOG.name
-  | typeof Palette.EMBER.name;
+export type { PaletteName };
 export class Palettes {
   static readonly ALL = new Palettes([
     Palette.BONE,

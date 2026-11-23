@@ -47,13 +47,33 @@ export function specDuelReplay(
       {
         actorId: DuelSide.PLAYER.id,
         role: "player",
-        appearance: { seed: 1, generatorVersion: 1 },
+        appearance: {
+          seed: 1,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         language: "javascript",
       },
       {
         actorId: DuelSide.RIVAL.id,
         role: "opponent",
-        appearance: { seed: 2, generatorVersion: 1 },
+        appearance: {
+          seed: 2,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         language: "javascript",
       },
     ],

@@ -32,7 +32,23 @@ function moveTurn(round: number): TurnRecord {
 const replay = new ReplayBuilder({
   scenario: { id: "spec", version: 1 },
   seed: 1,
-  combatants: [{ actorId: "hero", role: "player", appearance: { seed: 5, generatorVersion: 1 } }],
+  combatants: [
+    {
+      actorId: "hero",
+      role: "player",
+      appearance: {
+        seed: 5,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
+    },
+  ],
   match: {
     initial,
     turns: [moveTurn(1), moveTurn(2), moveTurn(3)],

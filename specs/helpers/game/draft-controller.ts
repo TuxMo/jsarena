@@ -21,7 +21,17 @@ export function specController(overrides: SpecControllerOverrides = {}): DraftCo
     overrides.draft ??
     LocalDraft.fresh(
       { language: "javascript", source: "function decide() {}" },
-      { seed: 7, generatorVersion: 1 },
+      {
+        seed: 7,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
       1,
     ).record();
   const source: DraftSource = { load: vi.fn(), save: vi.fn(), fallback: vi.fn() };

@@ -58,8 +58,36 @@ const match: MatchRecord<{ readonly outcome: string }> = {
 };
 
 const combatants = [
-  { actorId: "hero", role: "player", appearance: { seed: 11, generatorVersion: 1 } },
-  { actorId: "ghost", role: "opponent", appearance: { seed: 22, generatorVersion: 1 } },
+  {
+    actorId: "hero",
+    role: "player",
+    appearance: {
+      seed: 11,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
+  {
+    actorId: "ghost",
+    role: "opponent",
+    appearance: {
+      seed: 22,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
 ] as const;
 
 const replay = new ReplayBuilder({
@@ -88,7 +116,17 @@ describe("ReplayBuilder.build", () => {
   });
 
   it("snapshots appearance so later changes to the caller's data do not alter it", () => {
-    const appearance = { seed: 1, generatorVersion: 1 };
+    const appearance = {
+      seed: 1,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    };
     const snapshot = new ReplayBuilder({
       scenario: { id: "s", version: 1 },
       seed: 1,

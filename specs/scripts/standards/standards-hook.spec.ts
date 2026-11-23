@@ -39,7 +39,8 @@ describe("the post-task standards review hook file", () => {
 
 let repo: string;
 
-const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, stdio: "ignore" });
+const git = (...args: string[]) =>
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd: repo, stdio: "ignore" });
 
 const stubPnpm = () => {
   mkdirSync(join(repo, "bin"));

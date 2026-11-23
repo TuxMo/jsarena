@@ -6,7 +6,17 @@ import { type Draft, LocalDraft } from "@src/core/storage/draft";
 import { LocalStore } from "@src/core/storage/local-store";
 import { describe, expect, it } from "vitest";
 
-const APPEARANCE = { seed: 3, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const KEY = "learn:variables:javascript";
 
 function draftOf(source: string, updatedAt: number, earlier: readonly string[] = []): Draft {

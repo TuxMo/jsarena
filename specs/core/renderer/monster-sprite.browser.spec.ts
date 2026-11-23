@@ -8,8 +8,36 @@ import type { Combatant } from "@src/core/replay/record";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const combatants: Combatant[] = [
-  { actorId: "hero", role: "player", appearance: { seed: 11, generatorVersion: 1 } },
-  { actorId: "ghost", role: "opponent", appearance: { seed: 22, generatorVersion: 1 } },
+  {
+    actorId: "hero",
+    role: "player",
+    appearance: {
+      seed: 11,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
+  {
+    actorId: "ghost",
+    role: "opponent",
+    appearance: {
+      seed: 22,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
 ];
 
 const PLAYER_MARKER = 0x7cf5ff;
@@ -88,7 +116,17 @@ describe("MonsterSprite", () => {
     const dummy: Combatant = {
       actorId: "bat",
       role: "dummy",
-      appearance: { seed: 33, generatorVersion: 1 },
+      appearance: {
+        seed: 33,
+        generatorVersion: 2,
+        recipe: {
+          silhouette: "ghost",
+          paletteId: "moonlight",
+          eyes: "round",
+          mouth: "grin",
+          accessory: "none",
+        } as const,
+      },
     };
     await renderer.load({ board: { rows: ["....."] }, combatants: [dummy] });
     const state = specArena(["....."], [specActor("bat", { x: 2, y: 0 })]);

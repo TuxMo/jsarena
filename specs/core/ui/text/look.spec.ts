@@ -3,7 +3,7 @@ import { LookDescriber } from "@src/core/ui/text/look";
 import { describe, expect, it } from "vitest";
 
 describe("LookDescriber", () => {
-  const base = AppearanceGenerator.CURRENT.generate({ seed: 1, generatorVersion: 1 });
+  const base = AppearanceGenerator.CURRENT.generate(AppearanceGenerator.CURRENT.create(1));
 
   it("describes palette, silhouette, eyes, and mouth", () => {
     expect(
@@ -34,7 +34,17 @@ describe("LookDescriber", () => {
   it("says when a monster is shown with a stand-in look", () => {
     expect(
       new LookDescriber(
-        AppearanceGenerator.CURRENT.generate({ seed: 1, generatorVersion: 42 }),
+        AppearanceGenerator.CURRENT.generate({
+          seed: 1,
+          generatorVersion: 42,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        }),
       ).text(),
     ).toBe("a stand-in look, because this monster was made by a different version of JS Arena");
   });

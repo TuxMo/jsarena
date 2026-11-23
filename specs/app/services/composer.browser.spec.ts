@@ -11,7 +11,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 afterEach(disposeServices);
 
 const VIEW = specView();
-const APPEARANCE = { seed: 1, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 1,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 describe("ServiceComposer", () => {
   it("connects to local storage", async () => {

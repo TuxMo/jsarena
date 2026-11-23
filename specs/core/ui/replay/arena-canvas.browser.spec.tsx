@@ -10,7 +10,21 @@ import { page } from "vitest/browser";
 afterEach(unmountAll);
 
 const combatants: Combatant[] = [
-  { actorId: "hero", role: "player", appearance: { seed: 5, generatorVersion: 1 } },
+  {
+    actorId: "hero",
+    role: "player",
+    appearance: {
+      seed: 5,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
 ];
 const state = specArena(["...", ".^E"], [specActor("hero", { x: 0, y: 0 }, { health: 7 })]);
 const stage = { board: state.board, combatants };

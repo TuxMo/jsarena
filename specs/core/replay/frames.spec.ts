@@ -59,8 +59,36 @@ const match: MatchRecord<{ readonly outcome: string }> = {
 };
 
 const combatants = [
-  { actorId: "hero", role: "player", appearance: { seed: 11, generatorVersion: 1 } },
-  { actorId: "ghost", role: "opponent", appearance: { seed: 22, generatorVersion: 1 } },
+  {
+    actorId: "hero",
+    role: "player",
+    appearance: {
+      seed: 11,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
+  {
+    actorId: "ghost",
+    role: "opponent",
+    appearance: {
+      seed: 22,
+      generatorVersion: 2,
+      recipe: {
+        silhouette: "ghost",
+        paletteId: "moonlight",
+        eyes: "round",
+        mouth: "grin",
+        accessory: "none",
+      } as const,
+    },
+  },
 ] as const;
 
 const replay = new ReplayBuilder({

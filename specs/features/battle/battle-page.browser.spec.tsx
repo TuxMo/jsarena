@@ -65,7 +65,17 @@ describe("Monster Pit", () => {
       "walls",
       LocalDraft.fresh(
         javascript("function decide() { return { type: 'move', direction: 'north' }; }"),
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );
@@ -87,7 +97,21 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "legal",
-      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(WAIT),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=legal", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -102,7 +126,17 @@ describe("Monster Pit", () => {
       "walls",
       LocalDraft.fresh(
         javascript("function decide() { return { type: 'move', direction: 'north' }; }"),
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );
@@ -120,7 +154,21 @@ describe("Monster Pit", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "passive",
-      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(WAIT),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=passive", services);
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
@@ -135,7 +183,21 @@ describe("Monster Pit", () => {
       "function decide() { let total = 0; for (let i = 0; i < 300000; i++) total += i; return { type: 'wait' }; }";
     await services.drafts.saveBattleDraft(
       "slow",
-      LocalDraft.fresh(javascript(slow), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(slow),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=slow", services);
     await userEvent.click(page.getByRole("radio", { name: /The Lantern Patrol/ }));
@@ -186,7 +248,21 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "from-lesson",
-      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(WAIT),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=from-lesson&from=wandering-skeleton", services);
     await expect
@@ -199,7 +275,21 @@ describe("arriving from a lesson", () => {
     const services = await specServices();
     await services.drafts.saveBattleDraft(
       "edit-me",
-      LocalDraft.fresh(javascript(WAIT), { seed: 5, generatorVersion: 1 }, 1).record(),
+      LocalDraft.fresh(
+        javascript(WAIT),
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+        1,
+      ).record(),
     );
     await openPit("/battle?draft=edit-me", services);
     await userEvent.click(
@@ -220,7 +310,17 @@ describe("arriving from a lesson", () => {
       "elsewhere",
       LocalDraft.fresh(
         { language: "cobol", source: "MOVE EAST." },
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );
@@ -236,7 +336,17 @@ describe("arriving from a lesson", () => {
       "elsewhere",
       LocalDraft.fresh(
         { language: "cobol", source: "MOVE EAST." },
-        { seed: 5, generatorVersion: 1 },
+        {
+          seed: 5,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
         1,
       ).record(),
     );
@@ -246,7 +356,17 @@ describe("arriving from a lesson", () => {
         new StrategyExport({
           name: "Back home",
           strategy: javascript(WAIT),
-          appearance: { seed: 1, generatorVersion: 1 },
+          appearance: {
+            seed: 1,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
         }).text(),
       ],
       "s.json",
@@ -286,7 +406,17 @@ describe("export and import", () => {
         new StrategyExport({
           name: "Imported",
           strategy: javascript(WAIT),
-          appearance: { seed: 4242, generatorVersion: 1 },
+          appearance: {
+            seed: 4242,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
         }).text(),
       ],
       "strategy.json",
@@ -305,7 +435,17 @@ describe("export and import", () => {
         new StrategyExport({
           name: "Elsewhere",
           strategy: { language: "cobol", source: "MOVE EAST." },
-          appearance: { seed: 1, generatorVersion: 1 },
+          appearance: {
+            seed: 1,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
         }).text(),
       ],
       "s.json",
@@ -340,7 +480,17 @@ describe("export and import", () => {
         new StrategyExport({
           name: "Lantern Trick",
           strategy: javascript(WAIT),
-          appearance: { seed: 1, generatorVersion: 1 },
+          appearance: {
+            seed: 1,
+            generatorVersion: 2,
+            recipe: {
+              silhouette: "ghost",
+              paletteId: "moonlight",
+              eyes: "round",
+              mouth: "grin",
+              accessory: "none",
+            } as const,
+          },
         }).text(),
       ],
       "s.json",

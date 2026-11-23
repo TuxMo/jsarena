@@ -16,7 +16,17 @@ import { describe, expect, it, vi } from "vitest";
 const ACCOUNT = "acct-1";
 const KEY = "battle:one";
 const SECOND = 1000;
-const APPEARANCE = { seed: 4, generatorVersion: 1 };
+const APPEARANCE = {
+  seed: 4,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 function draftOf(source: string, updatedAt: number): Draft {
   return LocalDraft.fresh({ language: "javascript", source }, APPEARANCE, updatedAt).record();

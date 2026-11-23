@@ -13,7 +13,17 @@ beforeAll(async () => {
   runner = await realSandbox();
 });
 
-const appearance = { seed: 12, generatorVersion: 1 };
+const appearance = {
+  seed: 12,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 const WAIT = javascript("function decide() { return { type: 'wait' }; }");
 const LOOP = javascript("function decide() { while (true) {} }");
 
@@ -182,7 +192,21 @@ describe("DuelRun", () => {
       runner,
     ).run();
     const rerolled = await new DuelRun(
-      { opponent: chaser(), strategy: WAIT, appearance: { seed: 999, generatorVersion: 1 } },
+      {
+        opponent: chaser(),
+        strategy: WAIT,
+        appearance: {
+          seed: 999,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+      },
       runner,
     ).run();
     expect(rerolled.turns).toEqual(plain.turns);

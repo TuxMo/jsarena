@@ -5,7 +5,17 @@ const SUPPORTED = ["javascript"];
 const portable = {
   name: "Lantern",
   strategy: { language: "javascript", source: "function decide() { return { type: 'wait' }; }" },
-  appearance: { seed: 9, generatorVersion: 1 },
+  appearance: {
+    seed: 9,
+    generatorVersion: 2,
+    recipe: {
+      silhouette: "ghost",
+      paletteId: "moonlight",
+      eyes: "round",
+      mouth: "grin",
+      accessory: "none",
+    } as const,
+  },
 };
 
 function fileWith(overrides: Record<string, unknown>): string {
@@ -73,7 +83,17 @@ describe("importStrategy", () => {
         apiVersion: 1,
         name: "Old",
         source: "function decide() {}",
-        appearance: { seed: 1, generatorVersion: 1 },
+        appearance: {
+          seed: 1,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
       }),
       "unsupported-version",
     ],
@@ -106,7 +126,19 @@ describe("importStrategy", () => {
     ],
     [
       "a malformed appearance",
-      fileWith({ appearance: { seed: "nine", generatorVersion: 1 } }),
+      fileWith({
+        appearance: {
+          seed: "nine",
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+      }),
       "invalid-appearance",
     ],
     ["an unexpected field", fileWith({ owner: "someone" }), "not-a-strategy"],

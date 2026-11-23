@@ -49,7 +49,21 @@ export function specFixtureResult(outcome: FixtureOutcome): FixtureResult {
     scenario: { id: `spec/${outcome.fixtureId}`, version: 1 },
     seed: 1,
     combatants: [
-      { actorId: Hero.ACTOR.id, role: "player", appearance: { seed: 1, generatorVersion: 1 } },
+      {
+        actorId: Hero.ACTOR.id,
+        role: "player",
+        appearance: {
+          seed: 1,
+          generatorVersion: 2,
+          recipe: {
+            silhouette: "ghost",
+            paletteId: "moonlight",
+            eyes: "round",
+            mouth: "grin",
+            accessory: "none",
+          } as const,
+        },
+      },
     ],
     match: { initial, turns: [], final: initial, verdict },
   }).build();

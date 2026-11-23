@@ -11,7 +11,17 @@ beforeAll(async () => {
   runtime = await realSandbox();
 });
 
-const appearance = { seed: 3, generatorVersion: 1 };
+const appearance = {
+  seed: 3,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 
 function evaluate(challenge: Challenge, variant: LessonVariant, source: string) {
   return new ChallengeEvaluation(

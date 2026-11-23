@@ -13,7 +13,17 @@ import { repositoryMigrations } from "../db/migrations";
 
 export const ORIGIN = "https://jsarena.test";
 export const PLAYER_HEADER = "x-player";
-export const APPEARANCE = { seed: 7, generatorVersion: 1 };
+export const APPEARANCE = {
+  seed: 7,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  } as const,
+};
 export const NOW = 1_700_000_000_000;
 
 const session: Guard = {
