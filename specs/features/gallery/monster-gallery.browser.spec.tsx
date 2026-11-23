@@ -11,27 +11,30 @@ afterEach(async () => {
   disposeServices();
 });
 
-async function openGallery() {
+async function openLab() {
+  const services = await specServices();
   await render(
     <MemoryRouter initialEntries={["/monsters"]}>
-      <App services={await specServices()} />
+      <App services={services} />
     </MemoryRouter>,
   );
-  await expect
-    .element(page.getByRole("heading", { level: 1, name: "Monster gallery" }))
-    .toBeVisible();
+  await expect.element(page.getByRole("heading", { level: 1, name: "Monster Lab" })).toBeVisible();
+  await expect.element(page.getByRole("img", { name: /Preview monster:/ })).toBeVisible();
+  return services;
 }
 
-describe("MonsterGallery", () => {
+describe("Monster Lab", () => {
   it("shows a contact sheet of 24 generated monsters", async () => {
-    await openGallery();
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
     const portraits = page.getByRole("list", { name: "Generated monsters" }).getByRole("img");
     await expect.element(portraits.nth(23)).toBeVisible();
     expect(portraits.elements()).toHaveLength(24);
   });
 
   it("covers every silhouette and every palette", async () => {
-    await openGallery();
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
     const labels = page
       .getByRole("list", { name: "Generated monsters" })
       .getByRole("img")
@@ -52,7 +55,8 @@ describe("MonsterGallery", () => {
   });
 
   it("redraws every monster's face with the chosen expression", async () => {
-    await openGallery();
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
     const faces = () =>
       [...document.querySelectorAll(".gallery-grid .monster-portrait img:last-child")].map(
         (image) => image.getAttribute("src"),
@@ -67,7 +71,8 @@ describe("MonsterGallery", () => {
   });
 
   it("reads each monster's label once, from its portrait", async () => {
-    await openGallery();
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
     const captions = [
       ...document.querySelectorAll(".gallery-grid li > span:not(.monster-portrait)"),
     ];
@@ -75,12 +80,13 @@ describe("MonsterGallery", () => {
   });
 
   it("labels each monster with its seed", async () => {
-    await openGallery();
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
     await expect.element(page.getByText(`Seed ${GallerySeeds.STANDARD.list()[0]}`)).toBeVisible();
   });
 
   it("explains that looks never change the rules", async () => {
-    await openGallery();
+    await openLab();
     await expect
       .element(
         page.getByText(
@@ -88,5 +94,48 @@ describe("MonsterGallery", () => {
         ),
       )
       .toBeVisible();
+  });
+
+  it("offers every stable appearance choice beside a live preview", async () => {
+    await openLab();
+    await expect.element(page.getByRole("img", { name: /Preview monster:/ })).toBeVisible();
+    expect(
+      ["Silhouette", "Palette", "Eyes", "Mouth", "Accessory"].every((name) =>
+        page.getByRole("combobox", { name }).query(),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps choices compatible when the silhouette changes", async () => {
+    await openLab();
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Silhouette" }), "skeleton");
+    await expect.element(page.getByRole("combobox", { name: "Eyes" })).toHaveValue("hollow");
+    await expect.element(page.getByRole("combobox", { name: "Mouth" })).toHaveValue("teeth");
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Eyes" }), "round");
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Mouth" }), "grin");
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Accessory" }), "hat");
+    await expect
+      .element(
+        page.getByRole("img", { name: /Preview monster:.*round eyes.*grinning mouth.*witch hat/ }),
+      )
+      .toBeVisible();
+  });
+
+  it("rerolls visibly and can return to the previous seed", async () => {
+    await openLab();
+    const seed = page.getByText(/Seed \d+/).query()?.textContent ?? "missing seed";
+    await userEvent.click(page.getByRole("button", { name: "Previous seed" }));
+    await expect.element(page.getByText(seed)).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Reroll" }));
+    expect(page.getByText(seed).query()).toBeNull();
+    await userEvent.click(page.getByRole("button", { name: "Previous seed" }));
+    await expect.element(page.getByText(seed)).toBeVisible();
+  });
+
+  it("saves the preview as the player's stable appearance", async () => {
+    const services = await openLab();
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Palette" }), "ember");
+    await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
+    expect((await services.profile.appearance()).recipe.paletteId).toBe("ember");
   });
 });

@@ -1,6 +1,7 @@
 import { Suspense, useRef } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import EN from "../../core/ui/locale/en.json";
+import { AppRoute } from "../routes/app-route";
 import { LazyView } from "../routes/lazy-view";
 import { useServices } from "../services/services";
 import { Loading } from "./loading";
@@ -29,7 +30,10 @@ export function Shell() {
           </Suspense>
         </RouteBoundary>
       </main>
-      <footer className="app-footer">{EN.app.footer}</footer>
+      <footer className="app-footer">
+        <span>{EN.app.footer}</span>
+        <Link to={AppRoute.MONSTERS.path()}>{EN.app.howMonsters}</Link>
+      </footer>
     </div>
   );
 }

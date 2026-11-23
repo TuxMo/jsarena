@@ -40,7 +40,7 @@ test("deep links to both modes load directly", async ({ page }) => {
     ["/learn", "Haunted Runtime"],
     ["/learn/algo/blind-hunter", "The Blind Hunter"],
     ["/battle", "Monster Pit"],
-    ["/monsters", "Monster gallery"],
+    ["/monsters", "Monster Lab"],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();

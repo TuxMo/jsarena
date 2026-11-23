@@ -95,10 +95,18 @@ describe("Shell", () => {
   it("says that results are local", async () => {
     await renderInApp(<Shell />);
     await expect
-      .element(page.getByRole("contentinfo"))
-      .toHaveTextContent(
-        "Your code runs only in your browser. Results here are local and unverified.",
-      );
+      .element(
+        page.getByText(
+          "Your code runs only in your browser. Results here are local and unverified.",
+        ),
+      )
+      .toBeVisible();
+  });
+
+  it("links to the Monster Lab outside primary navigation", async () => {
+    await renderInApp(<Shell />);
+    const link = page.getByRole("contentinfo").getByRole("link", { name: "How monsters are made" });
+    await expect.element(link).toHaveAttribute("href", "/monsters");
   });
 
   it("warns when saves are off", async () => {

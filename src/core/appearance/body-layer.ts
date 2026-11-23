@@ -74,13 +74,18 @@ class AccessoryDrawings {
   }
 }
 export class BodyLayer {
-  private static readonly OUTLINE_WIDTH = 3;
+  private static readonly OUTLINE_WIDTH = 4;
   constructor(private readonly appearance: Appearance) {}
   svg(): string {
     const silhouette = Silhouettes.ALL.find(this.appearance.silhouette);
     const palette = Palettes.ALL.find(this.appearance.paletteId);
     const accessory = AccessoryDrawings.ALL.draw(this.appearance.accessory, silhouette, palette);
-    const drawing = [this.body(silhouette, palette), this.shade(silhouette, palette), accessory];
+    const drawing = [
+      this.body(silhouette, palette),
+      this.shade(silhouette, palette),
+      this.highlight(silhouette, palette),
+      accessory,
+    ];
     return SvgMarkup.document(SvgMarkup.sequence(drawing)).text();
   }
   private body(silhouette: Silhouette, palette: Palette): SvgMarkup {
@@ -89,6 +94,12 @@ export class BodyLayer {
   }
   private shade(silhouette: Silhouette, palette: Palette): SvgMarkup {
     const { x, y } = silhouette.face();
-    return SvgMarkup.ellipse({ x, y: y + 14 }, { x: 10, y: 3 }, palette.shade());
+    const paint = `fill="${palette.shade()}" opacity="0.3"`;
+    return SvgMarkup.translucentEllipse({ x, y: y + 14 }, { x: 11, y: 4 }, paint);
+  }
+  private highlight(silhouette: Silhouette, palette: Palette): SvgMarkup {
+    const { x, y } = silhouette.face();
+    const paint = `fill="${palette.highlight()}" opacity="0.32"`;
+    return SvgMarkup.translucentEllipse({ x: x - 8, y: y - 7 }, { x: 3, y: 7 }, paint);
   }
 }

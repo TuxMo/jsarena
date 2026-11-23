@@ -169,10 +169,10 @@ test.describe("automated accessibility scan", () => {
     await scan(page, "battle after match");
   });
 
-  test("the monster gallery", async ({ page }) => {
+  test("the Monster Lab", async ({ page }) => {
     await page.goto("/monsters");
-    await expect(page.getByRole("heading", { level: 1, name: "Monster gallery" })).toBeVisible();
-    await scan(page, "gallery");
+    await expect(page.getByRole("heading", { level: 1, name: "Monster Lab" })).toBeVisible();
+    await scan(page, "monster lab");
   });
 
   test("a page that does not exist", async ({ page }) => {

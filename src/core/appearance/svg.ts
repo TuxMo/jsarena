@@ -47,6 +47,10 @@ export class SvgMarkup {
     const position = `cx="${center.x}" cy="${center.y}" rx="${radii.x}" ry="${radii.y}"`;
     return new SvgMarkup(`<ellipse ${position} fill="${fill}"/>`);
   }
+  static translucentEllipse(center: Coordinates, radii: Coordinates, paint: string): SvgMarkup {
+    const position = `cx="${center.x}" cy="${center.y}" rx="${radii.x}" ry="${radii.y}"`;
+    return new SvgMarkup(`<ellipse ${position} ${paint}/>`);
+  }
   static rectangle(frame: RectangleFrame, paint: SvgPaint): SvgMarkup {
     const { origin, width, height, corner } = frame;
     const box = `x="${origin.x}" y="${origin.y}" width="${width}" height="${height}" rx="${corner}"`;
