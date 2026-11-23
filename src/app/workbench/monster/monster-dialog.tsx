@@ -11,7 +11,7 @@ export type MonsterDialogProps = {
 export function MonsterDialog({ controller, onClose }: MonsterDialogProps) {
   return (
     <Sheet label={EN.workbench.monster} onClose={onClose}>
-      <MonsterCard controller={controller} />
+      <MonsterCard controller={controller} onSave={onClose} />
     </Sheet>
   );
 }

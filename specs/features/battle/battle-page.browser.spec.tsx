@@ -511,14 +511,14 @@ describe("export and import", () => {
 });
 
 describe("appearance", () => {
-  it("rerolls the monster and can undo it", async () => {
+  it("saves a previewed monster reroll", async () => {
     await openPit();
     const portrait = page.getByRole("img", { name: /^Your monster: / });
     const original = portrait.element().getAttribute("aria-label");
     await userEvent.click(page.getByRole("button", { name: "Change look" }));
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
-    await userEvent.click(page.getByRole("button", { name: "Undo reroll" }));
-    expect(portrait.element().getAttribute("aria-label")).toBe(original);
+    await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
+    expect(portrait.element().getAttribute("aria-label")).not.toBe(original);
   });
 });
 

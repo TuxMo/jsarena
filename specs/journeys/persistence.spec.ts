@@ -69,7 +69,7 @@ test("battle edits made after Try in Battle survive a reload", async ({ page }) 
   );
 });
 
-test("the monster's look survives a reload and a reroll can be undone", async ({ page }) => {
+test("monster previews can be cancelled and saved looks survive a reload", async ({ page }) => {
   await page.goto("/battle");
   const monster = page.getByRole("img", { name: /^Your monster: / });
   const original = await monster.getAttribute("aria-label");
@@ -77,13 +77,16 @@ test("the monster's look survives a reload and a reroll can be undone", async ({
   const saved = await storedAppearance(page);
   await page.getByRole("button", { name: "Change look" }).click();
   await page.getByRole("button", { name: "Reroll appearance" }).click();
-  await expect.poll(() => storedAppearance(page), POLL).not.toBe(saved);
-  await page.getByRole("button", { name: "Undo reroll" }).click();
-  await expect(monster).toHaveAttribute("aria-label", original ?? "");
   await page.getByRole("button", { name: "Close" }).click();
   await expect.poll(() => storedAppearance(page), POLL).toBe(saved);
-  await page.reload();
   await expect(monster).toHaveAttribute("aria-label", original ?? "");
+  await page.getByRole("button", { name: "Change look" }).click();
+  await page.getByRole("button", { name: "Reroll appearance" }).click();
+  await page.getByRole("button", { name: "Save appearance" }).click();
+  await expect.poll(() => storedAppearance(page), POLL).not.toBe(saved);
+  const changed = await monster.getAttribute("aria-label");
+  await page.reload();
+  await expect(monster).toHaveAttribute("aria-label", changed ?? "");
 });
 
 test("a strategy can be exported as a file and imported back", async ({ page }, testInfo) => {

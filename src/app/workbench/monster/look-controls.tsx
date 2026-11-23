@@ -1,43 +1,42 @@
+import type { AppearanceLook } from "../../../core/appearance/customization/look";
 import { Palettes } from "../../../core/appearance/palette";
 import { Silhouettes } from "../../../core/appearance/silhouette";
-import { LabChoice } from "./choice";
-import type { LabLook } from "./look";
+import { LookChoice } from "./look-choice";
 
-export type LabControlsProps = {
-  readonly look: LabLook;
-  readonly onChange: (look: LabLook) => void;
+export type LookControlsProps = {
+  readonly look: AppearanceLook;
+  readonly onChange: (look: AppearanceLook) => void;
 };
-export function LabControls({ look, onChange }: LabControlsProps) {
-  const identity = look.identity();
-  const recipe = identity.recipe;
+export function LookControls({ look, onChange }: LookControlsProps) {
+  const recipe = look.recipe();
   const shape = Silhouettes.ALL.find(recipe.silhouette);
   return (
     <div className="lab-controls">
-      <LabChoice
+      <LookChoice
         label="Silhouette"
         value={recipe.silhouette}
         choices={Silhouettes.ALL.names()}
         onChoose={(value) => onChange(look.withSilhouette(value as typeof recipe.silhouette))}
       />
-      <LabChoice
+      <LookChoice
         label="Palette"
         value={recipe.paletteId}
         choices={Palettes.ALL.names()}
         onChoose={(value) => onChange(look.withPalette(value as typeof recipe.paletteId))}
       />
-      <LabChoice
+      <LookChoice
         label="Eyes"
         value={recipe.eyes}
         choices={shape.eyes()}
         onChoose={(value) => onChange(look.withEyes(value as typeof recipe.eyes))}
       />
-      <LabChoice
+      <LookChoice
         label="Mouth"
         value={recipe.mouth}
         choices={shape.mouths()}
         onChoose={(value) => onChange(look.withMouth(value as typeof recipe.mouth))}
       />
-      <LabChoice
+      <LookChoice
         label="Accessory"
         value={recipe.accessory}
         choices={shape.accessories()}

@@ -16,6 +16,10 @@ export class DraftControls {
     const { strategy } = this.draft();
     return strategy;
   }
+  appearance(): AppearanceIdentity {
+    const { appearance } = this.draft();
+    return appearance;
+  }
   canUndoReroll(): boolean {
     return this.state.canUndoReroll();
   }
@@ -34,6 +38,9 @@ export class DraftControls {
     this.sender.send((state, moment) =>
       state.adopted((draft) => draft.adopted(strategy, appearance, moment.now())),
     );
+  }
+  adoptAppearance(appearance: AppearanceIdentity): void {
+    this.adopt(this.strategy(), appearance);
   }
   reroll(): void {
     this.sender.send((state, moment) => state.rerolled(moment));

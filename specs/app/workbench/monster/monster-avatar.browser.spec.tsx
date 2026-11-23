@@ -23,7 +23,9 @@ describe("MonsterAvatar", () => {
     await render(<MonsterAvatar controller={controller} />);
     await userEvent.click(page.getByRole("button", { name: "Change look" }));
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
-    expect(controller.reroll).toHaveBeenCalledTimes(1);
+    expect(controller.adoptAppearance).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
+    expect(controller.adoptAppearance).toHaveBeenCalledTimes(1);
   });
 
   it("names the monster only once while the options are open", async () => {
@@ -38,6 +40,15 @@ describe("MonsterAvatar", () => {
     await userEvent.click(page.getByRole("button", { name: "Close" }));
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Change look" })).toHaveFocus();
+  });
+
+  it("discards preview changes when it closes", async () => {
+    const controller = specController();
+    await render(<MonsterAvatar controller={controller} />);
+    await userEvent.click(page.getByRole("button", { name: "Change look" }));
+    await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
+    await userEvent.click(page.getByRole("button", { name: "Close" }));
+    expect(controller.adoptAppearance).not.toHaveBeenCalled();
   });
 
   it("closes the options with the escape key", async () => {

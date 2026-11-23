@@ -14,7 +14,15 @@ export type SpecControllerOverrides = {
   readonly canUndoReroll?: boolean;
 };
 
-const COMMANDS = ["edit", "replace", "restore", "adopt", "reroll", "undoReroll"] as const;
+const COMMANDS = [
+  "edit",
+  "replace",
+  "restore",
+  "adopt",
+  "adoptAppearance",
+  "reroll",
+  "undoReroll",
+] as const;
 
 export function specController(overrides: SpecControllerOverrides = {}): DraftControls {
   const draft: Draft =

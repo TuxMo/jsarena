@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useServices } from "../../../app/services/services";
+import type { AppearanceLook } from "../../../core/appearance/customization/look";
 import { LabLoading } from "./loading";
-import type { LabLook } from "./look";
 
-export function useLabLook(): readonly [LabLook | undefined, (look: LabLook) => void] {
+export function useLabLook(): readonly [
+  AppearanceLook | undefined,
+  (look: AppearanceLook) => void,
+] {
   const { profile } = useServices();
-  const [look, setLook] = useState<LabLook>();
+  const [look, setLook] = useState<AppearanceLook>();
   useEffect(() => void new LabLoading(profile).start(setLook), [profile]);
   return [look, setLook];
 }

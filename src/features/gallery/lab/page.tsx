@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { useServices } from "../../../app/services/services";
+import { LookControls } from "../../../app/workbench/monster/look-controls";
+import type { AppearanceLook } from "../../../core/appearance/customization/look";
 import { Expression, type ExpressionName } from "../../../core/appearance/expression";
 import EN from "../../../core/ui/locale/en.json";
 import { PageHeading } from "../../../core/ui/page-header";
 import { ExpressionPicker } from "../expression-picker";
 import { GalleryGrid } from "../gallery-grid";
 import { GallerySeeds } from "../gallery-seeds";
-import { LabControls } from "./controls";
-import type { LabLook } from "./look";
 import { LabPreview } from "./preview";
 import { useLabLook } from "./use-look";
 import "./styles.css";
 
-type LookBinding = { readonly look: LabLook; readonly onChange: (look: LabLook) => void };
+type LookBinding = {
+  readonly look: AppearanceLook;
+  readonly onChange: (look: AppearanceLook) => void;
+};
 export function MonsterLab() {
   const [look, setLook] = useLabLook();
   if (look === undefined) {
@@ -32,7 +35,7 @@ export function LoadedLab({ look, onChange }: LookBinding) {
       <p className="lede">Build a stable procedural look for your arena monster.</p>
       <div className="lab-workspace">
         <LabPreview look={look} />
-        <LabControls look={look} onChange={onChange} />
+        <LookControls look={look} onChange={onChange} />
         <LabSeed look={look} onChange={onChange} onSheet={() => setSheet(!sheet)} />
       </div>
       <p className="lab-compatible">
@@ -69,7 +72,7 @@ export function LabSeed({
     </aside>
   );
 }
-export function SaveAppearance({ look }: { readonly look: LabLook }) {
+export function SaveAppearance({ look }: { readonly look: AppearanceLook }) {
   const { profile } = useServices();
   return (
     <button

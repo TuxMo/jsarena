@@ -102,6 +102,19 @@
   align-items: center;
 }
 
+@media (max-width: 48rem) {
+  .monster-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .monster-card .lab-controls,
+  .monster-card .button-row {
+    grid-column: 1;
+    width: 100%;
+  }
+}
+
 .editor-limit:empty {
   display: none;
 }

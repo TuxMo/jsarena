@@ -1,8 +1,8 @@
+import type { AppearanceLook } from "../../../core/appearance/customization/look";
 import { Expression } from "../../../core/appearance/expression";
 import { MonsterPortrait } from "../../../core/ui/monster-portrait";
-import type { LabLook } from "./look";
 
-export function LabPreview({ look }: { readonly look: LabLook }) {
+export function LabPreview({ look }: { readonly look: AppearanceLook }) {
   return (
     <section className="lab-preview" aria-label="Monster preview">
       <span className="lab-preview-label">Preview</span>

@@ -395,14 +395,14 @@ describe("timeouts and stopping", () => {
 });
 
 describe("appearance", () => {
-  it("rerolls the monster and can undo the reroll", async () => {
+  it("saves a previewed monster reroll", async () => {
     await openLesson("wandering-skeleton");
     const portrait = page.getByRole("img", { name: /^Your monster: / });
     const original = await portrait.element().getAttribute("aria-label");
     await userEvent.click(page.getByRole("button", { name: "Change look" }));
     await userEvent.click(page.getByRole("button", { name: "Reroll appearance" }));
-    await userEvent.click(page.getByRole("button", { name: "Undo reroll" }));
-    expect(portrait.element().getAttribute("aria-label")).toBe(original);
+    await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
+    expect(portrait.element().getAttribute("aria-label")).not.toBe(original);
   });
 });
 

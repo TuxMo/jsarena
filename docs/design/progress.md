@@ -42,19 +42,20 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Implemented: stronger outlined SVG bodies with dimensional shading and highlights; a responsive Monster Lab with large and gameplay-size previews; compatible silhouette, palette, eye, mouth, and accessory controls; reroll and previous-seed actions; default-appearance saving; an expression-aware 24-monster contact sheet; and a footer-only Lab entry point.
 - Navigation: the published-monster Gallery remains a primary destination while the procedural Lab is deliberately absent from primary navigation.
 - Verification: canonical quality gate with 4,526 tests and 100% coverage, production build, 67 Playwright journeys including a Monster Lab axe scan, all nine existing responsive visual baselines, and BrowserOS desktop inspection at 1230×812.
-- Next dependency: connect every workbench Change look action to a local Lab editing session whose Save updates that draft and whose Cancel leaves it unchanged.
+- Workbench integration: every Learn and Battle Change look action now opens the same five compatible recipe choices in a draft-scoped preview. Save updates only the originating draft; Close and Escape discard every preview change. Browser inspection caught and corrected a route-style dependency before handoff.
+- Verification: the integration adds explicit choice, save, cancel, persistence, Learn, and Battle coverage; the canonical gate now covers 4,527 tests at 100% for every metric.
+- Next dependency: finish the redesigned Lesson and Battle workbench compositions around the completed appearance editor.
 
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
 2. Initial arena previews and responsive workbench foundation.
-3. Workbench-linked Monster Lab save and cancel flow.
-4. Lesson and Battle workbenches.
-5. Bot identity, safe generated names, rename, and descriptions.
-6. Gallery behavior and presentation.
-7. Bot detail and truthful verified-history states.
-8. Leaderboard modes and truthful empty states.
-9. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
+3. Lesson and Battle workbenches.
+4. Bot identity, safe generated names, rename, and descriptions.
+5. Gallery behavior and presentation.
+6. Bot detail and truthful verified-history states.
+7. Leaderboard modes and truthful empty states.
+8. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
 
 ## Outstanding design evidence
 
