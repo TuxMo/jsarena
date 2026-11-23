@@ -22,7 +22,14 @@
       "@specs/*": ["./specs/*"]
     }
   },
-  "include": ["src", "specs", "scripts", "vite.config.ts", "playwright.config.ts"],
+  "include": [
+    "src",
+    "specs",
+    "scripts",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.visual.config.ts"
+  ],
   "exclude": [
     "src/server",
     "specs/server",

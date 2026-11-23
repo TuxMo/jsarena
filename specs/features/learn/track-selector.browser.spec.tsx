@@ -14,6 +14,12 @@ afterEach(async () => {
 });
 
 describe("TrackSelector", () => {
+  it("loads its three-column desktop composition directly", async () => {
+    const { container } = await renderInApp(<TrackSelector />);
+    const list = container.querySelector(".track-list");
+    expect(getComputedStyle(list as Element).gridTemplateColumns.split(" ")).toHaveLength(3);
+  });
+
   it("offers an explicit start action for every untouched track", async () => {
     await renderInApp(<TrackSelector />);
     await expect.element(page.getByRole("link", { name: "Start JavaScript" })).toBeVisible();

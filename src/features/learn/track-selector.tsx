@@ -6,6 +6,7 @@ import { PageHeading } from "../../core/ui/page-header";
 import { Template } from "../../core/ui/text/template";
 import type { CourseProgress } from "./navigation/course-progress";
 import { useCourseProgress } from "./navigation/use-course-progress";
+import "./styles.css";
 
 class TrackCardData {
   private readonly track: Track;

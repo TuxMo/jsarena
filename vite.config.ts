@@ -49,7 +49,7 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["specs/**/*.spec.{ts,tsx}"],
-          exclude: [BROWSER_SPECS, WORKER_SPECS, "specs/journeys/**"],
+          exclude: [BROWSER_SPECS, WORKER_SPECS, "specs/journeys/**", "specs/visual/**"],
           setupFiles: ["specs/helpers/platform/unit-setup.ts"],
         },
       },

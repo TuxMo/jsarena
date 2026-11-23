@@ -26,6 +26,8 @@
     "coverage:report": "node scripts/coverage/report.ts",
     "size:report": "node scripts/size/report.ts",
     "e2e": "playwright test",
+    "visual": "playwright test --config playwright.visual.config.ts",
+    "visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
     "check:release": "node scripts/release/check.ts",
     "standards": "node scripts/standards/check.ts",
     "quality": "pnpm format && pnpm typecheck && pnpm lint && pnpm standards && pnpm coverage"

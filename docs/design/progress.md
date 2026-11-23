@@ -6,6 +6,13 @@ This ledger records implemented UX slices, their verification evidence, and the 
 
 ## Completed checkpoints
 
+### Visual-regression harness
+
+- Implemented: standalone `pnpm visual` and local-only `pnpm visual:update`, deterministic installed-Chrome projects for 1672×941 desktop, 1024×768 tablet, and 390×844 mobile, isolated local Worker/D1 state, a CI update refusal, and a separate required CI job.
+- Initial coverage: Landing, Learn tracks, and Track detail at all three canonical viewports.
+- Harness proof: the first capture exposed premature lazy-route snapshots and a real missing cold-route stylesheet import. Both received failing regression checks before repair.
+- Baseline status: technically reviewed for readiness and obvious layout defects; owner browser-baseline approval remains pending.
+
 ### Shell, landing, and learning entry
 
 - Commit: `ecc3d0e`
@@ -24,17 +31,16 @@ This ledger records implemented UX slices, their verification evidence, and the 
 
 ## Remaining sequence
 
-1. Visual-regression harness and browser baselines.
-2. Exact token, typography, shared-control, and shared-state contracts.
-3. Procedural appearance recipe and generator redesign.
-4. Initial arena previews and responsive workbench foundation.
-5. Monster Lab.
-6. Lesson and Battle workbenches.
-7. Bot identity, safe generated names, rename, and descriptions.
-8. Gallery behavior and presentation.
-9. Bot detail and truthful verified-history states.
-10. Leaderboard modes and truthful empty states.
-11. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
+1. Exact token, typography, shared-control, and shared-state contracts.
+2. Procedural appearance recipe and generator redesign.
+3. Initial arena previews and responsive workbench foundation.
+4. Monster Lab.
+5. Lesson and Battle workbenches.
+6. Bot identity, safe generated names, rename, and descriptions.
+7. Gallery behavior and presentation.
+8. Bot detail and truthful verified-history states.
+9. Leaderboard modes and truthful empty states.
+10. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
 
 ## Outstanding design evidence
 

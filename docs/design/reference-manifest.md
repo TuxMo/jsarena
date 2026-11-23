@@ -75,6 +75,22 @@ The following are not approved and must not be invented during implementation:
 - Clean environmental plates without embedded UI or gameplay state.
 - Procedural monster contact sheet matching the new generator direction.
 
+## Provisional browser baselines
+
+These deterministic installed-Chrome captures protect the implemented composition from accidental drift. They remain `pending-owner-review`; they are not `browser-baseline-approved` until the owner reviews the working application.
+
+| Page family | Viewport | File | SHA-256 | Status |
+|---|---:|---|---|---|
+| Landing | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/landing.png` | `d9f31818a76466e69dee7191a6f86606b038a873a56ce802a50f6c2f5184fcda` | pending-owner-review |
+| Learn tracks | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/tracks.png` | `b9ce2a0598c90b996c46cdab6e4a5fefa99b6c2bf25ea04fdf026b635bd60c7d` | pending-owner-review |
+| Track detail | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/track-detail.png` | `7367baa1ca7357c227bd33260ad6a4f9c508b2f6ee8ac5c2eba74180d0a55ff9` | pending-owner-review |
+| Landing | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/landing.png` | `5449176a45a2885f9f862a344063cba379ca4fe4077abdf48528ea89d282c3bf` | pending-owner-review |
+| Learn tracks | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/tracks.png` | `c3c82cc3b2dc9430e0eab2376386de4a5064282ee2429235ec0102aeed5ded96` | pending-owner-review |
+| Track detail | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/track-detail.png` | `a6ade4a8cb9a6323d7e7de5d3286ff4a5ec039e6712f2590d435f9c66ca81c61` | pending-owner-review |
+| Landing | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/landing.png` | `aa35e774426cc9b30becdb77fe4858df37465a6da379ae2395d0020b1fea19d4` | pending-owner-review |
+| Learn tracks | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/tracks.png` | `1238d4db2497aca036c0301089075fbfb67e7648a15ce7bb33577f10fe022704` | pending-owner-review |
+| Track detail | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/track-detail.png` | `887a4146859d6f1729a2ff37428347befa3ab14344d95f2e9203acbf3d0db46a` | pending-owner-review |
+
 ## Reference approval record template
 
 Copy this block for every new or revised reference:

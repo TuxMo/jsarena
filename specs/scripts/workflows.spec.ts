@@ -224,6 +224,7 @@ describe("the continuous integration workflow", () => {
         "build",
         "size:report",
         "e2e",
+        "visual",
         "check:release",
       ]),
     );
@@ -231,6 +232,11 @@ describe("the continuous integration workflow", () => {
 
   it("lets one final job stand for all the others in branch protection", () => {
     expect(ci().text).toMatch(/^ {2}ci-passed:/m);
+  });
+
+  it("runs visual regression as a separate required job", () => {
+    expect(ci().text).toMatch(/^ {2}visual:/m);
+    expect(ci().text).toMatch(/needs: \[static, specs, build, journeys, visual\]/);
   });
 
   it("writes the coverage summary into the run's job summary", () => {

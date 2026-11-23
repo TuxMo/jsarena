@@ -180,6 +180,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  visual:
+    name: Visual regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ !inputs.fresh && 'pnpm' || '' }}
+      - run: pnpm install --frozen-lockfile
+      - name: Compare deterministic desktop, tablet, and mobile renders
+        run: pnpm visual
+      - name: Keep visual diffs and traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
   release-readiness:
     name: Release readiness (informational)
     runs-on: ubuntu-latest
@@ -211,7 +236,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: ${{ always() }}
-    needs: [static, specs, build, journeys]
+    needs: [static, specs, build, journeys, visual]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -219,14 +244,16 @@ jobs:
       SPECS: ${{ needs.specs.result }}
       BUILD: ${{ needs.build.result }}
       JOURNEYS: ${{ needs.journeys.result }}
+      VISUAL: ${{ needs.visual.result }}
     steps:
       - name: Every required job succeeded
         run: |
-          echo "static=$STATIC specs=$SPECS build=$BUILD journeys=$JOURNEYS"
+          echo "static=$STATIC specs=$SPECS build=$BUILD journeys=$JOURNEYS visual=$VISUAL"
           test "$STATIC" = "success"
           test "$SPECS" = "success"
           test "$BUILD" = "success"
           test "$JOURNEYS" = "success"
+          test "$VISUAL" = "success"
 
   pr-report:
     name: Report on the pull request
@@ -235,7 +262,7 @@ jobs:
       && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
       && github.actor != 'dependabot[bot]' }}
-    needs: [static, specs, build, journeys, release-readiness]
+    needs: [static, specs, build, journeys, visual, release-readiness]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -270,6 +297,7 @@ jobs:
               ["specs", "Specs and coverage"],
               ["build", "Production build"],
               ["journeys", "Browser journeys"],
+              ["visual", "Visual regression"],
             ];
             const words = { success: "Passed", failure: "Failed", cancelled: "Cancelled", skipped: "Skipped" };
             const rows = jobs.map(([id, name]) => `| ${name} | ${words[needs[id].result] ?? needs[id].result} |`);
