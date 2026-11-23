@@ -6,7 +6,7 @@ This document is the authoritative user-experience and visual-design plan for th
 
 Cold-handoff audit completed on 2026-11-22. The audit narrowed this document to UX/design authority, added discoverability through `AGENTS.md`, recorded concept checksums and approval limits, and added explicit stop conditions so missing design decisions cannot be silently invented.
 
-Production implementation began on 2026-11-22. The shell, landing page, responsive navigation, preferences disclosure, learning-track catalogue, and track-detail page have entered implementation. Responsive page-family references exist; shared-state references, clean environmental plates, procedural-monster contact sheets, and browser-approved baselines remain outstanding. The live evidence ledger is `docs/design/progress.md`.
+Production implementation began on 2026-11-22. As of 2026-11-24, the shell, landing page, learning catalogue, track detail, versioned procedural appearance system, Monster Lab, workbench-linked appearance editing, and real pre-run Learn and Battle arena previews are implemented. Lesson and Battle workbench composition is the active page-family migration. Shared-state references, clean environmental plates, mobile workbench companion states, and owner-approved browser baselines remain outstanding. The exact commit boundary, verification evidence, active checkpoint, and ordered remaining sequence live in `docs/design/progress.md`; that ledger must be updated with every redesign commit.
 
 The UX redesign is complete only when every acceptance condition in this document is met. A visually similar partial conversion is not completion.
 

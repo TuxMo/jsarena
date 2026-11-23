@@ -5,6 +5,7 @@ import type { TurnRecord } from "../contracts/turn";
 import { DuelReferee, type DuelVerdict } from "../engine/match/duel";
 import { type Decider, Match } from "../engine/match/loop";
 import { ArenaRules, ArenaSetup } from "../engine/match/setup";
+import type { OpeningRecord } from "../replay/opening-record";
 import { type Combatant, CombatantRole, type Replay, ReplayBuilder } from "../replay/record";
 import { StrategyDecider, type StrategyRuntime } from "../sandbox/strategy";
 import type { Opponent } from "./roster";
@@ -65,6 +66,15 @@ class DuelCombatants {
       { actorId: DuelSide.PLAYER.id, ...player },
       { actorId: DuelSide.RIVAL.id, ...rival },
     ];
+  }
+}
+export class DuelOpening {
+  private static readonly SEED = 7;
+  constructor(private readonly attempt: DuelAttempt) {}
+  record(): OpeningRecord {
+    const state = new DuelArena().create(DuelOpening.SEED);
+    const combatants = new DuelCombatants(this.attempt).list();
+    return { state, combatants };
   }
 }
 export class DuelRun {

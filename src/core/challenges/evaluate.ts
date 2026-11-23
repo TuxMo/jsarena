@@ -6,6 +6,7 @@ import type { ArenaState } from "../contracts/state";
 import type { Strategy } from "../contracts/strategy";
 import { type Decider, Match, type MatchRecord } from "../engine/match/loop";
 import { ArenaRules, ArenaSetup } from "../engine/match/setup";
+import type { OpeningRecord } from "../replay/opening-record";
 import { type Combatant, CombatantRole, type Replay, ReplayBuilder } from "../replay/record";
 import { StrategyDecider, type StrategyRuntime } from "../sandbox/strategy";
 import { Hero, ObjectiveReferees } from "./objectives";
@@ -84,6 +85,15 @@ class FixtureSetup {
     const role = CombatantRole.PLAYER.name;
     const hero = { actorId: Hero.ACTOR.id, role, appearance, language: strategy.language };
     return [hero, ...new FixtureDummies(this.fixture.dummies).combatants()];
+  }
+}
+export class ChallengeOpening {
+  constructor(private readonly attempt: ChallengeAttempt) {}
+  record(): OpeningRecord {
+    const { challenge } = this.attempt;
+    const fixture = challenge.fixtures[0];
+    const setup = new FixtureSetup(this.attempt, fixture);
+    return { state: setup.arena(), combatants: setup.combatants() };
   }
 }
 export class ChallengeEvaluation {

@@ -38,7 +38,13 @@ export function BattleScreen({ controller, duel, opponents }: BattleScreenProps)
         />
       }
       side={narrow ? undefined : <OpponentRoster {...choice} />}
-      stage={<DuelStage replay={duel.replay()} opponent={opponents.selected()} />}
+      stage={
+        <DuelStage
+          replay={duel.replay()}
+          opponent={opponents.selected()}
+          draft={controller.draft()}
+        />
+      }
       editor={
         <EditorPanel
           controller={controller}

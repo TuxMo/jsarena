@@ -32,6 +32,7 @@ export function LessonScreen({
   const list = useLessonList();
   const diagnosis = useDiagnosis(controller, run.problem());
   const diagnostic = diagnosis.diagnostic();
+  const draft = controller.draft();
   return (
     <WorkspaceLayout
       goal={
@@ -43,6 +44,7 @@ export function LessonScreen({
           finished={run.finished()}
           selected={run.selected()}
           onSelect={(fixtureId) => run.select(fixtureId)}
+          attempt={{ challenge: lesson.challenge, ...draft }}
         />
       }
       editor={<EditorPanel controller={controller} diagnostic={diagnostic} />}

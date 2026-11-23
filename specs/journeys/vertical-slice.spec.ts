@@ -29,7 +29,8 @@ test.describe
       monsterLook = await page
         .getByRole("img", { name: /^Your monster: / })
         .getAttribute("aria-label");
-      await expect(page.locator("canvas")).toHaveCount(0);
+      await expect(page.locator("canvas")).toHaveCount(1);
+      await expect(page.getByRole("figure", { name: "Arena, round 0" })).toBeVisible();
     });
 
     test("runs the broken strategy and watches it fail", async () => {

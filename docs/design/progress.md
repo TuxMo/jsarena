@@ -35,8 +35,6 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: canonical quality gate with 4,520 tests and 100% coverage, production build, 67 Playwright journeys, and all nine responsive visual baselines.
 - Commit: `d1d006b`
 
-## Active checkpoint
-
 ### Monster Lab and renderer finish
 
 - Implemented: stronger outlined SVG bodies with dimensional shading and highlights; a responsive Monster Lab with large and gameplay-size previews; compatible silhouette, palette, eye, mouth, and accessory controls; reroll and previous-seed actions; default-appearance saving; an expression-aware 24-monster contact sheet; and a footer-only Lab entry point.
@@ -44,18 +42,29 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: canonical quality gate with 4,526 tests and 100% coverage, production build, 67 Playwright journeys including a Monster Lab axe scan, all nine existing responsive visual baselines, and BrowserOS desktop inspection at 1230×812.
 - Workbench integration: every Learn and Battle Change look action now opens the same five compatible recipe choices in a draft-scoped preview. Save updates only the originating draft; Close and Escape discard every preview change. Browser inspection caught and corrected a route-style dependency before handoff.
 - Verification: the integration adds explicit choice, save, cancel, persistence, Learn, and Battle coverage; the canonical gate now covers 4,527 tests at 100% for every metric.
-- Next dependency: finish the redesigned Lesson and Battle workbench compositions around the completed appearance editor.
+- Commits: `c9369e7`, `ce9221b`
+
+## Active checkpoint
+
+### Initial arena previews and workbench foundation
+
+- Implemented in the working tree: Learn renders the first real fixture board, hero placement, hazards, exit, walls, and procedural appearance before the first run. Battle renders the selected real opponent, real duel board, both placements, and both procedural appearances before the first match.
+- Truthful state: previews use engine setup state at round 0 and do not invent replay turns, outcomes, health changes, or controls.
+- Accessibility: the existing arena description exposes the complete initial board and combatants as text; the canvas remains decorative to assistive technology.
+- Verification: seven focused stage behaviors, the canonical 4,527-test gate at 100% coverage, production build, 67 journeys, and all nine existing responsive baselines pass. BrowserOS inspection at 1230×812 confirms one visible, non-overflowing opening canvas in both workbenches with real hazards, walls, exits, opponents, health, labels, and procedural monsters.
+- Verification note: a high-contention gate run delayed two untouched workerd timing specs; both passed in isolation and the complete canonical gate then passed with one worker. No timeout, assertion, or threshold was weakened.
+- Commit: pending creation of the verified logical commit.
+- Next dependency: complete the desktop workbench geometry, then add explicit tablet/mobile Arena, Code, and Details switching without removing functional mobile editing.
 
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
-2. Initial arena previews and responsive workbench foundation.
-3. Lesson and Battle workbenches.
-4. Bot identity, safe generated names, rename, and descriptions.
-5. Gallery behavior and presentation.
-6. Bot detail and truthful verified-history states.
-7. Leaderboard modes and truthful empty states.
-8. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
+2. Responsive Lesson and Battle workbench geometry and panel switching.
+3. Bot identity, safe generated names, rename, and descriptions.
+4. Gallery behavior and presentation.
+5. Bot detail and truthful verified-history states.
+6. Leaderboard modes and truthful empty states.
+7. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
 
 ## Outstanding design evidence
 
