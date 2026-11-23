@@ -103,4 +103,23 @@ describe("LessonList", () => {
       .element(page.getByRole("link", { name: new RegExp(`${firstLesson.title}.*Next up`) }))
       .toBeVisible();
   });
+
+  it("gives every lesson a truthful action", async () => {
+    await renderInApp(<LessonList trackId="js" />);
+    await expect
+      .element(page.getByRole("link", { name: new RegExp(`${firstLesson.title}.*Continue`) }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: new RegExp(`${secondLesson.title}.*Start`) }))
+      .toBeVisible();
+  });
+
+  it("offers review for a completed lesson", async () => {
+    const services = await specServices();
+    await services.progress.markCompleted(firstLesson, "javascript");
+    await renderInApp(<LessonList trackId="js" />, { services });
+    await expect
+      .element(page.getByRole("link", { name: new RegExp(`${firstLesson.title}.*Review`) }))
+      .toBeVisible();
+  });
 });

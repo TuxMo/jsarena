@@ -6,7 +6,7 @@ This document is the authoritative user-experience and visual-design plan for th
 
 Cold-handoff audit completed on 2026-11-22. The audit narrowed this document to UX/design authority, added discoverability through `AGENTS.md`, recorded concept checksums and approval limits, and added explicit stop conditions so missing design decisions cannot be silently invented.
 
-No production implementation described here has begun. The checked-in desktop images under `docs/design/references/desktop/` are concept references. Tablet, mobile, track-detail, and shared-state references still need to be created and approved before their corresponding UX slices begin.
+Production implementation began on 2026-11-22. The shell, landing page, responsive navigation, preferences disclosure, learning-track catalogue, and track-detail page have entered implementation. Responsive page-family references exist; shared-state references, clean environmental plates, procedural-monster contact sheets, and browser-approved baselines remain outstanding. The live evidence ledger is `docs/design/progress.md`.
 
 The UX redesign is complete only when every acceptance condition in this document is met. A visually similar partial conversion is not completion.
 

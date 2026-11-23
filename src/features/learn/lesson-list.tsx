@@ -71,6 +71,20 @@ class TrackHeaderData {
   }
 }
 
+class LessonAction {
+  constructor(
+    private readonly done: boolean,
+    private readonly next: boolean,
+  ) {}
+
+  label(): string {
+    if (this.done) {
+      return EN.learn.reviewLesson;
+    }
+    return this.next ? EN.learn.continueLesson : EN.learn.startLesson;
+  }
+}
+
 export function LessonList({ trackId }: { readonly trackId: string }) {
   const progress = useCourseProgress();
   return <LessonListContent trackId={trackId} progress={progress} />;
@@ -150,8 +164,12 @@ export function TrackHeader({
         <PageHeading title={data.title()} />
         <p className="lede">{data.description()}</p>
         {next && (
-          <Link className="call-to-action" to={data.nextPath(next)}>
-            {new Template(EN.learn.continue).fill({ title: next.title })}
+          <Link
+            aria-label={new Template(EN.learn.continue).fill({ title: next.title })}
+            className="call-to-action"
+            to={data.nextPath(next)}
+          >
+            {EN.learn.continueLesson}
           </Link>
         )}
       </div>
@@ -168,15 +186,20 @@ export function LessonTile({
   done,
   next,
 }: TileProps & { readonly trackId: string }) {
-  const label = new Template(EN.learn.numbered).fill({ position, title: challenge.title });
+  const label = challenge.title;
   const className = next ? "lesson-card next" : "lesson-card";
   const path = AppRoute.LEARN.learnLesson(trackId, challenge.id);
+  const action = new LessonAction(done, next);
   return (
     <Link className={className} to={path}>
-      <strong>{label}</strong>
-      <span>{challenge.concept}</span>
-      {done && <span className="badge done">{EN.learn.completed}</span>}
-      {next && <span className="badge next">{EN.learn.nextUp}</span>}
+      <span className="lesson-position">{position}</span>
+      <span className="lesson-copy">
+        <strong>{label}</strong>
+        <span>{challenge.concept}</span>
+        {done && <span className="badge done">{EN.learn.completed}</span>}
+        {next && <span className="badge next">{EN.learn.nextUp}</span>}
+      </span>
+      <span className="lesson-action">{action.label()}</span>
     </Link>
   );
 }
