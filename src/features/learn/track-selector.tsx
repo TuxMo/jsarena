@@ -3,6 +3,7 @@ import { AppRoute } from "../../app/routes/app-route";
 import { type Track, TracksRegistry } from "../../core/challenges/track-types";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
+import { Template } from "../../core/ui/text/template";
 import type { CourseProgress } from "./navigation/course-progress";
 import { useCourseProgress } from "./navigation/use-course-progress";
 
@@ -37,6 +38,57 @@ class TrackCardData {
   path(): string {
     return AppRoute.LEARN.learnTrack(this.track.id);
   }
+
+  action(): string {
+    const title = this.metadata().title;
+    return new Template(this.actionTemplate()).fill({ title });
+  }
+
+  private actionTemplate(): string {
+    if (this.done() === 0) {
+      return EN.learn.startTrack;
+    }
+    if (this.nextTitle()) {
+      return EN.learn.continueTrack;
+    }
+    return EN.learn.reviewTrack;
+  }
+}
+
+class TrackResume {
+  constructor(
+    private readonly track: Track,
+    private readonly nextId: string,
+  ) {}
+
+  path(): string {
+    return AppRoute.LEARN.learnLesson(this.track.id, this.nextId);
+  }
+
+  label(): string {
+    const metadata = this.track.meta;
+    return new Template(EN.learn.continueLearning).fill({ title: metadata.title });
+  }
+}
+
+class TrackRecommendation {
+  constructor(private readonly progress: CourseProgress) {}
+
+  resume(): TrackResume | undefined {
+    const registry = TracksRegistry.INSTANCE;
+    const tracks = registry.allTracks();
+    const resumes = tracks.map((track) => this.resumeFor(track));
+    return resumes.find((resume) => resume !== undefined);
+  }
+
+  private resumeFor(track: Track): TrackResume | undefined {
+    const progress = this.progress.forTrack(track.id);
+    if (progress.doneCount() === 0) {
+      return undefined;
+    }
+    const next = progress.next();
+    return next ? new TrackResume(track, next.id) : undefined;
+  }
 }
 
 export function TrackCard({
@@ -49,7 +101,7 @@ export function TrackCard({
   const card = new TrackCardData(track, progress);
   const metadata = card.metadata();
   return (
-    <Link className="track-card" to={card.path()}>
+    <article className="track-card">
       <div className="track-icon" aria-hidden="true">
         {metadata.icon}
       </div>
@@ -76,6 +128,22 @@ export function TrackCard({
           </span>
         )}
       </div>
+      <Link className="call-to-action track-action" to={card.path()}>
+        {card.action()}
+      </Link>
+    </article>
+  );
+}
+
+export function ContinueLearning({ progress }: { readonly progress: CourseProgress }) {
+  const recommendation = new TrackRecommendation(progress);
+  const resume = recommendation.resume();
+  if (!resume) {
+    return null;
+  }
+  return (
+    <Link className="continue-learning" to={resume.path()}>
+      {resume.label()}
     </Link>
   );
 }
@@ -88,6 +156,7 @@ export function TrackSelector() {
     <section className="track-selector">
       <PageHeading title={EN.learn.title} />
       <p className="lede">{EN.learn.intro}</p>
+      <ContinueLearning progress={progress} />
       <ol aria-label={EN.learn.tracks} className="track-list">
         {tracks.map((track) => (
           <li key={track.id}>

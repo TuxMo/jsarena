@@ -32,6 +32,10 @@ function occupiedShare(page: Page, column: number, row: number): Promise<number>
 
 async function runLessonOne(page: Page, { autoplays }: { readonly autoplays: boolean }) {
   await page.goto("/learn/js/wandering-skeleton");
+  await runLoadedLesson(page, autoplays);
+}
+
+async function runLoadedLesson(page: Page, autoplays: boolean) {
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible({
     timeout: 30_000,
@@ -74,8 +78,10 @@ test.describe("with full motion", () => {
 
   test("the in-app setting can still reduce motion", async ({ page }) => {
     await page.goto("/");
+    await page.getByText("Preferences").click();
     await page.getByRole("combobox", { name: "Motion" }).selectOption("reduced");
-    await runLessonOne(page, { autoplays: false });
+    await page.getByRole("link", { name: "Start learning" }).click();
+    await runLoadedLesson(page, false);
     await page.getByRole("button", { name: "Next turn" }).click();
     await expect.poll(() => occupiedShare(page, 1, 0), INSTANT).toBeGreaterThan(OCCUPIED);
   });
@@ -108,7 +114,7 @@ test("a keyboard user can skip straight to the page content", async ({ page }) =
 
 test("focus is always visible", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Start debugging" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start learning" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("A");
   const outline = await page.evaluate(

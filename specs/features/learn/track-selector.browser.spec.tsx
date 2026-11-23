@@ -1,0 +1,50 @@
+import { disposeServices, specServices } from "@specs/helpers/platform/services";
+import { renderInApp } from "@specs/helpers/ui/in-app";
+import { unmountAll } from "@specs/helpers/ui/render";
+import { Challenges } from "@src/core/challenges/catalog";
+import { TrackChallenges } from "@src/core/challenges/track-catalog";
+import { TracksRegistry } from "@src/core/challenges/track-types";
+import { TrackSelector } from "@src/features/learn/track-selector";
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+
+afterEach(async () => {
+  await unmountAll();
+  disposeServices();
+});
+
+describe("TrackSelector", () => {
+  it("offers an explicit start action for every untouched track", async () => {
+    await renderInApp(<TrackSelector />);
+    await expect.element(page.getByRole("link", { name: "Start JavaScript" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Start Algorithms" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Start Bot Building" })).toBeVisible();
+  });
+
+  it("recommends resuming the first incomplete lesson", async () => {
+    const services = await specServices();
+    const first = Challenges.createAll().all()[0];
+    if (!first) {
+      throw new Error("No first challenge");
+    }
+    await services.progress.markCompleted(first, "javascript");
+    await renderInApp(<TrackSelector />, { services });
+    await expect
+      .element(page.getByRole("link", { name: "Continue learning: JavaScript" }))
+      .toHaveAttribute("href", "/learn/js/lexical-specter");
+    await expect.element(page.getByRole("link", { name: "Continue JavaScript" })).toBeVisible();
+  });
+
+  it("offers review after every lesson in a track is complete", async () => {
+    const services = await specServices();
+    const track = TracksRegistry.INSTANCE.find("js");
+    if (!track) {
+      throw new Error("No JavaScript track");
+    }
+    for (const challenge of new TrackChallenges(track).all()) {
+      await services.progress.markCompleted(challenge, "javascript");
+    }
+    await renderInApp(<TrackSelector />, { services });
+    await expect.element(page.getByRole("link", { name: "Review JavaScript" })).toBeVisible();
+  });
+});

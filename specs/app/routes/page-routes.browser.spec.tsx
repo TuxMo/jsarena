@@ -18,7 +18,7 @@ describe("PageRoutes", () => {
       <Suspense fallback={null}>
         <Routes>{PageRoutes.ALL.elements()}</Routes>
       </Suspense>,
-      { path: "/learn" },
+      { path: "/learn/js" },
     );
     await expect
       .element(

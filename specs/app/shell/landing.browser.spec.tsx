@@ -12,20 +12,27 @@ afterEach(async () => {
 });
 
 describe("Landing", () => {
-  it("starts debugging at the first lesson", async () => {
+  it("starts learning at the first lesson", async () => {
     await renderInApp(<Landing />);
     await expect
-      .element(page.getByRole("link", { name: "Start debugging" }))
+      .element(page.getByRole("link", { name: "Start learning" }))
       .toHaveAttribute("href", AppRoute.LEARN.intro());
   });
 
-  it("offers the Monster Pit and the gallery", async () => {
+  it("offers the Monster Pit without promoting Monster Lab", async () => {
     await renderInApp(<Landing />);
     await expect
-      .element(page.getByRole("link", { name: "Enter the Monster Pit" }))
+      .element(page.getByRole("link", { name: "Enter the pit" }))
       .toHaveAttribute("href", "/battle");
     await expect
-      .element(page.getByRole("link", { name: /gallery/i }))
-      .toHaveAttribute("href", "/monsters");
+      .element(page.getByRole("link", { name: /monster gallery/i }))
+      .not.toBeInTheDocument();
+  });
+
+  it("explains the repair, replay, and battle journey", async () => {
+    await renderInApp(<Landing />);
+    await expect.element(page.getByText("Repair code")).toBeVisible();
+    await expect.element(page.getByText("Watch it run")).toBeVisible();
+    await expect.element(page.getByText("Battle monsters")).toBeVisible();
   });
 });

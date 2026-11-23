@@ -34,10 +34,10 @@ describe("landing page", () => {
       )
       .toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "Start debugging" }))
+      .element(page.getByRole("link", { name: "Start learning" }))
       .toHaveAttribute("href", "/learn/js/wandering-skeleton");
     await expect
-      .element(page.getByRole("link", { name: "Enter the Monster Pit" }))
+      .element(page.getByRole("link", { name: "Enter the pit" }))
       .toHaveAttribute("href", "/battle");
   });
 
@@ -91,6 +91,7 @@ describe("motion setting", () => {
   it("remembers the chosen motion preference", async () => {
     const services = await specServices();
     await visit("/", services);
+    await userEvent.click(page.getByText("Preferences"));
     await userEvent.selectOptions(page.getByRole("combobox", { name: "Motion" }), "reduced");
     await expect.poll(() => services.settings.load()).toEqual({ motion: "reduced" });
   });
@@ -99,6 +100,7 @@ describe("motion setting", () => {
     const services = await specServices();
     await services.settings.save({ motion: "full" });
     await visit("/", services);
+    await userEvent.click(page.getByText("Preferences"));
     await expect.element(page.getByRole("combobox", { name: "Motion" })).toHaveValue("full");
   });
 });

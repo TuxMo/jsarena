@@ -32,7 +32,7 @@ test("the landing page offers sign-in, navigation, and both modes", async ({ pag
   await page.goto("/");
   await expect(page.getByRole("button", { name: SIGN_IN_BUTTON })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("link", { name: "Learn" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Enter the Monster Pit" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Enter the pit" })).toBeVisible();
 });
 test("signed-in controls appear in the header after sign-in loads them", async ({ page }) => {
   await page.goto("/");

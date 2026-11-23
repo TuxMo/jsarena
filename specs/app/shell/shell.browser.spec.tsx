@@ -15,6 +15,7 @@ import { page, userEvent } from "vitest/browser";
 afterEach(async () => {
   await unmountAll();
   disposeServices();
+  await page.viewport(1280, 900);
 });
 
 function Broken(): ReactElement {
@@ -72,9 +73,23 @@ describe("Shell", () => {
       .toHaveAttribute("href", "/battle");
   });
 
-  it("offers the motion setting", async () => {
+  it("explains the motion setting inside Preferences", async () => {
     await renderInApp(<Shell />);
+    await expect.element(page.getByRole("combobox", { name: "Motion" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByText("Preferences"));
+    await expect
+      .element(page.getByText("Choose how much interface animation you want to see."))
+      .toBeVisible();
     await expect.element(page.getByRole("combobox", { name: "Motion" })).toBeVisible();
+  });
+
+  it("keeps navigation and preferences inside the closed mobile menu", async () => {
+    await page.viewport(390, 844);
+    await renderInApp(<Shell />);
+    await expect.element(page.getByRole("link", { name: "Learn" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByText("Menu"));
+    await expect.element(page.getByRole("link", { name: "Learn" })).toBeVisible();
+    await expect.element(page.getByText("Preferences")).toBeVisible();
   });
 
   it("says that results are local", async () => {

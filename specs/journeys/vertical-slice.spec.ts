@@ -22,7 +22,7 @@ test.describe
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Conquer the parts of JavaScript that scare you.",
       );
-      await page.getByRole("link", { name: "Start debugging" }).click();
+      await page.getByRole("link", { name: "Start learning" }).click();
       await expect(
         page.getByRole("heading", { level: 1, name: "The Wandering Skeleton" }),
       ).toBeVisible();
@@ -85,7 +85,7 @@ test.describe
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "Learn" })
         .click();
-      await page.getByRole("link", { name: /JavaScript/ }).click();
+      await page.getByRole("link", { name: "Continue JavaScript" }).click();
       await expect(
         page.getByRole("link", { name: /The Wandering Skeleton.*Completed/ }),
       ).toBeVisible();

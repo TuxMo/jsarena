@@ -102,12 +102,98 @@ a {
   text-underline-offset: 0.3em;
 }
 
-.motion-setting {
+.preferences-menu {
   margin-left: auto;
+  position: relative;
+}
+
+.preferences-menu summary {
+  min-height: 2.75rem;
+  display: grid;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-small);
+  background: var(--stone);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.preferences-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--edge-bright);
+  border-radius: var(--radius-medium);
+  background: var(--panel);
+  box-shadow: 0 1rem 3rem var(--shadow);
+}
+
+.preferences-panel p {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.motion-setting {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   color: var(--muted);
+}
+
+.mobile-menu {
+  margin-left: auto;
+  position: relative;
+}
+
+.mobile-menu > summary {
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  color: transparent;
+  border: 1px solid var(--edge-bright);
+  border-radius: var(--radius-small);
+  background: var(--stone);
+  cursor: pointer;
+}
+
+.mobile-menu > summary::after {
+  content: "☰";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink);
+  font-size: 1.7rem;
+}
+
+.mobile-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: min(22rem, calc(100vw - 2rem));
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--edge-bright);
+  border-radius: var(--radius-medium);
+  background: var(--panel);
+  box-shadow: 0 1rem 3rem var(--shadow);
+}
+
+.mobile-menu-panel nav {
+  display: grid;
+}
+
+.mobile-menu-panel .preferences-menu {
+  margin-left: 0;
+}
+
+.mobile-menu-panel .preferences-panel {
+  position: static;
+  margin-top: 0.5rem;
+  width: 100%;
 }
 
 main {
@@ -194,20 +280,147 @@ button.danger {
 }
 
 .landing {
-  max-width: 46rem;
-  padding: 4rem 0;
+  min-height: calc(100vh - 8rem);
+  padding: clamp(1rem, 3vw, 2.5rem) 0;
 }
 
 .landing h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  line-height: 1.1;
-  color: var(--candle);
-  text-shadow: 0 0 24px rgb(255 209 102 / 25%);
+  max-width: 15ch;
+  margin: 0;
+  font-size: clamp(2.8rem, 4vw, 4.2rem);
+  line-height: 0.95;
+  color: var(--ink);
+  text-shadow: 0 0 2rem rgb(17 7 27 / 95%);
 }
 
 .lede {
-  font-size: 1.15rem;
+  max-width: 37rem;
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
   color: var(--muted);
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(28rem, 1fr) minmax(24rem, 1.1fr);
+  min-height: 35rem;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-large);
+  background: #100b18;
+  box-shadow: 0 1.5rem 4rem var(--shadow);
+}
+
+.landing-copy {
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  padding: clamp(2rem, 4vw, 4rem);
+  background: linear-gradient(90deg, rgb(13 8 20 / 100%) 65%, rgb(13 8 20 / 35%));
+}
+
+.landing-arena {
+  min-width: 0;
+  background-image:
+    linear-gradient(90deg, #100b18 0%, transparent 25%),
+    linear-gradient(0deg, rgb(9 5 15 / 25%), transparent 45%),
+    url("../assets/atmosphere/colosseum.jpg");
+  background-position: center;
+  background-size: cover;
+}
+
+.landing-actions {
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.landing-actions .call-to-action {
+  padding: 0.8rem 1.4rem;
+}
+
+.landing-assurance {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.landing-journey {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.75rem, 2vw, 2rem);
+  margin: -1.25rem auto 0;
+  padding: 0 clamp(1rem, 6vw, 7rem);
+  position: relative;
+  list-style: none;
+}
+
+.landing-journey li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 6rem;
+  padding: 1rem;
+  border: 2px solid var(--edge-bright);
+  background: var(--panel);
+  font: 700 clamp(1rem, 1.8vw, 1.35rem) var(--display);
+  box-shadow: 0 1rem 2rem var(--shadow);
+}
+
+.landing-journey span {
+  color: var(--candle);
+  font-size: 2rem;
+}
+
+@media (max-width: 64rem) {
+  .landing-hero {
+    grid-template-columns: 1fr 1fr;
+    min-height: 29rem;
+  }
+
+  .landing-copy {
+    padding: 2.25rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .landing {
+    padding-top: 0;
+  }
+
+  .landing-hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .landing-copy {
+    padding: 2rem 1.25rem 1rem;
+    text-align: center;
+    background: linear-gradient(180deg, #100b18 80%, transparent);
+  }
+
+  .landing h1 {
+    max-width: none;
+    font-size: clamp(2.5rem, 12vw, 4.2rem);
+  }
+
+  .landing-arena {
+    min-height: 18rem;
+    order: 2;
+    background-image:
+      linear-gradient(180deg, #100b18 0%, transparent 35%),
+      url("../assets/atmosphere/colosseum.jpg");
+  }
+
+  .landing-actions {
+    display: grid;
+  }
+
+  .landing-journey {
+    grid-template-columns: 1fr;
+    margin-top: 1rem;
+    padding: 0;
+  }
 }
 
 .badge {
@@ -587,6 +800,10 @@ dialog.sheet::backdrop {
   margin-left: auto;
 }
 
+.mobile-menu-panel .account-controls {
+  margin-left: 0;
+}
+
 .field {
   display: grid;
   gap: 0.25rem;
@@ -619,38 +836,6 @@ main {
   padding: clamp(1rem, 2.5vw, 2rem);
 }
 
-.landing {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: center;
-  min-height: min(58rem, calc(100vh - 8rem));
-  max-width: none;
-  margin: -2rem;
-  padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 10vw, 9rem);
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, rgb(9 7 14 / 97%) 0%, rgb(9 7 14 / 76%) 48%, rgb(9 7 14 / 20%) 100%),
-    url("../assets/atmosphere/laboratory.jpg") left center / cover;
-}
-
-.landing > * {
-  max-width: 46rem;
-  position: relative;
-  z-index: 1;
-}
-
-.landing::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 46%;
-  background:
-    linear-gradient(90deg, transparent, rgb(16 8 24 / 8%) 40%, rgb(16 8 24 / 34%)),
-    url("../assets/atmosphere/colosseum.jpg") center / cover;
-  mask-image: linear-gradient(90deg, transparent, black 22%);
-  opacity: 0.9;
-}
-
 .landing h1,
 .course-header h1,
 .page-header h1 {
@@ -658,55 +843,8 @@ main {
   letter-spacing: -0.025em;
 }
 
-.landing h1 {
-  margin: 0;
-  font-size: clamp(3rem, 7vw, 6.25rem);
-  max-width: 11ch;
-  color: var(--ink);
-  text-wrap: balance;
-  text-shadow: 0 0.25rem 2rem rgb(0 0 0 / 70%);
-}
-
 .landing h1::first-line {
   color: var(--ink);
-}
-
-.landing .lede {
-  max-width: 40rem;
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
-  color: var(--ink);
-}
-
-.landing .call-to-action {
-  min-width: 17rem;
-  padding: 1rem 1.5rem;
-  border-width: 2px;
-  clip-path: polygon(
-    0.6rem 0,
-    calc(100% - 0.6rem) 0,
-    100% 0.6rem,
-    100% calc(100% - 0.6rem),
-    calc(100% - 0.6rem) 100%,
-    0.6rem 100%,
-    0 calc(100% - 0.6rem),
-    0 0.6rem
-  );
-  text-align: center;
-  font-size: 1.05rem;
-}
-
-.landing .button-row {
-  gap: 1rem;
-}
-
-.landing > p:last-child a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1rem;
-  border: 1px solid var(--edge-bright);
-  background: rgb(16 12 24 / 78%);
-  text-decoration: none;
 }
 
 @media (max-width: 720px) {
@@ -730,22 +868,6 @@ main {
 
   main {
     padding: 1rem;
-  }
-
-  .landing {
-    min-height: calc(100vh - 12rem);
-    margin: -1rem;
-    padding: 4rem 1.25rem;
-    background-position: 36% center;
-  }
-
-  .landing h1 {
-    font-size: clamp(2.75rem, 14vw, 4.5rem);
-  }
-
-  .landing .button-row,
-  .landing .call-to-action {
-    width: 100%;
   }
 
   .landing .call-to-action {
