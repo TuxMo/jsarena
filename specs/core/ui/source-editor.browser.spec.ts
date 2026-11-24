@@ -33,6 +33,16 @@ function spans(): number {
 }
 
 describe("SourceEditor", () => {
+  it("uses the dark workbench theme with distinct syntax colors", () => {
+    open("function decide(state) { return state.self; }");
+    const surface = parent.querySelector<HTMLElement>(".cm-editor");
+    const colors = [...parent.querySelectorAll<HTMLElement>(".cm-line span")].map(
+      (token) => getComputedStyle(token).color,
+    );
+    expect(getComputedStyle(surface as HTMLElement).backgroundColor).toBe("rgb(18, 13, 26)");
+    expect(new Set(colors).size).toBeGreaterThan(2);
+  });
+
   it("shows its code in a labeled text box", async () => {
     open();
     await expect

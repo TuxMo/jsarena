@@ -1,6 +1,6 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
-import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { bracketMatching, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { type Diagnostic, setDiagnostics } from "@codemirror/lint";
 import {
   Compartment,
@@ -16,6 +16,7 @@ import {
   lineNumbers,
   type ViewUpdate,
 } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import { Language, type LanguageId } from "../contracts/strategy";
 import { ByteSize } from "../limits/byte-size";
 
@@ -116,7 +117,7 @@ export class BaseExtensions {
       history(),
       bracketMatching(),
       highlightActiveLine(),
-      syntaxHighlighting(defaultHighlightStyle),
+      ...new EditorTheme().extensions(),
       keymap.of([...defaultKeymap, ...historyKeymap]),
       EditorView.updateListener.of((update) => this.report(update)),
     ];
@@ -127,6 +128,47 @@ export class BaseExtensions {
     if (update.docChanged) {
       this.onChange(doc.toString());
     }
+  }
+}
+
+class EditorTheme {
+  private readonly surface = EditorView.theme(
+    {
+      "&": { color: "var(--ink, #f8f4eb)", backgroundColor: "var(--code-surface, #120d1a)" },
+      ".cm-content": { caretColor: "var(--ecto, #75f2ee)" },
+      ".cm-cursor": { borderLeftColor: "var(--ecto, #75f2ee)" },
+      ".cm-gutters": {
+        color: "var(--code-gutter, #9187a3)",
+        backgroundColor: "var(--code-surface, #120d1a)",
+        border: "none",
+      },
+      ".cm-activeLine": { backgroundColor: "var(--code-line, #251b31)" },
+      ".cm-activeLineGutter": { backgroundColor: "var(--code-line, #251b31)" },
+      ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
+        backgroundColor: "var(--code-selection, #31525f)",
+      },
+    },
+    { dark: true },
+  );
+  private readonly syntax = syntaxHighlighting(
+    HighlightStyle.define([
+      { tag: [tags.keyword, tags.controlKeyword], color: "var(--code-keyword, #e6a8ff)" },
+      { tag: [tags.string, tags.special(tags.string)], color: "var(--candle, #ffd166)" },
+      {
+        tag: [tags.comment, tags.lineComment],
+        color: "var(--code-comment, #8fcb78)",
+        fontStyle: "italic",
+      },
+      { tag: [tags.number, tags.bool, tags.null], color: "var(--code-number, #ff9b78)" },
+      {
+        tag: [tags.function(tags.variableName), tags.definition(tags.variableName)],
+        color: "var(--ecto, #75f2ee)",
+      },
+      { tag: [tags.propertyName, tags.variableName], color: "var(--ink, #f8f4eb)" },
+    ]),
+  );
+  extensions(): Extension[] {
+    return [this.surface, this.syntax];
   }
 }
 

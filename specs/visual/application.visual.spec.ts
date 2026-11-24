@@ -12,6 +12,13 @@ const PAGES = [
   { name: "battle-workbench", path: "/battle", ready: ".arena-canvas canvas" },
 ] as const;
 
+const MOBILE_WORKBENCH_PANELS = [
+  { name: "lesson-code", path: "/learn/js/wandering-skeleton", tab: "Code" },
+  { name: "lesson-details", path: "/learn/js/wandering-skeleton", tab: "Details" },
+  { name: "battle-code", path: "/battle", tab: "Code" },
+  { name: "battle-details", path: "/battle", tab: "Details" },
+] as const;
+
 const APPEARANCE_SEED = 424_242;
 
 async function seedAppearance(page: import("@playwright/test").Page): Promise<void> {
@@ -37,6 +44,21 @@ for (const pageCase of PAGES) {
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("main")).toHaveScreenshot(`${pageCase.name}.png`, {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.001,
+    });
+  });
+}
+
+for (const panelCase of MOBILE_WORKBENCH_PANELS) {
+  test(`${panelCase.name} matches its approved composition`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile");
+    await seedAppearance(page);
+    await page.goto(panelCase.path);
+    await page.getByRole("tab", { name: panelCase.tab }).click();
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("main")).toHaveScreenshot(`${panelCase.name}.png`, {
       animations: "disabled",
       maxDiffPixelRatio: 0.001,
     });

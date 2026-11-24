@@ -206,6 +206,9 @@ test("a phone switches explicitly between arena, code and details", async ({ pag
   await page.getByRole("tab", { name: "Code" }).click();
   await expect(arena).toBeHidden();
   await expect(code).toBeVisible();
+  const codeBox = await code.boundingBox();
+  const controlsBox = await page.locator(".controls").boundingBox();
+  expect(controlsBox?.y).toBeGreaterThanOrEqual((codeBox?.y ?? 0) + (codeBox?.height ?? 0));
   await page.getByRole("tab", { name: "Details" }).click();
   await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
 });

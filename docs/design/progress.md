@@ -62,15 +62,17 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Responsive regression repaired: the first mobile baseline exposed a later desktop grid rule forcing a 476-pixel workbench into a 390-pixel viewport and collapsing the arena canvas to two pixels. A failing journey now requires document width to equal viewport width and the arena to remain wider than 300 pixels; the corrected baseline renders a 333-pixel arena with no horizontal overflow.
 - BrowserOS proof: at a real 390×844 viewport, document width is 390, the arena is 333.625 pixels wide, and Arena, Code, and Details resolve respectively to visible/hidden panel states without overflow.
 - Gate history: two earlier canonical retries were invalidated by host suspension and worker starvation; untouched specs passed immediately in isolation, and a later uninterrupted canonical run passed. No timeout, assertion, concurrency policy, or coverage threshold was changed.
-- Commit: pending creation of the verified logical commit.
+- Commit: `793d3d4`
 - Next dependency: finish the page-family visual polish and stress-state audit, then begin the separately specified bot identity and description behavior.
 
 ## Active checkpoint
 
 ### Lesson and Battle polish audit
 
-- Next work: reconcile the two workbench page families against the approved visual language, cover long-content and changed-state compositions, and verify the three motion modes without changing their approved behavior.
-- Entry state: responsive panel behavior, deterministic workbench baselines, the canonical quality gate, production build, and all 68 journeys are green.
+- Implemented in the working tree: the paper-white editor is replaced by an integrated dark-plum CodeMirror theme with explicit readable token colors; objective bands now use the dark theatrical frame; and Run/Run Match use candle gold as the one dominant action.
+- Mobile companion states: Lesson and Battle now have explicit Code and Details visual contracts in addition to Arena. These captures exposed sticky controls obscuring source; a failing journey now requires the code region to end before the controls begin, and phone controls remain in normal flow while the existing narrow-tablet reachability behavior remains intact.
+- Visual evidence: desktop, tablet, and phone Arena baselines were updated for the approved hierarchy; four new phone Code/Details baselines bring the protected image set to nineteen rendered states.
+- Next work: complete the long-content and changed-state stress audit, verify all three motion choices, and then begin the Gallery/Bot/Leaderboard page-family redesign and bot identity behavior.
 
 ## Remaining sequence
 

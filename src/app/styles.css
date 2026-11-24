@@ -12,6 +12,13 @@
   --blood: #ff7188;
   --moss: #43d17d;
   --focus: #ffe59a;
+  --code-surface: #120d1a;
+  --code-line: #251b31;
+  --code-selection: #31525f;
+  --code-gutter: #9187a3;
+  --code-keyword: #e6a8ff;
+  --code-comment: #8fcb78;
+  --code-number: #ff9b78;
   --shadow: rgb(4 2 8 / 55%);
   --panel: linear-gradient(145deg, rgb(31 23 43 / 96%), rgb(20 15 29 / 96%));
   --display: Georgia, "Times New Roman", serif;
@@ -591,8 +598,8 @@ main:focus {
   border: 1px solid var(--edge);
   border-radius: 0.5rem;
   overflow: hidden;
-  background: #fbf7ec;
-  color: #1b1726;
+  background: var(--code-surface);
+  color: var(--ink);
 }
 
 .code-editor .cm-editor {
