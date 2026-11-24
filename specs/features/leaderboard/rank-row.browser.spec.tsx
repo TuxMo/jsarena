@@ -21,5 +21,6 @@ describe("RankRow", () => {
     await expect.element(page.getByRole("cell", { name: "Gloom" })).toBeVisible();
     await expect.element(page.getByRole("cell", { name: "ada" })).toBeVisible();
     await expect.element(page.getByRole("cell", { name: "1210" })).toBeVisible();
+    expect(document.querySelector("td[data-label='Rating']")?.textContent).toBe("1210");
   });
 });

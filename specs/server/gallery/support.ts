@@ -97,7 +97,10 @@ export type SeedItem = {
   readonly lifecycle?: string;
   readonly moderation?: string;
   readonly fork?: { readonly itemId: string; readonly revision: number };
+  readonly verified?: boolean;
 };
+
+let matchSeed = 10_000;
 
 export async function seedItem(item: SeedItem) {
   const hash = item.hash ?? `hash-${item.id}`;
@@ -138,6 +141,29 @@ export async function seedItem(item: SeedItem) {
       item.id,
     ),
   ]);
+  if (item.verified === true) {
+    await seedVerified(item);
+  }
+}
+
+async function seedVerified(item: SeedItem) {
+  matchSeed += 1;
+  await env.DB.batch([
+    run(
+      `INSERT INTO ranked_match (id, seed, challengerId, challengerItemId, challengerRevision, pairKey, engineVersion, replayJson, winner, verification, submittedAt) VALUES (?, ?, ?, ?, 1, ?, '1', '{}', 'challenger', 'verified', ?)`,
+      `match-${item.id}`,
+      matchSeed,
+      item.ownerId,
+      item.id,
+      item.id,
+      NOW,
+    ),
+    run(
+      `INSERT INTO rating_ledger (matchId, itemId, revision, before, delta, voided) VALUES (?, ?, 1, 1200, 0, 0)`,
+      `match-${item.id}`,
+      item.id,
+    ),
+  ]);
 }
 
 export async function count(table: string, where = "1 = 1", ...values: unknown[]) {
@@ -148,7 +174,14 @@ export async function count(table: string, where = "1 = 1", ...values: unknown[]
 }
 
 export async function clearAll() {
-  const tables = ["source_claim", "source_owner", "published_revision", "published_item"];
+  const tables = [
+    "rating_ledger",
+    "ranked_match",
+    "source_claim",
+    "source_owner",
+    "published_revision",
+    "published_item",
+  ];
   const extra = ["rate_event", "player"];
   const names = [...tables, ...extra];
   await env.DB.batch(names.map((name) => env.DB.prepare(`DELETE FROM ${name}`)));

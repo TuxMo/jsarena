@@ -202,8 +202,8 @@ describe("own items", () => {
   });
 
   it("lists only the caller's live items with status, reason, rating, and rank", async () => {
-    await seedItem({ id: "top", ownerId: "bob", rating: 1500 });
-    await seedItem({ id: "mid", ownerId: "ada", rating: 1300 });
+    await seedItem({ id: "top", ownerId: "bob", rating: 1500, verified: true });
+    await seedItem({ id: "mid", ownerId: "ada", rating: 1300, verified: true });
     await seedItem({ id: "gone", ownerId: "ada", lifecycle: "unpublished" });
     await seedItem({ id: "flagged", ownerId: "ada", moderation: "hidden" });
     await env.DB.prepare(
@@ -226,9 +226,21 @@ describe("own items", () => {
   });
 
   it("ranks equal ratings by first-published time then item id", async () => {
-    await seedItem({ id: "z-early", ownerId: "bob", rating: 1200, createdAt: NOW });
-    await seedItem({ id: "a-late", ownerId: "ada", rating: 1200, createdAt: NOW + 1 });
-    await seedItem({ id: "b-late", ownerId: "ada", rating: 1200, createdAt: NOW + 1 });
+    await seedItem({ id: "z-early", ownerId: "bob", rating: 1200, createdAt: NOW, verified: true });
+    await seedItem({
+      id: "a-late",
+      ownerId: "ada",
+      rating: 1200,
+      createdAt: NOW + 1,
+      verified: true,
+    });
+    await seedItem({
+      id: "b-late",
+      ownerId: "ada",
+      rating: 1200,
+      createdAt: NOW + 1,
+      verified: true,
+    });
     const items = (await mine("ada")).body.items as Entry[];
     const ranks = Object.fromEntries(items.map((entry) => [entry.id, entry.rank]));
     expect(ranks).toEqual({ "a-late": 2, "b-late": 3 });

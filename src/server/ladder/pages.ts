@@ -30,7 +30,7 @@ export class LadderPages {
   }
 
   private within(after: LadderEntry | undefined): SQL | undefined {
-    const members = new LadderMembers().clause();
+    const members = new LadderMembers(this.database).clause();
     return after === undefined ? members : and(members, new AfterPosition(after).follows());
   }
 }

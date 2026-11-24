@@ -28,6 +28,6 @@ export class LadderStandings {
   }
 
   private ranking() {
-    return new Ranking(this.database, new LadderMembers().clause()).subquery();
+    return new Ranking(this.database, new LadderMembers(this.database).clause()).subquery();
   }
 }

@@ -2,18 +2,69 @@
   display: grid;
   gap: 1.25rem;
   min-height: 38rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid var(--edge);
+  padding: clamp(1rem, 3vw, 2.5rem);
   background:
     linear-gradient(105deg, rgb(12 9 18 / 96%), rgb(37 20 46 / 82%)),
     url("../../assets/atmosphere/colosseum.jpg") center / cover;
   box-shadow: inset 0 0 5rem rgb(0 0 0 / 55%);
 }
 
-.leaderboard .page-header h1 {
-  font-size: clamp(2.2rem, 5vw, 4rem);
+.leaderboard-heading {
+  padding: 0.8rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--candle) 55%, var(--edge));
+  background: linear-gradient(90deg, rgb(38 22 48 / 96%), rgb(20 14 31 / 96%));
+  text-align: center;
+}
+
+.leaderboard-heading .page-header h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
   text-transform: uppercase;
   letter-spacing: 0.035em;
+}
+
+.leaderboard-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--edge-bright);
+  border-radius: 0.65rem;
+  background: rgb(26 17 36 / 94%);
+}
+
+.leaderboard-mode-bar p {
+  margin: 0;
+  color: #6ff8f0;
+  font-family: var(--display);
+}
+
+.leaderboard-mode-bar [role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.leaderboard-mode-bar [role="tab"] {
+  min-width: 8rem;
+}
+
+.leaderboard-mode-bar [aria-selected="true"] {
+  border-color: #ffe28b;
+  background: linear-gradient(#ffd975, #e6a62e);
+  color: #241207;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.leaderboard-empty,
+.leaderboard [aria-labelledby="own-bots-heading"] {
+  min-height: 14rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--edge-bright);
+  border-radius: 0.65rem;
+  background: rgb(14 10 21 / 90%);
 }
 
 .leaderboard table {
@@ -36,4 +87,60 @@
   color: var(--candle);
   font-family: var(--display);
   font-size: 1.05rem;
+}
+
+@media (max-width: 42rem) {
+  .leaderboard-mode-bar,
+  .leaderboard-mode-bar [role="tablist"] {
+    display: grid;
+  }
+
+  .leaderboard-mode-bar [role="tab"] {
+    min-width: 0;
+  }
+
+  .leaderboard table,
+  .leaderboard thead,
+  .leaderboard tbody,
+  .leaderboard tr,
+  .leaderboard th,
+  .leaderboard td {
+    display: block;
+  }
+
+  .leaderboard thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .leaderboard caption {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  .leaderboard tr {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 0.5rem;
+  }
+
+  .leaderboard td {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border: 0;
+  }
+
+  .leaderboard td::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
 }

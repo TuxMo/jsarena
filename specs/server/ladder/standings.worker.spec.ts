@@ -32,17 +32,29 @@ describe("LadderStandings.ranksOf", () => {
     await seedPlayer("bob");
   });
   it("ranks an account's items across the whole ladder in one query", async () => {
-    await seedItem({ id: "top", ownerId: "bob", rating: 1500 });
-    await seedItem({ id: "mid", ownerId: "ada", rating: 1300 });
-    await seedItem({ id: "low", ownerId: "ada", rating: 1100 });
+    await seedItem({ id: "top", ownerId: "bob", rating: 1500, verified: true });
+    await seedItem({ id: "mid", ownerId: "ada", rating: 1300, verified: true });
+    await seedItem({ id: "low", ownerId: "ada", rating: 1100, verified: true });
     const ranks = await ladder().ranksOf(AccountId.parse("ada"));
     expect([ranks.of("mid"), ranks.of("low"), ranks.of("top")]).toEqual([2, 3, null]);
   });
 
   it("breaks rating ties by first-published time then item id", async () => {
-    await seedItem({ id: "z-early", ownerId: "bob", rating: 1200, createdAt: NOW });
-    await seedItem({ id: "b-late", ownerId: "ada", rating: 1200, createdAt: NOW + 1 });
-    await seedItem({ id: "a-late", ownerId: "ada", rating: 1200, createdAt: NOW + 1 });
+    await seedItem({ id: "z-early", ownerId: "bob", rating: 1200, createdAt: NOW, verified: true });
+    await seedItem({
+      id: "b-late",
+      ownerId: "ada",
+      rating: 1200,
+      createdAt: NOW + 1,
+      verified: true,
+    });
+    await seedItem({
+      id: "a-late",
+      ownerId: "ada",
+      rating: 1200,
+      createdAt: NOW + 1,
+      verified: true,
+    });
     const ranks = await ladder().ranksOf(AccountId.parse("ada"));
     expect([ranks.of("a-late"), ranks.of("b-late")]).toEqual([2, 3]);
   });

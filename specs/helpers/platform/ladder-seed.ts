@@ -16,7 +16,10 @@ export type Seeded = {
   readonly moderation?: string;
   readonly currentRevision?: number;
   readonly revisionRatings?: readonly number[];
+  readonly ranked?: boolean;
 };
+
+let matchSeed = 0;
 
 const run = (sql: string, ...values: unknown[]) => env.DB.prepare(sql).bind(...values);
 
@@ -62,6 +65,33 @@ function revisionStatements(bot: Seeded) {
   );
 }
 
+function rankingStatements(bot: Seeded) {
+  if (bot.ranked === false) {
+    return [];
+  }
+  const revision = bot.currentRevision ?? bot.revisionRatings?.length ?? 1;
+  const matchId = `match-${bot.id}`;
+  matchSeed += 1;
+  return [
+    run(
+      `INSERT INTO ranked_match (id, seed, challengerId, challengerItemId, challengerRevision, pairKey, engineVersion, replayJson, winner, verification, submittedAt) VALUES (?, ?, ?, ?, ?, ?, '1', '{}', 'challenger', 'verified', ?)`,
+      matchId,
+      matchSeed,
+      bot.ownerId,
+      bot.id,
+      revision,
+      bot.id,
+      NOW,
+    ),
+    run(
+      `INSERT INTO rating_ledger (matchId, itemId, revision, before, delta, voided) VALUES (?, ?, ?, 1200, 0, 0)`,
+      matchId,
+      bot.id,
+      revision,
+    ),
+  ];
+}
+
 export function seedBot(bot: Seeded) {
   const revisions = bot.revisionRatings?.length ?? 1;
   const created = bot.createdAt ?? NOW;
@@ -80,6 +110,7 @@ export function seedBot(bot: Seeded) {
       created,
     ),
     ...revisionStatements(bot),
+    ...rankingStatements(bot),
   ]);
 }
 

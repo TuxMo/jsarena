@@ -74,6 +74,11 @@ describe("leaderboard route", () => {
     expect(await response.json()).toEqual({ entries: [], nextCursor: null, mine: [] });
   });
 
+  it("omits a published bot without a verified rating record", async () => {
+    await seedBot({ id: "unranked", ownerId: "one", ranked: false });
+    expect(await page("", "one")).toEqual({ entries: [], nextCursor: null, mine: [] });
+  });
+
   it("lists only the display name, handle, and rating of each entry", async () => {
     await seedBot({ id: "a", ownerId: "one", name: "Alpha", rating: 1250 });
     const body = await page();

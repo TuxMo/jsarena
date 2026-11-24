@@ -45,7 +45,7 @@ describe("deleting an account through the Worker", () => {
     const board = await send({ path: "/api/leaderboard" });
     expect(page.status).toBe(404);
     expect((gallery.body.items as unknown[]).length).toBe(1);
-    expect((board.body.entries as unknown[]).length).toBe(1);
+    expect((board.body.entries as unknown[]).length).toBe(0);
   });
 
   it("ends the session so the account can no longer be read", async () => {

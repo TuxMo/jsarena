@@ -93,7 +93,17 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Implemented in the working tree: bot responses truthfully identify ownership and visibility; owners can rename bots and edit descriptions with server validation and visible success/failure feedback; closing the editor refreshes canonical data without changing the stable item URL.
 - Presentation: Bot detail now uses the approved responsive identity-card/content composition, truthful Unranked state, prominent primary copy-to-battle action, public-source and withheld-source panels, report flow, provenance, rating, and revision. No wins, match counts, or verified history are fabricated.
 - Visual evidence: populated Gallery and Bot detail baselines now cover desktop, tablet, and mobile. The visual suite contains 25 applicable states and passes immediately after baseline generation; Gallery card portraits were increased under a failing size contract after the first populated captures showed that 80 pixels did not match the approved hierarchy.
+- Commit: `3fd6434`
 - Next work: implement the separately specified Gallery search/filter/sort behavior and truthful verified-stat fields, then migrate Leaderboard and finish shared state/stress audits.
+
+### Leaderboard responsive migration
+
+- Implemented in the working tree: the approved framed heading, verified-record explanation, Overall, rolling-seven-day, and My monsters tabs, responsive desktop/tablet tables, and a purpose-built phone card presentation.
+- Data integrity: Overall and My monsters now admit only a public current revision backed by a non-voided rating ledger record from a verified match. Eligible public bots remain visible in Gallery while unverified bots truthfully remain Unranked. Submitted results are never relabelled as verified.
+- Deferred-verifier behavior: the rolling-seven-day view truthfully stays empty until authoritative verification exists; the interface explains that no verified rating changes were recorded instead of inventing activity.
+- Visual evidence: Leaderboard baselines cover desktop, tablet, and mobile, bringing the suite to 28 applicable rendered states. The phone baseline was reviewed after its table-to-card transformation.
+- Verification: the canonical gate passes 4,564 tests at 100% for every coverage metric; the production build passes; all 28 applicable visual comparisons pass; and the repaired online accessibility journey passes against local workerd and D1.
+- Next work: Gallery search/filter/sort behavior and verified-stat fields, followed by shared states and the final complete audit.
 
 ## Remaining sequence
 

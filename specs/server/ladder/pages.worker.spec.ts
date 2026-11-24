@@ -28,6 +28,11 @@ describe("ladder page", () => {
     expect(await ladder().page(undefined, 50)).toEqual([]);
   });
 
+  it("excludes a public bot without a verified rating record", async () => {
+    await seedBot({ id: "unranked", ownerId: "one", ranked: false });
+    expect(await ladder().page(undefined, 50)).toEqual([]);
+  });
+
   it("returns the display name, handle, rating, and first-published time", async () => {
     await seedBot({ id: "a", ownerId: "one", name: "Alpha", rating: 1300, createdAt: 5 });
     expect(await ladder().page(undefined, 50)).toEqual([
@@ -95,10 +100,10 @@ describe("ladder page", () => {
     expect(rows.map((row) => row.rating)).toEqual([1200]);
   });
 
-  it("replaces the previous revision when the item gains a new one", async () => {
+  it("removes a bot when its new current revision has no verified record", async () => {
     await seedBot({ id: "a", ownerId: "one", revisionRatings: [1500, 1200], currentRevision: 1 });
     await setCurrentRevision("a", 2);
-    expect((await ladder().page(undefined, 50)).map((row) => row.rating)).toEqual([1200]);
+    expect(await ladder().page(undefined, 50)).toEqual([]);
   });
 });
 

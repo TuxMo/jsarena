@@ -583,6 +583,15 @@
   },
   "leaderboard": {
     "title": "Leaderboard",
+    "verifiedOnly": "Verified matches only.",
+    "modesLabel": "Leaderboard views",
+    "modes": {
+      "overall": "Overall",
+      "week": "This week",
+      "mine": "My monsters"
+    },
+    "weekEmpty": "No verified rating changes were recorded in the last seven days.",
+    "mineSignedOut": "Sign in to see your ranked monsters.",
     "caption": "Top rated bots, highest rating first",
     "columns": {
       "rank": "Rank",

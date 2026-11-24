@@ -114,6 +114,7 @@ describe("pages that need no session", () => {
     const routes = { "GET /api/leaderboard": () => jsonReply(board) };
     const { services } = await launch({ hinted: true, routes });
     await visit("/leaderboard", services);
+    await page.getByRole("tab", { name: "My monsters" }).click();
     await expect.element(page.getByText("Gloom: rank 2, rating 1300")).toBeVisible();
   });
   it("shows no animation on a new page when the player asked for reduced motion", async () => {

@@ -2,7 +2,6 @@ import { and, eq } from "drizzle-orm";
 import type { AccountId } from "../../../core/identity/account-id";
 import { OwnedItems } from "../../db/owned-items";
 import { publishedItem } from "../../db/schema";
-import { LadderMembers } from "../../ladder/members";
 import type { Page } from "../../paging/page";
 import { PageWindow } from "../../paging/page-window";
 import type { ItemCursor } from "../shapes/item-cursor";
@@ -11,6 +10,7 @@ import type { BotQuery } from "./bot-query";
 import type { ForkLinks } from "./fork-links";
 import type { ForkSources } from "./fork-sources";
 import { PublishedBot } from "./published-bot";
+import { PublishedMembers } from "./published-members";
 export class BotRows {
   constructor(
     private readonly query: BotQuery,
@@ -32,7 +32,7 @@ export class BotRows {
     return this.forks.linksFor(bots);
   }
   private membersAfter(after: ItemCursor | undefined) {
-    const members = new LadderMembers().clause();
+    const members = new PublishedMembers().clause();
     return after === undefined ? members : and(members, new AfterCursor(after).follows());
   }
 }

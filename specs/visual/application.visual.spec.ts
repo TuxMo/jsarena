@@ -121,3 +121,19 @@ test("bot detail matches its approved composition", async ({ page }) => {
     maxDiffPixelRatio: 0.001,
   });
 });
+
+test("leaderboard matches its approved composition", async ({ page }) => {
+  const entries = Array.from({ length: 8 }, (_unused, index) => ({
+    displayName: `Arena Warden ${index + 1}`,
+    handle: `player_${index + 1}`,
+    rating: 1634 - index * 21,
+  }));
+  const response = { entries, nextCursor: null, mine: [] };
+  await page.route("**/api/leaderboard", (route) => route.fulfill({ json: response }));
+  await page.goto("/leaderboard");
+  await page.locator(".ranking-table").waitFor();
+  await expect(page.locator("main")).toHaveScreenshot("leaderboard.png", {
+    animations: "disabled",
+    maxDiffPixelRatio: 0.001,
+  });
+});

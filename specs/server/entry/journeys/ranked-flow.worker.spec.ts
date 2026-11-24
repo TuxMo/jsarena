@@ -95,10 +95,7 @@ describe("Rating isolation across revisions", () => {
     const board = await send({ path: "/api/leaderboard", player: ada });
     const entries = board.body.entries as { rating: number }[];
     const own = board.body.mine as { rating: number; rank: number }[];
-    expect([entries.map((entry) => entry.rating), own.map((bot) => bot.rating)]).toEqual([
-      [1200, 1184],
-      [1200],
-    ]);
+    expect([entries.map((entry) => entry.rating), own.map((bot) => bot.rating)]).toEqual([[], []]);
     expect(await ratings(mine)).toEqual([1216, 1200]);
   });
 

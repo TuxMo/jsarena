@@ -58,6 +58,7 @@ describe("LeaderboardPage", () => {
     const mine = [{ displayName: "Deep Gloom", rating: 1100, rank: 120 }];
     await showPage(true, () => json(200, { ...firstPage, mine }));
 
+    await userEvent.click(page.getByRole("tab", { name: "My monsters" }));
     await expect.element(page.getByText("Deep Gloom: rank 120, rating 1100")).toBeVisible();
     expect(page.getByRole("cell", { name: "Deep Gloom" }).elements()).toHaveLength(0);
   });
@@ -65,12 +66,30 @@ describe("LeaderboardPage", () => {
   it("tells a signed-in player with no ladder bots that they have none", async () => {
     await showPage(true, () => json(200, firstPage));
 
+    await userEvent.click(page.getByRole("tab", { name: "My monsters" }));
     await expect.element(page.getByText(/You have no ranked bots yet/)).toBeVisible();
+  });
+
+  it("shows a truthful empty weekly mode without reclassifying submitted matches", async () => {
+    await showPage(false, () => json(200, firstPage));
+    await userEvent.click(page.getByRole("tab", { name: "This week" }));
+    await expect
+      .element(page.getByText("No verified rating changes were recorded in the last seven days."))
+      .toBeVisible();
+    expect(page.getByRole("cell", { name: "Gloom" }).elements()).toHaveLength(0);
+  });
+
+  it("explains that My monsters needs an account", async () => {
+    await showPage(false, () => json(200, firstPage));
+    await userEvent.click(page.getByRole("tab", { name: "My monsters" }));
+    await expect.element(page.getByText("Sign in to see your ranked monsters.")).toBeVisible();
   });
 
   it("does not show the own-bots message before the page has loaded", async () => {
     await showPage(true, () => new Promise<Response>(() => undefined));
 
+    await userEvent.click(page.getByRole("tab", { name: "My monsters" }));
+    await expect.element(page.getByRole("status")).toHaveTextContent("Loading the leaderboard…");
     expect(page.getByText(/You have no ranked bots yet/).elements()).toHaveLength(0);
   });
 
