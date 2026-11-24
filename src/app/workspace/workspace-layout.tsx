@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WorkspacePanels } from "./panels/panels";
 
 export type WorkspaceLayoutProps = {
   readonly goal: ReactNode;
@@ -22,12 +23,7 @@ export function WorkspaceLayout({
       {side}
       <div className="workspace-main">
         {goal}
-        <div className="stage-editor">
-          {stage}
-          {editor}
-        </div>
-        {controls}
-        {drawer}
+        <WorkspacePanels stage={stage} editor={editor} controls={controls} drawer={drawer} />
       </div>
     </div>
   );

@@ -44,8 +44,6 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: the integration adds explicit choice, save, cancel, persistence, Learn, and Battle coverage; the canonical gate now covers 4,527 tests at 100% for every metric.
 - Commits: `c9369e7`, `ce9221b`
 
-## Active checkpoint
-
 ### Initial arena previews and workbench foundation
 
 - Implemented in the working tree: Learn renders the first real fixture board, hero placement, hazards, exit, walls, and procedural appearance before the first run. Battle renders the selected real opponent, real duel board, both placements, and both procedural appearances before the first match.
@@ -53,18 +51,36 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Accessibility: the existing arena description exposes the complete initial board and combatants as text; the canvas remains decorative to assistive technology.
 - Verification: seven focused stage behaviors, the canonical 4,527-test gate at 100% coverage, production build, 67 journeys, and all nine existing responsive baselines pass. BrowserOS inspection at 1230×812 confirms one visible, non-overflowing opening canvas in both workbenches with real hazards, walls, exits, opponents, health, labels, and procedural monsters.
 - Verification note: a high-contention gate run delayed two untouched workerd timing specs; both passed in isolation and the complete canonical gate then passed with one worker. No timeout, assertion, or threshold was weakened.
+- Commit: `d6ec73f`
+
+### Responsive Lesson and Battle workbenches
+
+- Implemented: desktop retains the approved side-by-side arena/editor composition and integrated details drawer; tablet keeps the staged responsive composition; phone layouts expose explicit Arena, Code, and Details tabs while Run controls remain reachable and code editing remains functional.
+- Interaction: Arena is the initial phone panel, tab selection is explicit through `aria-selected` and `aria-controls`, and switching panels does not reset the draft, run, replay, drawer, or opponent/lesson state.
+- Verification: five shared-layout browser behaviors, thirteen focused responsive/keyboard journeys, the canonical 4,528-test gate at 100% coverage, production build, and 68 complete journeys pass. The visual suite now protects both Lesson and Battle workbenches at desktop, tablet, and mobile, increasing the responsive baseline set from nine to fifteen images.
+- Repeatability: the visual harness seeds the profile through the production entropy edge before navigation. Two consecutive complete visual runs passed all fifteen images while retaining procedural monsters in every workbench comparison.
+- Responsive regression repaired: the first mobile baseline exposed a later desktop grid rule forcing a 476-pixel workbench into a 390-pixel viewport and collapsing the arena canvas to two pixels. A failing journey now requires document width to equal viewport width and the arena to remain wider than 300 pixels; the corrected baseline renders a 333-pixel arena with no horizontal overflow.
+- BrowserOS proof: at a real 390×844 viewport, document width is 390, the arena is 333.625 pixels wide, and Arena, Code, and Details resolve respectively to visible/hidden panel states without overflow.
+- Gate history: two earlier canonical retries were invalidated by host suspension and worker starvation; untouched specs passed immediately in isolation, and a later uninterrupted canonical run passed. No timeout, assertion, concurrency policy, or coverage threshold was changed.
 - Commit: pending creation of the verified logical commit.
-- Next dependency: complete the desktop workbench geometry, then add explicit tablet/mobile Arena, Code, and Details switching without removing functional mobile editing.
+- Next dependency: finish the page-family visual polish and stress-state audit, then begin the separately specified bot identity and description behavior.
+
+## Active checkpoint
+
+### Lesson and Battle polish audit
+
+- Next work: reconcile the two workbench page families against the approved visual language, cover long-content and changed-state compositions, and verify the three motion modes without changing their approved behavior.
+- Entry state: responsive panel behavior, deterministic workbench baselines, the canonical quality gate, production build, and all 68 journeys are green.
 
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
-2. Responsive Lesson and Battle workbench geometry and panel switching.
+2. Finish Lesson/Battle visual polish, content stress cases, motion, and responsive audit.
 3. Bot identity, safe generated names, rename, and descriptions.
 4. Gallery behavior and presentation.
 5. Bot detail and truthful verified-history states.
 6. Leaderboard modes and truthful empty states.
-7. Remaining shared states, responsive/accessibility/performance audit, and launch readiness.
+7. Remaining shared states, accessibility/performance audit, and launch readiness.
 
 ## Outstanding design evidence
 

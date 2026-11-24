@@ -1,7 +1,7 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { WorkspaceLayout } from "@src/app/workspace/workspace-layout";
 import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 afterEach(unmountAll);
 
@@ -43,5 +43,18 @@ describe("WorkspaceLayout", () => {
   it("marks the layout as having a side column when there is one", async () => {
     await render(<WorkspaceLayout {...slots} side={<p>The side</p>} />);
     expect(document.querySelector(".workspace.with-side")).not.toBeNull();
+  });
+
+  it("switches explicitly between arena, code and details on a phone", async () => {
+    await page.viewport(390, 844);
+    await render(<WorkspaceLayout {...slots} />);
+    await userEvent.click(page.getByRole("tab", { name: "Code" }));
+    await expect
+      .element(page.getByRole("tab", { name: "Code" }))
+      .toHaveAttribute("aria-selected", "true");
+    await userEvent.click(page.getByRole("tab", { name: "Details" }));
+    await expect
+      .element(page.getByRole("tab", { name: "Details" }))
+      .toHaveAttribute("aria-selected", "true");
   });
 });

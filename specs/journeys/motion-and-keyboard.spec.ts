@@ -188,3 +188,24 @@ test("a narrow screen keeps the run controls in reach while scrolling", async ({
   await page.goto("/learn/js/wandering-skeleton");
   await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
 });
+
+test("a phone switches explicitly between arena, code and details", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/js/wandering-skeleton");
+  const arena = page.getByRole("region", { name: "Lesson arena" });
+  const code = page.getByRole("region", { name: "Your strategy" });
+  await expect(arena).toBeVisible();
+  await expect(code).toBeHidden();
+  const widths = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    arena: document.querySelector("canvas")?.getBoundingClientRect().width,
+  }));
+  expect(widths.document).toBe(widths.viewport);
+  expect(widths.arena).toBeGreaterThan(300);
+  await page.getByRole("tab", { name: "Code" }).click();
+  await expect(arena).toBeHidden();
+  await expect(code).toBeVisible();
+  await page.getByRole("tab", { name: "Details" }).click();
+  await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
+});
