@@ -88,6 +88,7 @@ export async function seedPlayer(id: string, handle: string | null = id, status 
 export type SeedItem = {
   readonly id: string;
   readonly ownerId: string;
+  readonly displayName?: string;
   readonly hash?: string;
   readonly source?: string;
   readonly createdAt?: number;
@@ -100,12 +101,14 @@ export type SeedItem = {
 
 export async function seedItem(item: SeedItem) {
   const hash = item.hash ?? `hash-${item.id}`;
+  const displayName = item.displayName ?? `Bot ${item.id}`;
   await env.DB.batch([
     run(
-      `INSERT INTO published_item (id, ownerId, displayName, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, ?, ?)`,
+      `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, NULL, 1, ?, ?)`,
       item.id,
       item.ownerId,
-      `Bot ${item.id}`,
+      displayName,
+      displayName.trim().toLowerCase(),
       JSON.stringify(APPEARANCE),
       item.visibility ?? "public",
       item.lifecycle ?? "active",
@@ -169,6 +172,7 @@ export const publishBody = (overrides: Record<string, unknown> = {}) => ({
   language: "javascript",
   source: `return { type: "wait" };`,
   displayName: "Spec Bot",
+  description: "Guards the center.",
   appearance: APPEARANCE,
   forkSource: null,
   visibility: "public",

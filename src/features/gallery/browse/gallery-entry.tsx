@@ -18,6 +18,7 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
         size={PortraitSize.GALLERY_ENTRY.pixels()}
       />
       <h2>{displayName}</h2>
+      {entry.description ? <p>{entry.description}</p> : null}
       <p>{new Template(EN.published.by).fill({ handle: ownerHandle })}</p>
       <FirstPublished at={entry.firstPublishedAt} />
       <ForkNote forkedFrom={entry.forkedFrom} />

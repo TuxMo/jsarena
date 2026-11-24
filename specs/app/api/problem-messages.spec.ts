@@ -36,11 +36,17 @@ describe("ApiFailure.message", () => {
 
   it.each([
     ["name.empty", "Enter a name for your monster."],
-    ["name.too-long", "Use 32 characters or fewer for the name."],
+    ["name.too-long", "Use 48 characters or fewer for the name."],
     ["name.control", "Use only letters, numbers, spaces, and punctuation in the name."],
     ["name.disallowed", "That name is not allowed. Choose another."],
   ])("explains the %s name rule", (code, text) => {
     expect(failureWith(code).message()).toBe(text);
+  });
+
+  it("explains the description length rule", () => {
+    expect(failureWith("description.too-long").message()).toBe(
+      "Use 280 characters or fewer for the description.",
+    );
   });
 
   it("falls back to a generic message for an unknown code", () => {

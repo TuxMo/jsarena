@@ -1,4 +1,5 @@
 import type { AccountId } from "../../../core/identity/account-id";
+import { DisplayName } from "../../../core/identity/display-name";
 import { Revision } from "../../../core/publish/revision";
 import { Lifecycle, Moderation, Visibility } from "../../../core/visibility/facts";
 import { AppearanceJson } from "../appearance-json";
@@ -6,6 +7,7 @@ import type { Appearance } from "../shapes/publish-request";
 
 export type ItemFields = {
   readonly displayName: string;
+  readonly description: string;
   readonly appearance: Appearance;
   readonly now: number;
 };
@@ -14,9 +16,11 @@ export class ItemEdit {
   constructor(private readonly fields: ItemFields) {}
 
   values() {
-    const { displayName, appearance, now } = this.fields;
+    const { displayName: proposed, description, appearance, now } = this.fields;
+    const displayName = DisplayName.of(proposed);
     const appearanceJson = AppearanceJson.of(appearance).value();
-    return { displayName, appearanceJson, updatedAt: new Date(now) };
+    const named = { displayName: displayName.value(), displayNameKey: displayName.key() };
+    return { ...named, description, appearanceJson, updatedAt: new Date(now) };
   }
 }
 
@@ -29,13 +33,17 @@ export class NewItem {
   ) {}
 
   row() {
-    const { displayName, appearanceJson, updatedAt } = new ItemEdit(this.fields).values();
+    const { displayName, displayNameKey, description, appearanceJson, updatedAt } = new ItemEdit(
+      this.fields,
+    ).values();
     const currentRevision = Revision.first().value();
     const { id, ownerId } = this.identity;
     return {
       id,
       ownerId: ownerId.value(),
       displayName,
+      displayNameKey,
+      description,
       appearanceJson,
       visibility: Visibility.PUBLIC.name,
       lifecycle: Lifecycle.ACTIVE.name,

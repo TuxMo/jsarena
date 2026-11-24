@@ -13,7 +13,10 @@ export class Showcase {
   async edit(offering: Offering<EditBody>, itemId: string, clock: Clock) {
     const { ownerId, body } = offering;
     this.admission.assertContent(body);
-    await this.shelf.ownedLive(ownerId, itemId);
+    await Promise.all([
+      this.shelf.ownedLive(ownerId, itemId),
+      this.shelf.assertNameAvailable(ownerId, body.displayName, itemId),
+    ]);
     await this.shelf.edit(itemId, new ItemEdit({ ...body, now: clock.now() }));
     return { itemId };
   }

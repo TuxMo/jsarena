@@ -8,6 +8,7 @@ import {
   sqliteTable,
   text,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { ChallengeLabels } from "../../../core/ranked/challenge-status";
 import { MatchVerifications } from "../../../core/ranked/verification";
@@ -30,6 +31,8 @@ export const publishedItem = sqliteTable(
     id: text("id").primaryKey(),
     ownerId: new ForeignColumn("ownerId", () => user.id).column(),
     displayName: text("displayName").notNull(),
+    displayNameKey: text("displayNameKey").notNull(),
+    description: text("description").notNull(),
     appearanceJson: text("appearanceJson").notNull(),
     visibility: text("visibility", {
       enum: new VocabularyColumn(Visibilities.ALL.names()).values(),
@@ -48,6 +51,7 @@ export const publishedItem = sqliteTable(
   (table) => [
     index("published_item_created_at_id").on(table.createdAt, table.id),
     index("published_item_owner").on(table.ownerId),
+    uniqueIndex("published_item_owner_name").on(table.ownerId, table.displayNameKey),
     check("published_item_visibility_known", sql`${table.visibility} IN ('public', 'private')`),
     check("published_item_lifecycle_known", sql`${table.lifecycle} IN ('active', 'unpublished')`),
     check(

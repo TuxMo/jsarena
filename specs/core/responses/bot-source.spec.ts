@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const withheld: BotPageView = {
   id: "item-1",
   displayName: "Crypt Keeper",
+  description: "Guards the crypt.",
   ownerHandle: "tess",
   appearance: {
     seed: 4,

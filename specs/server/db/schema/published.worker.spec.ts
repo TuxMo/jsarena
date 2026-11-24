@@ -18,9 +18,10 @@ const insertUser = (id: string) =>
 
 const insertItem = (id: string, ownerId: string) =>
   run(
-    `INSERT INTO published_item (id, ownerId, displayName, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, 'Bot', '{}', 'public', 'active', 'visible', NULL, 1, ?, ?)`,
+    `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, 'Bot', ?, '', '{}', 'public', 'active', 'visible', NULL, 1, ?, ?)`,
     id,
     ownerId,
+    `bot-${id}`,
     NOW,
     NOW,
   );
@@ -126,7 +127,7 @@ describe("published tables", () => {
   ])("rejects an unknown %s", async (_name, values) => {
     await expect(
       env.DB.prepare(
-        `INSERT INTO published_item (id, ownerId, displayName, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES ('bad', 'one', 'Bot', '{}', ${values}, NULL, 1, ${NOW}, ${NOW})`,
+        `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES ('bad', 'one', 'Bot', 'bot', '', '{}', ${values}, NULL, 1, ${NOW}, ${NOW})`,
       ).run(),
     ).rejects.toThrow(/CHECK/i);
   });

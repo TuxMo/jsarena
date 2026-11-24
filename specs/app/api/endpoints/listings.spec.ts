@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const entry = {
   id: "i1",
   displayName: "Gloom",
+  description: "Waits beside the exit.",
   ownerHandle: "ada",
   appearance: {
     seed: 7,

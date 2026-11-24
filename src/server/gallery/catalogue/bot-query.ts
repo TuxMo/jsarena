@@ -7,6 +7,7 @@ export class BotQuery {
     id: publishedItem.id,
     ownerId: publishedItem.ownerId,
     displayName: publishedItem.displayName,
+    description: publishedItem.description,
     appearanceJson: publishedItem.appearanceJson,
     visibility: publishedItem.visibility,
     lifecycle: publishedItem.lifecycle,

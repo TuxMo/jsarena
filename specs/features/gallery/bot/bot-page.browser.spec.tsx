@@ -50,6 +50,17 @@ describe("BotPage", () => {
     await expect.element(page.getByText("Rating 1234")).toBeVisible();
   });
 
+  it("shows the owner's description when one was provided", async () => {
+    await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByText("Waits beside the exit.")).toBeVisible();
+  });
+
+  it("adds no empty description to an undescribed bot", async () => {
+    const { container } = await open(recordingClient(() => jsonReply(botOf({ description: "" }))));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    expect(container.querySelector(".bot-facts")?.textContent).not.toContain("undefined");
+  });
+
   it("links to the bot it was forked from", async () => {
     const forkedFrom = { link: { itemId: "bot-0", handle: "bob" } };
     await open(recordingClient(() => jsonReply(botOf({ forkedFrom }))));

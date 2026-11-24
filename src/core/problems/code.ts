@@ -17,6 +17,8 @@ export class IdentityProblem implements ProblemCode {
   static readonly NAME_TOO_LONG = new IdentityProblem("name.too-long");
   static readonly NAME_CONTROL = new IdentityProblem("name.control");
   static readonly NAME_DISALLOWED = new IdentityProblem("name.disallowed");
+  static readonly NAME_TAKEN = new IdentityProblem("name.taken");
+  static readonly DESCRIPTION_TOO_LONG = new IdentityProblem("description.too-long");
   private constructor(readonly name: string) {}
   equals(other: ProblemCode): boolean {
     return this.name === other.name;

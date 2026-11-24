@@ -1,4 +1,4 @@
-import { FormSlot, FormValues } from "@src/features/gallery/publish/form";
+import { FormOpening, FormSlot, FormValues } from "@src/features/gallery/publish/form";
 import { Published } from "@src/features/gallery/publish/result";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,6 +13,11 @@ describe("FormValues", () => {
     expect([FormValues.EMPTY.name(), FormValues.EMPTY.state().show(SHOWN)]).toEqual(["", "idle"]);
   });
 });
+describe("FormOpening", () => {
+  it("starts with a generated visible name", () => {
+    expect(new FormOpening(() => 0x1234_abcd).values().name()).toBe("Patient Phantom ABCD");
+  });
+});
 describe("FormSlot", () => {
   it("keeps the typed name while publishing is under way", () => {
     const next = applied(FormValues.EMPTY, (slot) => {
@@ -20,6 +25,12 @@ describe("FormSlot", () => {
       slot.begin();
     });
     expect([next.name(), next.state().show(SHOWN)]).toEqual(["Gloom", "working"]);
+  });
+  it("keeps the typed description with the name", () => {
+    const next = applied(FormValues.named("Gloom"), (slot) =>
+      slot.describe("Waits beside the exit."),
+    );
+    expect([next.name(), next.description()]).toEqual(["Gloom", "Waits beside the exit."]);
   });
   it("records the finished result", () => {
     const next = applied(FormValues.EMPTY, (slot) => slot.finish(new Published("item-1")));

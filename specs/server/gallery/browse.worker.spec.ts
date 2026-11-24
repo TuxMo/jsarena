@@ -29,6 +29,7 @@ describe("gallery", () => {
       {
         id: "item-a",
         displayName: "Bot item-a",
+        description: "",
         ownerHandle: "ada",
         appearance: APPEARANCE,
         firstPublishedAt: NOW + 5,
@@ -129,6 +130,7 @@ describe("bot page", () => {
     expect(response.body).toEqual({
       id: "item-a",
       displayName: "Bot item-a",
+      description: "",
       ownerHandle: "ada",
       appearance: APPEARANCE,
       firstPublishedAt: NOW,

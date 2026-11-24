@@ -64,7 +64,7 @@ describe("deleting an account through the Worker", () => {
       method: "POST",
       path: "/api/published",
       player: bob,
-      body: publishBody("return 'ada one';"),
+      body: publishBody("return 'ada one';", { displayName: "Recovered Bot" }),
     });
     expect(reply.status).toBe(200);
   });

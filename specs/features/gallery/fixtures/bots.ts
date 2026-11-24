@@ -5,6 +5,7 @@ import { AccountId } from "@src/core/identity/account-id";
 export const entryOf = (overrides: Record<string, unknown> = {}) => ({
   id: "bot-1",
   displayName: "Gloom",
+  description: "Waits beside the exit.",
   ownerHandle: "ada",
   appearance: {
     seed: 7,

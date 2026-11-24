@@ -1,3 +1,4 @@
+import { BotDescriptionLength } from "../../core/identity/bot-description";
 import { DisplayNameLength } from "../../core/identity/display-name";
 import { HandleLength } from "../../core/identity/handle";
 import EN from "../../core/ui/locale/en.json";
@@ -23,6 +24,7 @@ export class ProblemMessages {
       minimum: HandleLength.STANDARD.minimum(),
       maximum: HandleLength.STANDARD.maximum(),
       characters: DisplayNameLength.STANDARD.characters(),
+      descriptionCharacters: BotDescriptionLength.STANDARD.characters(),
     });
   }
   private retryAfter(text: string, seconds: number): string {

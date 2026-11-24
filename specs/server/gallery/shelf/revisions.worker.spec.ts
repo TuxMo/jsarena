@@ -36,7 +36,7 @@ describe("Revisions", () => {
     await seedItem({ id: "taken", ownerId: "ada" });
     const item = new NewItem(
       { id: "taken", ownerId: AccountId.parse("ada") },
-      { displayName: "Dup", appearance: APPEARANCE, now: NOW },
+      { displayName: "Dup", description: "", appearance: APPEARANCE, now: NOW },
     );
     const failure = await revisions()
       .shelve(item, writeFor("taken"))

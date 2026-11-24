@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 const entry = {
   id: "i1",
   displayName: "Gloom",
+  description: "Waits beside the exit.",
   ownerHandle: "ada",
   appearance: {
     seed: 7,
@@ -26,6 +27,7 @@ const body = {
   language: "javascript",
   source: "return 1;",
   displayName: "Gloom",
+  description: "Waits beside the exit.",
   appearance: {
     seed: 7,
     generatorVersion: 2,
@@ -91,7 +93,12 @@ describe("PublishedItems", () => {
   });
 
   it("republishes, edits, and unpublishes under the item path", () => {
-    const edit = { displayName: "Gloom", appearance: body.appearance, visibility: "public" };
+    const edit = {
+      displayName: "Gloom",
+      description: "Waits beside the exit.",
+      appearance: body.appearance,
+      visibility: "public",
+    };
     expect(PublishedItems.API.republish("i1", body).terms).toMatchObject({
       method: "PUT",
       path: "/api/published/i1",

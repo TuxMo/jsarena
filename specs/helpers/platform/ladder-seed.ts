@@ -67,10 +67,11 @@ export function seedBot(bot: Seeded) {
   const created = bot.createdAt ?? NOW;
   return env.DB.batch([
     run(
-      `INSERT INTO published_item (id, ownerId, displayName, appearanceJson, visibility, lifecycle, moderation, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, '{}', ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, '', '{}', ?, ?, ?, ?, ?, ?)`,
       bot.id,
       bot.ownerId,
       bot.name ?? `Bot ${bot.id}`,
+      bot.name?.toLowerCase() ?? `bot ${bot.id}`,
       bot.visibility ?? "public",
       bot.lifecycle ?? "active",
       bot.moderation ?? "visible",

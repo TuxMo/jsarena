@@ -8,6 +8,7 @@ const unpublish = (player: string | undefined, id: string) =>
   send({ method: "DELETE", path: `/api/published/${id}`, player });
 const edit = (overrides: Record<string, unknown> = {}) => ({
   displayName: "Renamed",
+  description: "Controls the center.",
   appearance: {
     seed: 99,
     generatorVersion: 2,
@@ -39,7 +40,11 @@ describe("display name and appearance changes", () => {
     const item = await env.DB.prepare(`SELECT * FROM published_item WHERE id = 'item-a'`).first<
       Record<string, unknown>
     >();
-    expect(item).toMatchObject({ displayName: "Renamed", currentRevision: 1 });
+    expect(item).toMatchObject({
+      displayName: "Renamed",
+      description: "Controls the center.",
+      currentRevision: 1,
+    });
     expect(JSON.parse(item?.appearanceJson as string)).toEqual({
       seed: 99,
       generatorVersion: 2,
@@ -59,6 +64,13 @@ describe("display name and appearance changes", () => {
     const response = await patch("ada", "item-a", edit({ displayName: "Admin" }));
     expect(response).toEqual({ status: 422, body: { error: { code: "name.disallowed" } } });
     expect(await count("published_item", "displayName = 'Bot item-a'")).toBe(1);
+  });
+
+  it("refuses another active bot's name without changing identity", async () => {
+    await seedItem({ id: "item-b", ownerId: "ada", displayName: "Taken Name" });
+    const response = await patch("ada", "item-a", edit({ displayName: " taken name " }));
+    expect(response).toEqual({ status: 409, body: { error: { code: "name.taken" } } });
+    expect(await count("published_item", "id = 'item-a' AND displayName = 'Bot item-a'")).toBe(1);
   });
 
   it("rejects an unsupported visibility and changes nothing", async () => {

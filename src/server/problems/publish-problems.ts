@@ -1,4 +1,4 @@
-import { PublishProblem, SyncProblem } from "../../core/problems/code";
+import { IdentityProblem, PublishProblem, SyncProblem } from "../../core/problems/code";
 import { Problem, type ProblemFamily } from "./problem";
 import { HttpStatus } from "./status";
 export class PublishProblems implements ProblemFamily {
@@ -11,6 +11,7 @@ export class PublishProblems implements ProblemFamily {
       new Problem(PublishProblem.CAP_REACHED, HttpStatus.CONFLICT),
       new Problem(PublishProblem.PUBLISH_DUPLICATE, HttpStatus.CONFLICT),
       new Problem(PublishProblem.PUBLISH_NO_CHANGE, HttpStatus.CONFLICT),
+      new Problem(IdentityProblem.NAME_TAKEN, HttpStatus.CONFLICT),
     ];
   }
   private reporting(): Problem[] {

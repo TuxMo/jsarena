@@ -11,7 +11,7 @@ describe("PublishAdmission", () => {
     const failure = new Error("database unavailable");
     const handles = { isSet: async () => true } as unknown as Handles;
     const rates = { admit: async () => Promise.reject(failure) } as unknown as RateEvents;
-    const content = { visibility: "public", displayName: "Spec Bot" };
+    const content = { visibility: "public", displayName: "Spec Bot", description: "" };
     const admission = new PublishAdmission(handles, rates);
     await expect(admission.admit(AccountId.parse("ada"), content, NOW)).rejects.toBe(failure);
   });

@@ -22,6 +22,27 @@
       "when": 1794591390896,
       "tag": "0002_published_match_and_moderation_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795515300596,
+      "tag": "0003_mysterious_mimic",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795515613514,
+      "tag": "0004_nice_omega_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795515678292,
+      "tag": "0005_ambitious_vector",
+      "breakpoints": true
     }
   ]
 }

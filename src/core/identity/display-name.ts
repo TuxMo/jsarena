@@ -4,7 +4,7 @@ import { NameText } from "./name-text";
 import { ReservedWords } from "./reserved-words";
 export class DisplayNameLength {
   private static readonly UTF8_BYTES_PER_CHARACTER = 4;
-  static readonly STANDARD = new DisplayNameLength(32);
+  static readonly STANDARD = new DisplayNameLength(48);
   private constructor(private readonly longest: number) {}
   characters(): number {
     return this.longest;
@@ -14,7 +14,7 @@ export class DisplayNameLength {
   }
 }
 export class DisplayName {
-  private constructor(readonly text: string) {
+  private constructor(private readonly text: string) {
     const name = new NameText(text);
     this.assertPresent(name);
     this.assertShort(name);
@@ -22,7 +22,13 @@ export class DisplayName {
     this.assertUnreserved(name);
   }
   static of(text: string): DisplayName {
-    return new DisplayName(text);
+    return new DisplayName(text.trim());
+  }
+  value(): string {
+    return this.text;
+  }
+  key(): string {
+    return new NameText(this.text).normalized();
   }
   private assertPresent(name: NameText): void {
     if (name.length() === 0) {

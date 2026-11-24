@@ -37,7 +37,11 @@ describe("publishing the same code", () => {
   });
 
   it("lets one owner publish one hash on two items", async () => {
-    const replies = [await publish(ada), await publish(ada)];
+    const second = publishBody(SOURCE, { displayName: "Second Spec Bot" });
+    const replies = [
+      await publish(ada),
+      await send({ method: "POST", path: "/api/published", player: ada, body: second }),
+    ];
     expect(replies.map((reply) => reply.status)).toEqual([200, 200]);
     expect(
       await count("published_item", "ownerId = (SELECT userId FROM player WHERE handle = 'ada')"),

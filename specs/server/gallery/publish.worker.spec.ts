@@ -37,6 +37,7 @@ describe("publish", () => {
     expect(item).toMatchObject({
       ownerId: "ada",
       displayName: "Spec Bot",
+      description: "Guards the center.",
       visibility: "public",
       lifecycle: "active",
       moderation: "visible",
@@ -46,6 +47,15 @@ describe("publish", () => {
     expect(await count("published_revision", "itemId = ? AND rating = 1200", itemId)).toBe(1);
     expect(await count("source_claim", "itemId = ? AND ownerId = 'ada'", itemId)).toBe(1);
     expect(await count("source_owner", "ownerId = 'ada'")).toBe(1);
+  });
+
+  it("accepts 280 description characters and refuses the next one", async () => {
+    expect((await publish("ada", publishBody({ description: "x".repeat(280) }))).status).toBe(200);
+    const refused = await publish("ada", publishBody({ description: "x".repeat(281) }));
+    expect(refused).toEqual({
+      status: 422,
+      body: { error: { code: "description.too-long" } },
+    });
   });
 
   it("requires a session", async () => {
@@ -78,7 +88,7 @@ describe("publish", () => {
   it.each([
     ["", "name.empty"],
     ["Admin", "name.disallowed"],
-    ["a".repeat(33), "name.too-long"],
+    ["a".repeat(49), "name.too-long"],
     ["bad\u0007name", "name.control"],
   ])("rejects the display name %j as %s", async (displayName, code) => {
     const response = await publish("ada", publishBody({ displayName }));
@@ -135,10 +145,34 @@ describe("publish", () => {
 
   it("lets one owner publish the same code on two items", async () => {
     const first = await publish("ada", publishBody());
-    const second = await publish("ada", publishBody());
+    const second = await publish("ada", publishBody({ displayName: "Second Bot" }));
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     expect(first.body.itemId).not.toBe(second.body.itemId);
+  });
+
+  it("scopes case-insensitive name uniqueness to an owner's active bots", async () => {
+    await publish("ada", publishBody({ displayName: "Lantern Warden" }));
+    const collision = await publish(
+      "ada",
+      publishBody({ displayName: "  lantern warden  ", source: "return { type: 'wait' };" }),
+    );
+    const otherOwner = await publish(
+      "bob",
+      publishBody({ displayName: "LANTERN WARDEN", source: "return { type: 'move' };" }),
+    );
+    expect(collision).toEqual({ status: 409, body: { error: { code: "name.taken" } } });
+    expect(otherOwner.status).toBe(200);
+  });
+
+  it("releases a name when its bot is unpublished", async () => {
+    const first = await publish("ada", publishBody({ displayName: "Crypt Warden" }));
+    await send({ method: "DELETE", path: `/api/published/${first.body.itemId}`, player: "ada" });
+    const reused = await publish(
+      "ada",
+      publishBody({ displayName: "crypt warden", source: "return { type: 'move' };" }),
+    );
+    expect(reused.status).toBe(200);
   });
 
   it("accepts the code again once the other holders unpublished it", async () => {

@@ -50,6 +50,14 @@ async function confirm(name = "Gloom") {
 }
 
 describe("PublishDialog", () => {
+  it("opens with a visible generated monster name that can be renamed", async () => {
+    await open();
+    const field = page.getByRole("textbox", { name: "Monster name" });
+    await expect.element(field).not.toHaveValue("");
+    await userEvent.fill(field, "Lantern Warden");
+    await expect.element(field).toHaveValue("Lantern Warden");
+  });
+
   it("warns that the source is readable before any request is sent", async () => {
     const { recording } = await open();
     await expect
@@ -76,10 +84,25 @@ describe("PublishDialog", () => {
         language: "javascript",
         source: WAITING,
         displayName: "Gloom",
+        description: "",
         appearance,
         forkSource: null,
         visibility: "public",
       },
+    });
+  });
+
+  it("publishes the optional description", async () => {
+    const { recording } = await open();
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Description (optional)" }),
+      "Waits beside the exit.",
+    );
+    await confirm("Gloom");
+    await expect.element(page.getByText(/Published\./)).toBeVisible();
+    expect(recording.requests[0]?.body).toMatchObject({
+      displayName: "Gloom",
+      description: "Waits beside the exit.",
     });
   });
 

@@ -1,4 +1,5 @@
 import { Language } from "../../../core/contracts/strategy";
+import { BotDescriptionLength } from "../../../core/identity/bot-description";
 import { DisplayNameLength } from "../../../core/identity/display-name";
 import { ByteSize } from "../../../core/limits/byte-size";
 import { RevisionShape } from "../../../core/publish/revision";
@@ -17,6 +18,7 @@ class ContentFields {
   private static readonly VISIBILITY_BYTES = 16;
   private readonly declared = {
     displayName: new StringShape(ByteSize.bytes(DisplayNameLength.STANDARD.bytes())),
+    description: new StringShape(ByteSize.bytes(BotDescriptionLength.STANDARD.bytes())),
     appearance: new AppearanceShape(),
     visibility: new StringShape(ByteSize.bytes(ContentFields.VISIBILITY_BYTES)),
   };

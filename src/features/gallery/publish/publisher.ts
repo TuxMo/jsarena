@@ -3,6 +3,7 @@ import { type PublishBody, PublishedItems } from "../../../app/api/endpoints/pub
 import type { Draft } from "../../../core/storage/draft";
 import { Visibility } from "../../../core/visibility/facts";
 import type { SandboxCheck } from "./check/sandbox-check";
+import type { PublishIdentity } from "./identity/identity";
 import { Published, type PublishResult, Rejected } from "./result";
 
 export type PublisherParts = {
@@ -14,19 +15,19 @@ export type PublisherParts = {
 export class PublishRequest {
   constructor(
     private readonly draft: Draft,
-    private readonly displayName: string,
+    private readonly identity: PublishIdentity,
   ) {}
 
   body(versionId: string): PublishBody {
     const { strategy, appearance, forkSource } = this.draft;
     const { language, source } = strategy;
-    const { displayName } = this;
+    const identity = this.identity.record();
     const visibility = Visibility.PUBLIC.name;
     return {
       versionId,
       language,
       source,
-      displayName,
+      ...identity,
       appearance,
       forkSource: forkSource ?? null,
       visibility,
@@ -40,11 +41,11 @@ export class Publisher {
     private readonly draft: Draft,
   ) {}
 
-  async publish(displayName: string): Promise<PublishResult> {
+  async publish(identity: PublishIdentity): Promise<PublishResult> {
     const { check } = this.parts;
     const checked = await check.run(this.draft.strategy);
     return checked.show<Promise<PublishResult>>({
-      passed: () => this.send(new PublishRequest(this.draft, displayName)),
+      passed: () => this.send(new PublishRequest(this.draft, identity)),
       failed: (failure) => Promise.resolve(new Rejected(failure.message())),
     });
   }

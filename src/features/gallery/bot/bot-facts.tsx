@@ -7,6 +7,7 @@ import { ForkNote } from "../entry/fork-note";
 export function BotFacts({ bot }: { readonly bot: BotPage }) {
   return (
     <div className="bot-facts">
+      {bot.description ? <p>{bot.description}</p> : null}
       <p>{new Template(EN.published.by).fill({ handle: bot.ownerHandle })}</p>
       <FirstPublished at={bot.firstPublishedAt} />
       <p>{new Template(EN.published.rating).fill({ rating: bot.rating })}</p>

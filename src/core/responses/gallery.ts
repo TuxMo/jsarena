@@ -24,6 +24,7 @@ class EntryFields {
     return {
       id: text,
       displayName: text,
+      description: text,
       ownerHandle: text,
       appearance,
       firstPublishedAt: whole,

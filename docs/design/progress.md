@@ -72,13 +72,20 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Implemented in the working tree: the paper-white editor is replaced by an integrated dark-plum CodeMirror theme with explicit readable token colors; objective bands now use the dark theatrical frame; and Run/Run Match use candle gold as the one dominant action.
 - Mobile companion states: Lesson and Battle now have explicit Code and Details visual contracts in addition to Arena. These captures exposed sticky controls obscuring source; a failing journey now requires the code region to end before the controls begin, and phone controls remain in normal flow while the existing narrow-tablet reachability behavior remains intact.
 - Visual evidence: desktop, tablet, and phone Arena baselines were updated for the approved hierarchy; four new phone Code/Details baselines bring the protected image set to nineteen rendered states.
-- Next work: complete the long-content and changed-state stress audit, verify all three motion choices, and then begin the Gallery/Bot/Leaderboard page-family redesign and bot identity behavior.
+- Commit: `4ad976d`
+
+### Bot identity and descriptions
+
+- Implemented in the working tree: safe deterministic themed name suggestions, a visible generated name when publishing, editable names up to 48 characters, optional descriptions up to 280 characters, owner-scoped case-insensitive active-name uniqueness, stable item IDs across edits, name reuse after unpublishing, and description persistence through public listings and bot pages.
+- Behavior authority: `bot-identity-behavior.md` records normalization, lifecycle, moderation, and visible-state rules independently of the redesign conversation.
+- Verification: the canonical gate passes 4,552 tests with 100% lines, branches, functions, and statements; the production build and all 68 local-workerd Playwright journeys pass.
+- Next work: add owner-facing rename/description management to the bot page, then implement the Gallery search/filter/sort contract and migrate Gallery, Bot detail, and Leaderboard to their approved responsive visual family.
 
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
 2. Finish Lesson/Battle visual polish, content stress cases, motion, and responsive audit.
-3. Bot identity, safe generated names, rename, and descriptions.
+3. Finish owner-facing bot rename and description management.
 4. Gallery behavior and presentation.
 5. Bot detail and truthful verified-history states.
 6. Leaderboard modes and truthful empty states.

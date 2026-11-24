@@ -47,9 +47,10 @@ const insertAccountData = async (userId: string, suffix: string) => {
   await run(`INSERT INTO progress VALUES (?, 'p', 1, '{}', ?, 'h')`, userId, NOW);
   await run(`INSERT INTO rate_event VALUES (?, ?, 'handle', ?)`, `e-${suffix}`, userId, NOW);
   await run(
-    `INSERT INTO published_item VALUES (?, ?, 'Bot', '{}', 'public', 'active', 'visible', NULL, 1, ?, ?)`,
+    `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, 'Bot', ?, '', '{}', 'public', 'active', 'visible', NULL, 1, ?, ?)`,
     item,
     userId,
+    `bot-${suffix}`,
     NOW,
     NOW,
   );

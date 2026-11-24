@@ -12,7 +12,7 @@ function rejectionOf(text: string): unknown {
   return undefined;
 }
 describe("DisplayName.of", () => {
-  it.each(["a", "Crab King", "x".repeat(32), "😀".repeat(32)])("accepts %s", (text) => {
+  it.each(["a", "Crab King", "x".repeat(48), "😀".repeat(48)])("accepts %s", (text) => {
     expect(() => DisplayName.of(text)).not.toThrow();
   });
   it("rejects an empty name", () => {
@@ -20,13 +20,13 @@ describe("DisplayName.of", () => {
       expect.objectContaining({ code: IdentityProblem.NAME_EMPTY }),
     );
   });
-  it("rejects a name over 32 characters", () => {
-    expect(() => DisplayName.of("x".repeat(33))).toThrow(
+  it("rejects a name over 48 characters", () => {
+    expect(() => DisplayName.of("x".repeat(49))).toThrow(
       expect.objectContaining({ code: IdentityProblem.NAME_TOO_LONG }),
     );
   });
   it("counts characters rather than UTF-16 units", () => {
-    expect(() => DisplayName.of("😀".repeat(33))).toThrow(
+    expect(() => DisplayName.of("😀".repeat(49))).toThrow(
       expect.objectContaining({ code: IdentityProblem.NAME_TOO_LONG }),
     );
   });
@@ -43,29 +43,36 @@ describe("DisplayName.of", () => {
   it("never names the matched word in the result", () => {
     expect(JSON.stringify(rejectionOf("admin"))).not.toContain("admin");
   });
+  it("trims the display value and provides its normalized uniqueness key", () => {
+    const name = DisplayName.of("  Lantern ＷＡＲＤＥＮ  ");
+    expect([name.value(), name.key()]).toEqual(["Lantern ＷＡＲＤＥＮ", "lantern warden"]);
+  });
 });
 describe("DisplayNameLength.STANDARD", () => {
-  it("allows 32 characters, which take at most 128 UTF-8 bytes", () => {
+  it("allows 48 characters, which take at most 192 UTF-8 bytes", () => {
     expect([DisplayNameLength.STANDARD.characters(), DisplayNameLength.STANDARD.bytes()]).toEqual([
-      32, 128,
+      48, 192,
     ]);
   });
 });
 describe("DisplayName.of properties", () => {
   const clean = fc.constantFrom("q", "x", "z", "7", " ", "😀", "é");
+  const visible = fc.constantFrom("q", "x", "z", "7", "😀", "é");
   const control = fc.constantFrom("\u0000", "\n", "\u001f", "\u007f");
-  const firstFailure = (count: number) => {
+  const firstFailure = (text: string) => {
+    const count = [...text.trim()].length;
     if (count === 0) {
       return IdentityProblem.NAME_EMPTY;
     }
-    return count > 32 ? IdentityProblem.NAME_TOO_LONG : undefined;
+    return count > 48 ? IdentityProblem.NAME_TOO_LONG : undefined;
   };
   const codeOf = (text: string) => (rejectionOf(text) as { code?: unknown } | undefined)?.code;
 
-  it("accepts a clean name if and only if it has 1 to 32 characters, naming the first failed rule", () => {
+  it("accepts a clean name if and only if it has 1 to 48 characters, naming the first failed rule", () => {
     fc.assert(
-      fc.property(fc.array(clean, { maxLength: 40 }), (characters) => {
-        expect(codeOf(characters.join(""))).toBe(firstFailure(characters.length));
+      fc.property(fc.array(clean, { maxLength: 56 }), (characters) => {
+        const text = characters.join("");
+        expect(codeOf(text)).toBe(firstFailure(text));
       }),
     );
   });
@@ -78,7 +85,13 @@ describe("DisplayName.of properties", () => {
         fc.nat(30),
         (characters, mark, at) => {
           const position = at % (characters.length + 1);
-          const name = [...characters.slice(0, position), mark, ...characters.slice(position)];
+          const name = [
+            "q",
+            ...characters.slice(0, position),
+            mark,
+            ...characters.slice(position),
+            "q",
+          ];
           expect(codeOf(name.join(""))).toBe(IdentityProblem.NAME_CONTROL);
         },
       ),
@@ -88,11 +101,11 @@ describe("DisplayName.of properties", () => {
   it("checks the length before control characters and the word list", () => {
     fc.assert(
       fc.property(
-        fc.array(clean, { minLength: 33, maxLength: 40 }),
+        fc.array(visible, { minLength: 49, maxLength: 56 }),
         control,
         (characters, mark) => {
           expect(codeOf(`${characters.join("")}${mark}`)).toBe(IdentityProblem.NAME_TOO_LONG);
-          expect(codeOf(`${"x".repeat(33)}admin`)).toBe(IdentityProblem.NAME_TOO_LONG);
+          expect(codeOf(`${"x".repeat(49)}admin`)).toBe(IdentityProblem.NAME_TOO_LONG);
         },
       ),
     );

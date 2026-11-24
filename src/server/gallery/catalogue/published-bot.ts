@@ -11,6 +11,7 @@ import type { ForkLinks } from "./fork-links";
 export type BotRow = ItemFacts & {
   readonly id: string;
   readonly displayName: string;
+  readonly description: string;
   readonly appearanceJson: string;
   readonly moderationReason: string | null;
   readonly createdAt: Date;
@@ -25,7 +26,6 @@ export type BotRow = ItemFacts & {
 
 export class PublishedBot {
   constructor(private readonly row: BotRow) {}
-
   forkSourceId(): string | null {
     return this.row.forkItemId;
   }
@@ -44,6 +44,7 @@ export class PublishedBot {
     return {
       id: row.id,
       displayName: row.displayName,
+      description: row.description,
       ownerHandle: row.ownerHandle,
       appearance: new AppearanceJson(row.appearanceJson).appearance(),
       firstPublishedAt: createdAt.getTime(),

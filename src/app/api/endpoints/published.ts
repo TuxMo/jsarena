@@ -21,11 +21,15 @@ export type PublishBody = {
   readonly language: LanguageId;
   readonly source: string;
   readonly displayName: string;
+  readonly description: string;
   readonly appearance: AppearanceIdentity;
   readonly forkSource: ForkSource | null;
   readonly visibility: string;
 };
-export type EditBody = Pick<PublishBody, "displayName" | "appearance" | "visibility">;
+export type EditBody = Pick<
+  PublishBody,
+  "displayName" | "description" | "appearance" | "visibility"
+>;
 export class PublishedItems {
   static readonly API = new PublishedItems(ApiPath.of("/api/published"));
   private static readonly OWN_PATH = "/api/me/published";

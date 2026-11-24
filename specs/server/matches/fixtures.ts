@@ -63,10 +63,11 @@ export async function seedBot(itemId: string, ownerId: string, options: BotOptio
     moderation = "visible",
   } = options;
   await run(
-    `INSERT INTO published_item (id, ownerId, displayName, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, '{}', ?, ?, ?, NULL, ?, ?, ?)`,
+    `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, '', '{}', ?, ?, ?, NULL, ?, ?, ?)`,
     itemId,
     ownerId,
     `Bot ${itemId}`,
+    `bot ${itemId}`,
     visibility,
     lifecycle,
     moderation,

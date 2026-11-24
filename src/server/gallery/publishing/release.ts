@@ -15,11 +15,13 @@ export class Release {
     private readonly shelf: Shelf,
     private readonly revisions: Revisions,
   ) {}
-
   async first(submission: Submission<PublishBody>, itemId: string): Promise<Published> {
     const { ownerId, body, now } = submission;
     const number = Revision.first().value();
-    await this.shelf.assertRoom(ownerId);
+    await Promise.all([
+      this.shelf.assertRoom(ownerId),
+      this.shelf.assertNameAvailable(ownerId, body.displayName),
+    ]);
     await this.#shelve({ ownerId, itemId, number, now }, body);
     return { itemId, revision: number };
   }
