@@ -28,6 +28,8 @@ export const entryOf = (overrides: Record<string, unknown> = {}) => ({
 export const botOf = (overrides: Record<string, unknown> = {}) => ({
   ...entryOf(),
   language: "javascript",
+  ownedByRequester: false,
+  visibility: "public",
   source: 'function decide() { return { type: "wait" }; }',
   ...overrides,
 });

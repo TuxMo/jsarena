@@ -53,8 +53,14 @@ describe("PublishedItems", () => {
 
   it("accepts a bot page with its source and with the source withheld", () => {
     const shape = PublishedItems.API.bot("i1").response;
-    const open = { ...entry, language: "javascript", source: "return 1;" };
-    const redacted = { ...entry, language: "javascript" };
+    const fields = {
+      ...entry,
+      language: "javascript",
+      ownedByRequester: false,
+      visibility: "public",
+    };
+    const open = { ...fields, source: "return 1;" };
+    const redacted = fields;
     expect([shape.parse(open).isAccepted(), shape.parse(redacted).isAccepted()]).toEqual([
       true,
       true,

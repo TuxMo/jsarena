@@ -20,6 +20,28 @@ const MOBILE_WORKBENCH_PANELS = [
 ] as const;
 
 const APPEARANCE_SEED = 424_242;
+const VISUAL_APPEARANCE = {
+  seed: 424_242,
+  generatorVersion: 2,
+  recipe: {
+    silhouette: "ghost",
+    paletteId: "moonlight",
+    eyes: "round",
+    mouth: "grin",
+    accessory: "none",
+  },
+};
+const GALLERY_ENTRY = {
+  id: "visual-bot",
+  displayName: "Lantern Warden",
+  description: "Controls the center before striking.",
+  ownerHandle: "ember",
+  appearance: VISUAL_APPEARANCE,
+  firstPublishedAt: Date.UTC(2026, 9, 31),
+  revision: 3,
+  rating: 1634,
+  forkedFrom: null,
+};
 
 async function seedAppearance(page: import("@playwright/test").Page): Promise<void> {
   await page.addInitScript((seed) => {
@@ -64,3 +86,38 @@ for (const panelCase of MOBILE_WORKBENCH_PANELS) {
     });
   });
 }
+
+test("gallery matches its approved composition", async ({ page }) => {
+  const entries = Array.from({ length: 6 }, (_unused, index) => ({
+    ...GALLERY_ENTRY,
+    id: `visual-bot-${index}`,
+    displayName: `${GALLERY_ENTRY.displayName} ${index + 1}`,
+  }));
+  await page.route("**/api/gallery", (route) =>
+    route.fulfill({ json: { items: entries, nextCursor: null } }),
+  );
+  await page.goto("/gallery");
+  await page.locator(".gallery-entry").first().waitFor();
+  await expect(page.locator("main")).toHaveScreenshot("gallery.png", {
+    animations: "disabled",
+    maxDiffPixelRatio: 0.001,
+  });
+});
+
+test("bot detail matches its approved composition", async ({ page }) => {
+  const bot = {
+    ...GALLERY_ENTRY,
+    language: "javascript",
+    ownedByRequester: false,
+    visibility: "public",
+    source:
+      "function decide(state) {\n  return state.enemies.length ? { type: 'wait' } : { type: 'move', direction: 'north' };\n}",
+  };
+  await page.route("**/api/published/visual-bot", (route) => route.fulfill({ json: bot }));
+  await page.goto("/gallery/visual-bot");
+  await page.locator(".bot-source-panel").waitFor();
+  await expect(page.locator("main")).toHaveScreenshot("bot-detail.png", {
+    animations: "disabled",
+    maxDiffPixelRatio: 0.001,
+  });
+});

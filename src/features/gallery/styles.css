@@ -164,3 +164,169 @@
     grid-column: 1 / -1;
   }
 }
+
+.bot-page {
+  display: grid;
+  grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  min-height: 42rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background:
+    linear-gradient(115deg, rgb(16 10 26 / 96%), rgb(26 15 37 / 92%)),
+    url("../../assets/atmosphere/colosseum.jpg") center / cover;
+}
+
+.bot-identity-card,
+.bot-source-panel,
+.bot-description,
+.bot-status-row {
+  border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
+  background: linear-gradient(145deg, rgb(43 26 54 / 96%), rgb(18 13 28 / 98%));
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 25%);
+}
+
+.bot-identity-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.8rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 0.75rem;
+}
+
+.bot-identity-card .page-header h1 {
+  color: var(--ink);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.bot-facts {
+  display: grid;
+  width: 100%;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--candle);
+  color: var(--muted);
+  text-align: center;
+}
+
+.bot-facts p {
+  margin: 0;
+}
+
+.bot-detail-content {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.bot-description {
+  margin: 0;
+  padding: 1.1rem 1.4rem;
+  border-radius: 0.65rem;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+.bot-status-row,
+.bot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.bot-status-row {
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-radius: 0.55rem;
+}
+
+.bot-status-row strong {
+  color: var(--candle);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bot-actions button {
+  min-height: 3rem;
+  padding-inline: 1.2rem;
+}
+
+.bot-actions button:first-child {
+  border-color: #ffe28b;
+  background: linear-gradient(#ffd975, #e6a62e);
+  color: #241207;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.bot-source-panel {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.65rem;
+}
+
+.bot-source-panel h2 {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--candle);
+  font-family: var(--display);
+}
+
+.bot-source-panel textarea,
+.bot-source-panel p {
+  margin: 0;
+  padding: 1rem;
+}
+
+.bot-source-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 15rem;
+  max-height: 28rem;
+  resize: vertical;
+  border-top: 1px solid var(--edge);
+  background: rgb(10 7 17 / 92%);
+  color: #d8f6cb;
+  font-family: var(--code);
+  white-space: pre-wrap;
+}
+
+.bot-back {
+  justify-self: start;
+}
+
+@media (max-width: 56rem) {
+  .bot-page {
+    grid-template-columns: 1fr;
+  }
+
+  .bot-identity-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .bot-identity-card .bot-facts {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 34rem) {
+  .bot-identity-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .bot-identity-card .bot-facts {
+    grid-column: 1;
+    text-align: center;
+  }
+
+  .bot-actions {
+    display: grid;
+  }
+}

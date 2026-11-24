@@ -29,11 +29,9 @@ export class PublishedBot {
   forkSourceId(): string | null {
     return this.row.forkItemId;
   }
-
   cursor(): string {
     return ItemCursor.at(this.row.createdAt, this.row.id).text();
   }
-
   isReachableBy(requester: string | undefined): boolean {
     return this.listing().isReachableBy(requester);
   }
@@ -55,8 +53,9 @@ export class PublishedBot {
   }
 
   pageFor(requester: string | undefined, links: ForkLinks): BotPageView {
-    const { language, source } = this.row;
-    const view = { ...this.entry(links), language, source };
+    const { language, source, visibility } = this.row;
+    const ownedByRequester = requester === this.row.ownerId;
+    const view = { ...this.entry(links), language, ownedByRequester, source, visibility };
     const access = new SourceAccess(this.row, new NoEntitlements()).by({ accountId: requester });
     return access.view(view);
   }

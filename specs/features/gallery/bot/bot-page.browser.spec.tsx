@@ -50,9 +50,80 @@ describe("BotPage", () => {
     await expect.element(page.getByText("Rating 1234")).toBeVisible();
   });
 
+  it("shows the truthful unranked state and public source", async () => {
+    await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByText("Unranked")).toBeVisible();
+    await expect
+      .element(page.getByRole("textbox", { name: "Public source" }))
+      .toHaveValue(botOf().source);
+  });
+
+  it("explains when source is withheld", async () => {
+    const { source, ...withheld } = botOf();
+    void source;
+    await open(recordingClient(() => jsonReply(withheld)));
+    await expect.element(page.getByText("Source is not public for this bot.")).toBeVisible();
+  });
+
   it("shows the owner's description when one was provided", async () => {
     await open(recordingClient(() => jsonReply(botOf())));
     await expect.element(page.getByText("Waits beside the exit.")).toBeVisible();
+  });
+
+  it("does not offer editing to a visitor", async () => {
+    await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Edit bot details" }).elements()).toHaveLength(0);
+  });
+
+  it("lets the owner rename and describe the bot", async () => {
+    const recording = recordingClient((_path, method) =>
+      method === "PATCH"
+        ? jsonReply({ itemId: "bot-1" })
+        : jsonReply(botOf({ ownedByRequester: true })),
+    );
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Edit bot details" }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Monster name" }), "Lantern Warden");
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Description (optional)" }),
+      "Guards exits.",
+    );
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await expect.element(page.getByText("Changes saved.")).toBeVisible();
+    expect(recording.requests.at(-1)).toEqual({
+      path: "/api/published/bot-1",
+      method: "PATCH",
+      body: {
+        displayName: "Lantern Warden",
+        description: "Guards exits.",
+        appearance: botOf().appearance,
+        visibility: "public",
+      },
+    });
+  });
+
+  it("keeps an edit failure beside the form", async () => {
+    const recording = recordingClient((_path, method) =>
+      method === "PATCH"
+        ? failureReply("name.taken", 409)
+        : jsonReply(botOf({ ownedByRequester: true })),
+    );
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Edit bot details" }));
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await expect
+      .element(page.getByText("You already have an active monster with that name. Choose another."))
+      .toBeVisible();
+  });
+
+  it("refreshes bot data after the owner closes the editor", async () => {
+    const recording = recordingClient(() => jsonReply(botOf({ ownedByRequester: true })));
+    await open(recording);
+    await userEvent.click(page.getByRole("button", { name: "Edit bot details" }));
+    await userEvent.click(page.getByRole("button", { name: "Close" }));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    expect(recording.requests.map((request) => request.method)).toEqual(["GET", "GET"]);
   });
 
   it("adds no empty description to an undescribed bot", async () => {

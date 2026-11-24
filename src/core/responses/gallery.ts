@@ -82,7 +82,13 @@ export class BotPageResponse {
     return this.shape.parse(candidate);
   }
   private fields() {
-    return { ...new EntryFields().entry(), language: new EntryFields().text() };
+    const owned = new OneOfShape(new LiteralShape(true), new LiteralShape(false));
+    return {
+      ...new EntryFields().entry(),
+      language: new EntryFields().text(),
+      ownedByRequester: owned,
+      visibility: new EntryFields().text(),
+    };
   }
 }
 export type BotPageView = ParsedOf<BotPageResponse>;

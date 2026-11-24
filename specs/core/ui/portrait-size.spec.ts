@@ -8,4 +8,7 @@ describe("PortraitSize", () => {
   it("orders the gallery cell below the gallery entry", () => {
     expect(PortraitSize.GALLERY_CELL.pixels()).toBeLessThan(PortraitSize.GALLERY_ENTRY.pixels());
   });
+  it("gives a published card a prominent portrait", () => {
+    expect(PortraitSize.GALLERY_ENTRY.pixels()).toBe(112);
+  });
 });

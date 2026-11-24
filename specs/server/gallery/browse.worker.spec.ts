@@ -138,6 +138,8 @@ describe("bot page", () => {
       rating: 1200,
       forkedFrom: null,
       language: "javascript",
+      ownedByRequester: false,
+      visibility: "public",
       source: "return 1;",
     });
   });
@@ -151,6 +153,8 @@ describe("bot page", () => {
     expect(stranger.body).not.toHaveProperty("source");
     expect(Object.keys(anonymous.body)).toEqual(Object.keys(stranger.body));
     expect(owner.body.source).toBe("return 1;");
+    expect(owner.body.ownedByRequester).toBe(true);
+    expect(stranger.body.ownedByRequester).toBe(false);
     expect(Object.keys(owner.body).filter((key) => key !== "source")).toEqual(
       Object.keys(stranger.body),
     );

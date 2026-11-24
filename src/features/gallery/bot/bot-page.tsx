@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import "../styles.css";
 import type { ApiClient } from "../../../app/api/client";
 import { PublishedItems } from "../../../app/api/endpoints/published";
 import { useRemote } from "../../../app/remote/use-remote";
@@ -18,7 +19,7 @@ export function BotPage({ client, itemId }: BotPageProps) {
       {remote.show({
         loading: () => <Loading text={EN.published.botLoading} />,
         failed: (failure) => <FailedBot failure={failure} onRetry={() => loaded.retry()} />,
-        ready: (bot) => <BotDetails client={client} bot={bot} />,
+        ready: (bot) => <BotDetails client={client} bot={bot} onChanged={() => loaded.retry()} />,
       })}
     </>
   );

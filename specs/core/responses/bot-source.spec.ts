@@ -23,6 +23,8 @@ const withheld: BotPageView = {
   rating: 1000,
   forkedFrom: null,
   language: "javascript",
+  ownedByRequester: false,
+  visibility: "public",
 };
 const shown = { ...withheld, source: "function decide() {}" };
 const views = { published: (source: string) => `public:${source}`, withheld: () => "withheld" };

@@ -7,24 +7,46 @@ import { MonsterPortrait } from "../../../core/ui/monster-portrait";
 import { PageHeading } from "../../../core/ui/page-header";
 import { PortraitSize } from "../../../core/ui/portrait-size";
 import { BotFacts } from "./bot-facts";
+import { BotSourcePanel } from "./bot-source-panel";
+import { EditButton } from "./edit/edit-button";
 import { ReportButton } from "./report/button";
 import { StartButton } from "./start/button";
 
-export type BotDetailsProps = { readonly client: ApiClient; readonly bot: BotPage };
+export type BotDetailsProps = {
+  readonly client: ApiClient;
+  readonly bot: BotPage;
+  readonly onChanged: () => void;
+};
 
-export function BotDetails({ client, bot }: BotDetailsProps) {
+export function BotDetails({ client, bot, onChanged }: BotDetailsProps) {
   return (
     <article className="bot-page">
-      <PageHeading title={bot.displayName} />
-      <MonsterPortrait
-        appearance={bot.appearance}
-        name={bot.displayName}
-        size={PortraitSize.BOT_PAGE.pixels()}
-      />
-      <BotFacts bot={bot} />
-      <StartButton bot={bot} />
-      <ReportButton client={client} itemId={bot.id} />
-      <Link to={AppRoute.GALLERY.path()}>{EN.published.back}</Link>
+      <aside className="bot-identity-card">
+        <MonsterPortrait
+          appearance={bot.appearance}
+          name={bot.displayName}
+          size={PortraitSize.BOT_PAGE.pixels()}
+        />
+        <PageHeading title={bot.displayName} />
+        <BotFacts bot={bot} />
+      </aside>
+      <div className="bot-detail-content">
+        <p className="bot-description">{bot.description || EN.published.noDescription}</p>
+        <div className="bot-status-row">
+          <strong>{EN.published.unranked}</strong>
+          {bot.ownedByRequester ? (
+            <EditButton client={client} bot={bot} onSaved={onChanged} />
+          ) : null}
+        </div>
+        <div className="bot-actions">
+          <StartButton bot={bot} />
+          <ReportButton client={client} itemId={bot.id} />
+        </div>
+        <BotSourcePanel bot={bot} />
+        <Link className="bot-back" to={AppRoute.GALLERY.path()}>
+          {EN.published.back}
+        </Link>
+      </div>
     </article>
   );
 }

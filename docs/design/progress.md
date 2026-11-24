@@ -88,6 +88,13 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: the canonical gate passes 4,553 tests with 100% coverage for every metric; the production build and all 68 local-workerd Playwright journeys pass.
 - Next work: implement the specified search/filter/sort behavior before adding populated desktop, tablet, and phone baselines; then finish owner editing and the Bot detail/Leaderboard migrations.
 
+### Bot detail and owner metadata editing
+
+- Implemented in the working tree: bot responses truthfully identify ownership and visibility; owners can rename bots and edit descriptions with server validation and visible success/failure feedback; closing the editor refreshes canonical data without changing the stable item URL.
+- Presentation: Bot detail now uses the approved responsive identity-card/content composition, truthful Unranked state, prominent primary copy-to-battle action, public-source and withheld-source panels, report flow, provenance, rating, and revision. No wins, match counts, or verified history are fabricated.
+- Visual evidence: populated Gallery and Bot detail baselines now cover desktop, tablet, and mobile. The visual suite contains 25 applicable states and passes immediately after baseline generation; Gallery card portraits were increased under a failing size contract after the first populated captures showed that 80 pixels did not match the approved hierarchy.
+- Next work: implement the separately specified Gallery search/filter/sort behavior and truthful verified-stat fields, then migrate Leaderboard and finish shared state/stress audits.
+
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.
