@@ -81,6 +81,13 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: the canonical gate passes 4,552 tests with 100% lines, branches, functions, and statements; the production build and all 68 local-workerd Playwright journeys pass.
 - Next work: add owner-facing rename/description management to the bot page, then implement the Gallery search/filter/sort contract and migrate Gallery, Bot detail, and Leaderboard to their approved responsive visual family.
 
+### Gallery page-family migration
+
+- Implemented in the working tree: the published-monster heading now uses the approved framed title band, and listing cards use the approved portrait/content split, explicit truthful Unranked state, visible rating, owner description, compact provenance, and gold primary View action with a dedicated phone composition.
+- Real-browser evidence: BrowserOS inspection at 1230 pixels confirms no horizontal overflow and the new framed environmental composition; the direct Vite server correctly exposes the existing service-failure state because it has no local Worker API. Populated-state visual baselines remain the next verification dependency.
+- Verification: the canonical gate passes 4,553 tests with 100% coverage for every metric; the production build and all 68 local-workerd Playwright journeys pass.
+- Next work: implement the specified search/filter/sort behavior before adding populated desktop, tablet, and phone baselines; then finish owner editing and the Bot detail/Leaderboard migrations.
+
 ## Remaining sequence
 
 1. Exact token, typography, shared-control, and shared-state contracts.

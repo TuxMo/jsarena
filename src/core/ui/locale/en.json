@@ -537,6 +537,7 @@
     "by": "by {handle}",
     "firstPublished": "First published {date}",
     "rating": "Rating {rating}",
+    "unranked": "Unranked",
     "revision": "Revision {revision}",
     "open": "View {name}",
     "forkedFrom": "Forked from {handle}",

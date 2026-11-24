@@ -11,8 +11,10 @@ export function GalleryBrowser({ client }: { readonly client: ApiClient }) {
   const pages = usePages(client, GalleryPaging.API);
   return (
     <section className="gallery">
-      <PageHeading title={EN.published.title} />
-      <p className="lede">{EN.published.intro}</p>
+      <header className="gallery-heading">
+        <PageHeading title={EN.published.title} />
+        <p className="lede">{EN.published.intro}</p>
+      </header>
       <GalleryList entries={pages.items()} />
       <GalleryStatus pages={pages} />
     </section>

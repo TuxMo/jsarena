@@ -41,6 +41,12 @@ describe("GalleryBrowser", () => {
     await expect.element(page.getByText("First published Oct 31, 2026")).toBeVisible();
   });
 
+  it("labels the truthful unverified competitive state and current rating", async () => {
+    await open(recordingClient(() => pageOf([entryOf()])));
+    await expect.element(page.getByText("Unranked")).toBeVisible();
+    await expect.element(page.getByText("Rating 1234")).toBeVisible();
+  });
+
   it("shows the owner's description when one was provided", async () => {
     await open(recordingClient(() => pageOf([entryOf()])));
     await expect.element(page.getByText("Waits beside the exit.")).toBeVisible();
@@ -49,7 +55,7 @@ describe("GalleryBrowser", () => {
   it("adds no empty description to an undescribed entry", async () => {
     const { container } = await open(recordingClient(() => pageOf([entryOf({ description: "" })])));
     await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
-    expect(container.querySelectorAll(".gallery-entry p")).toHaveLength(1);
+    expect(container.querySelectorAll(".gallery-entry p")).toHaveLength(2);
   });
 
   it("links each entry to its bot page", async () => {

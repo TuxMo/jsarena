@@ -12,19 +12,31 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
   const { id, displayName, appearance, ownerHandle } = entry;
   return (
     <li className="gallery-entry card">
-      <MonsterPortrait
-        appearance={appearance}
-        name={displayName}
-        size={PortraitSize.GALLERY_ENTRY.pixels()}
-      />
-      <h2>{displayName}</h2>
-      {entry.description ? <p>{entry.description}</p> : null}
-      <p>{new Template(EN.published.by).fill({ handle: ownerHandle })}</p>
-      <FirstPublished at={entry.firstPublishedAt} />
-      <ForkNote forkedFrom={entry.forkedFrom} />
-      <Link to={AppRoute.GALLERY.encodedChild(id)}>
-        {new Template(EN.published.open).fill({ name: displayName })}
-      </Link>
+      <div className="gallery-entry-portrait">
+        <MonsterPortrait
+          appearance={appearance}
+          name={displayName}
+          size={PortraitSize.GALLERY_ENTRY.pixels()}
+        />
+      </div>
+      <div className="gallery-entry-copy">
+        <span className="gallery-status-label">{EN.published.unranked}</span>
+        <h2>{displayName}</h2>
+        <p className="gallery-owner">
+          {new Template(EN.published.by).fill({ handle: ownerHandle })}
+        </p>
+        {entry.description ? <p className="gallery-description">{entry.description}</p> : null}
+        <p className="gallery-rating">
+          {new Template(EN.published.rating).fill({ rating: entry.rating })}
+        </p>
+        <div className="gallery-entry-meta">
+          <FirstPublished at={entry.firstPublishedAt} />
+          <ForkNote forkedFrom={entry.forkedFrom} />
+        </div>
+        <Link className="gallery-open" to={AppRoute.GALLERY.encodedChild(id)}>
+          {new Template(EN.published.open).fill({ name: displayName })}
+        </Link>
+      </div>
     </li>
   );
 }

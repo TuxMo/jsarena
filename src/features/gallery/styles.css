@@ -1,24 +1,37 @@
 .gallery {
   display: grid;
-  gap: 1.25rem;
+  gap: clamp(1rem, 2vw, 1.5rem);
   min-height: 38rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid var(--edge);
+  padding: clamp(1rem, 3vw, 2.5rem);
   background:
-    linear-gradient(105deg, rgb(12 9 18 / 97%), rgb(27 17 39 / 88%)),
+    linear-gradient(180deg, rgb(15 8 25 / 90%), rgb(10 7 18 / 98%) 38%),
     url("../../assets/atmosphere/colosseum.jpg") center / cover;
-  box-shadow: inset 0 0 5rem rgb(0 0 0 / 55%);
+  box-shadow: inset 0 0 7rem rgb(0 0 0 / 72%);
 }
 
-.gallery .page-header h1 {
-  font-size: clamp(2.2rem, 5vw, 4rem);
+.gallery-heading {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+  padding: 0.65rem clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--candle) 55%, var(--edge));
+  background: linear-gradient(90deg, rgb(38 22 48 / 96%), rgb(20 14 31 / 96%));
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+}
+
+.gallery-heading .page-header h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
   text-transform: uppercase;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
 }
 
-.gallery > .lede {
-  max-width: 58rem;
-  font-size: 1.1rem;
+.gallery-heading .lede {
+  margin: 0;
+  padding-left: clamp(1rem, 3vw, 2rem);
+  border-left: 1px solid var(--candle);
+  color: var(--ink);
 }
 
 .gallery-expression {
@@ -31,24 +44,123 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0.85rem;
 }
 
-.gallery-grid li {
+.gallery-grid .gallery-entry {
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  min-height: 12rem;
-  padding: 1rem 0.75rem;
-  background: linear-gradient(145deg, rgb(45 31 58 / 96%), rgb(18 14 27 / 96%));
-  border: 2px solid var(--edge);
-  border-radius: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--muted);
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 11.25rem;
+  padding: 0.8rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, rgb(42 25 51 / 97%), rgb(17 12 27 / 98%));
+  color: var(--ink);
 }
 
-.gallery-grid li:hover {
+.gallery-grid .gallery-entry:hover {
   border-color: var(--candle);
-  box-shadow: 0 0 1.5rem rgb(255 209 102 / 16%);
+  box-shadow: 0 0 1.75rem rgb(255 209 102 / 18%);
+}
+
+.gallery-entry-portrait {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid color-mix(in srgb, var(--violet) 55%, transparent);
+}
+
+.gallery-entry-copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 0.2rem 0.75rem;
+}
+
+.gallery-entry-copy h2,
+.gallery-entry-copy p {
+  margin: 0;
+}
+
+.gallery-entry-copy h2 {
+  grid-column: 1;
+  font-size: 1.45rem;
+}
+
+.gallery-status-label {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--candle);
+  border-radius: 0.35rem;
+  color: var(--candle);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gallery-owner {
+  color: #c9a7df;
+}
+
+.gallery-description {
+  grid-column: 1 / -1;
+  min-height: 2.8rem;
+  padding-top: 0.3rem;
+}
+
+.gallery-rating {
+  color: var(--candle);
+  font-weight: 700;
+}
+
+.gallery-entry-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.gallery-open {
+  justify-self: end;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #ffe28b;
+  border-radius: 0.35rem;
+  background: linear-gradient(#ffd975, #e6a62e);
+  box-shadow: 0 0.3rem 0.8rem rgb(230 166 46 / 22%);
+  color: #241207;
+  font-family: var(--display);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 42rem) {
+  .gallery-heading {
+    display: grid;
+  }
+
+  .gallery-heading .lede {
+    padding: 0;
+    border: 0;
+  }
+
+  .gallery-grid .gallery-entry {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .gallery-status-label {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .gallery-entry-copy h2 {
+    grid-column: 1 / -1;
+  }
 }
