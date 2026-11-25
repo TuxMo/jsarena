@@ -27,6 +27,13 @@ describe("TrackSelector", () => {
     await expect.element(page.getByRole("link", { name: "Start Bot Building" })).toBeVisible();
   });
 
+  it("gives every track a procedural monster guide", async () => {
+    await renderInApp(<TrackSelector />);
+    await expect.element(page.getByRole("img", { name: /^JavaScript:/ })).toBeVisible();
+    await expect.element(page.getByRole("img", { name: /^Algorithms:/ })).toBeVisible();
+    await expect.element(page.getByRole("img", { name: /^Bot Building:/ })).toBeVisible();
+  });
+
   it("recommends resuming the first incomplete lesson", async () => {
     const services = await specServices();
     const first = Challenges.createAll().all()[0];

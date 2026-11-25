@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import { AppRoute } from "../../app/routes/app-route";
+import { AppearanceGenerator } from "../../core/appearance/generator";
 import { type Track, TracksRegistry } from "../../core/challenges/track-types";
 import EN from "../../core/ui/locale/en.json";
+import { MonsterPortrait } from "../../core/ui/monster-portrait";
 import { PageHeading } from "../../core/ui/page-header";
 import { Template } from "../../core/ui/text/template";
 import type { CourseProgress } from "./navigation/course-progress";
@@ -101,11 +103,14 @@ export function TrackCard({
 }) {
   const card = new TrackCardData(track, progress);
   const metadata = card.metadata();
+  const generator = AppearanceGenerator.CURRENT;
+  const appearance = generator.create(metadata.appearanceSeed);
   return (
     <article className="track-card">
       <div className="track-icon" aria-hidden="true">
         {metadata.icon}
       </div>
+      <MonsterPortrait name={metadata.title} appearance={appearance} />
       <div className="track-info">
         <h2>{metadata.title}</h2>
         <p className="track-desc">{metadata.description}</p>
@@ -155,8 +160,10 @@ export function TrackSelector() {
   const tracks = registry.allTracks();
   return (
     <section className="track-selector">
-      <PageHeading title={EN.learn.title} />
-      <p className="lede">{EN.learn.intro}</p>
+      <header className="track-selector-header">
+        <PageHeading title={EN.learn.title} />
+        <p className="lede">{EN.learn.intro}</p>
+      </header>
       <ContinueLearning progress={progress} />
       <ol aria-label={EN.learn.tracks} className="track-list">
         {tracks.map((track) => (

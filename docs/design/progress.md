@@ -125,7 +125,18 @@ This ledger records implemented UX slices, their verification evidence, and the 
 
 ## Implementation status
 
-The approved launch redesign implementation is complete. No page-family implementation task from the redesign sequence remains open. The next owner action is to review the running application and report concrete visual changes; those changes become new scoped checkpoints rather than implicit unfinished work.
+The earlier completion claim was rejected by owner review because the running application remained materially different from the approved mockups. Pixel-fidelity recovery is active. The application is not design-complete and must not be described that way until direct side-by-side review at all three canonical viewports passes.
+
+### Pixel-fidelity recovery
+
+- Landing: rebuilt as a full-bleed arena composition with a procedural foreground cast, mockup-shaped journey rail, responsive mobile/tablet arrangements, and compact actions. Direct viewport comparison and final art/crop tuning remain active.
+- Shell: motion preferences moved from the primary header to the footer disclosure, preserving all three modes while matching the approved header hierarchy. Signed-out account treatment remains a truthful difference from the signed-in concept state.
+- Learning catalogue: title rail, procedural track guides, progress hierarchy, card geometry, environmental stage, and responsive compositions are being rebuilt from the references. Real content remains three available tracks rather than the six illustrative concept cards.
+- Track detail: the sidebar/list composition is being tightened to the approved summary-and-timeline hierarchy; final viewport comparison remains open.
+- Workbenches: the arena renderer now reserves a larger environmental margin and renders over the original colosseum plate. The approved composition, controls, drawer hierarchy, and responsive panel behavior remain under direct comparison.
+- Monster Lab: the three-column preview, trait controls, and seed composition now use the laboratory/colosseum art direction; control density and final responsive comparison remain open.
+- Gallery, bot detail, leaderboard, shared states, and final deterministic browser baselines remain open for direct mockup comparison. Existing regression baselines are not evidence of concept fidelity.
+- Current focused evidence: renderer geometry unit specs, shell browser specs, track catalogue browser specs, typecheck, lint, formatter, and standards checker pass. The canonical quality gate, build, journeys, and visual-baseline regeneration have not yet been run for this recovery checkpoint.
 
 ## Deliberately deferred work
 

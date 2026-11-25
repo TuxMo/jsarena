@@ -45,7 +45,6 @@ export function DesktopHeaderControls() {
   return (
     <>
       <HeaderNavigation />
-      <PreferencesMenu />
       <AccountControls />
     </>
   );
@@ -57,7 +56,6 @@ export function MobileHeaderControls() {
       <summary>{EN.app.menu}</summary>
       <div className="mobile-menu-panel">
         <HeaderNavigation />
-        <PreferencesMenu />
         <AccountControls />
       </div>
     </details>

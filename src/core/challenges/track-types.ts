@@ -3,6 +3,7 @@ export interface TrackMeta {
   readonly title: string;
   readonly description: string;
   readonly icon: string;
+  readonly appearanceSeed: number;
   readonly order: number;
   readonly difficulty: "beginner" | "intermediate" | "advanced";
   readonly estimatedHours: number;

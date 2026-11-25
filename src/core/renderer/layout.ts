@@ -2,7 +2,7 @@ import type { Coordinates } from "../contracts/state";
 export type BoardSize = { readonly columns: number; readonly rows: number };
 export type CanvasSize = { readonly width: number; readonly height: number };
 export class BoardGeometry {
-  private static readonly MARGIN = 24;
+  private static readonly MARGIN = 48;
   private static readonly BORDER = BoardGeometry.MARGIN * 2;
   private static readonly MAX_CELL_SIZE = 96;
   private constructor(

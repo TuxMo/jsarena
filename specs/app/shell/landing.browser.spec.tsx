@@ -35,4 +35,11 @@ describe("Landing", () => {
     await expect.element(page.getByText("Watch it run")).toBeVisible();
     await expect.element(page.getByText("Battle monsters")).toBeVisible();
   });
+
+  it("stages three procedural monsters in the arena", async () => {
+    await renderInApp(<Landing />);
+    await expect.element(page.getByRole("img", { name: /^Arena guardian:/ })).toBeVisible();
+    await expect.element(page.getByRole("img", { name: /^Arena rival:/ })).toBeVisible();
+    await expect.element(page.getByRole("img", { name: /^Arena scout:/ })).toBeVisible();
+  });
 });

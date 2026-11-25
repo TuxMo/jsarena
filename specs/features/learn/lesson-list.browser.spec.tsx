@@ -97,6 +97,11 @@ describe("LessonList", () => {
       .toHaveAttribute("value", "1");
   });
 
+  it("shows the track's procedural monster guide", async () => {
+    await renderInApp(<LessonList trackId="js" />);
+    await expect.element(page.getByRole("img", { name: /^JavaScript:/ })).toBeVisible();
+  });
+
   it("marks the lesson to continue with as next up", async () => {
     await renderInApp(<LessonList trackId="js" />);
     await expect

@@ -1,5 +1,7 @@
 import { Link } from "react-router";
+import { AppearanceGenerator } from "../../core/appearance/generator";
 import EN from "../../core/ui/locale/frame.en.json";
+import { MonsterPortrait } from "../../core/ui/monster-portrait";
 import { PageHeading } from "../../core/ui/page-header";
 import { AppRoute } from "../routes/app-route";
 
@@ -21,7 +23,22 @@ export function LandingHero() {
         <LandingActions />
         <p className="landing-assurance">{EN.app.noAccount}</p>
       </div>
-      <div className="landing-arena" aria-hidden="true" />
+      <div className="landing-arena">
+        <LandingMonsters />
+      </div>
+    </div>
+  );
+}
+
+export function LandingMonsters() {
+  const generator = AppearanceGenerator.CURRENT;
+  const copy = EN.app;
+  const cast = copy.arenaCast;
+  return (
+    <div className="landing-cast">
+      {cast.map(({ name, seed }) => (
+        <MonsterPortrait key={name} name={name} appearance={generator.create(seed)} />
+      ))}
     </div>
   );
 }

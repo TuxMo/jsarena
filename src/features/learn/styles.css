@@ -156,6 +156,316 @@
   }
 }
 
+.track-selector {
+  position: relative;
+  min-height: calc(100vh - 4.25rem);
+  gap: 1.6rem;
+  padding: 5.5rem clamp(1.5rem, 2vw, 2rem) 4rem;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, transparent 0 8rem, rgb(15 8 24 / 72%) 22rem, #0d0915 100%),
+    url("../../assets/atmosphere/colosseum.jpg") center top / 100% auto no-repeat;
+  align-content: start;
+}
+
+.track-selector-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-inline: -0.5rem;
+  padding: 0.55rem clamp(2rem, 7vw, 7.5rem);
+  border-color: #9d4e94;
+  border-style: solid;
+  border-width: 1px 0;
+  border-radius: 0;
+  background: rgb(27 12 36 / 88%);
+}
+
+.track-selector-header h1 {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(2rem, 3vw, 2.7rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 0 1.25rem rgb(255 209 102 / 24%);
+}
+
+.track-selector-header::before,
+.track-selector-header::after {
+  position: absolute;
+  top: 50%;
+  color: var(--candle);
+  content: "♨";
+  transform: translateY(-50%);
+}
+
+.track-selector-header::before {
+  left: 1.25rem;
+}
+
+.track-selector-header::after {
+  right: 1.25rem;
+}
+
+.track-selector-header > .lede {
+  max-width: none;
+  margin: 0;
+  padding-left: 2rem;
+  border-left: 1px solid var(--candle);
+  font-size: 1.1rem;
+}
+
+.track-list {
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.track-card {
+  height: auto;
+  min-height: 15rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  padding: 1.1rem;
+  border-color: #754479;
+  border-radius: 0.85rem;
+  background: linear-gradient(145deg, rgb(41 22 47 / 96%), rgb(20 13 28 / 97%));
+}
+
+.track-card > .monster-portrait {
+  grid-row: 1 / 4;
+  align-self: center;
+  transform: scale(1.16);
+  filter: drop-shadow(0 0.6rem 0.35rem rgb(255 151 44 / 35%));
+}
+
+.track-icon {
+  display: none;
+}
+
+.track-info h2 {
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  text-align: center;
+}
+
+.track-desc {
+  display: none;
+}
+
+.track-meta {
+  justify-content: center;
+  color: var(--ink);
+}
+
+.track-meta::before {
+  color: var(--candle);
+  content: "▮▮▮";
+  letter-spacing: -0.15em;
+}
+
+.track-progress {
+  grid-column: 2;
+  align-self: end;
+}
+
+.track-progress progress {
+  height: 0.85rem;
+}
+
+.track-action {
+  grid-column: 1 / -1;
+  padding-block: 0.65rem;
+  font-family: var(--display);
+}
+
+.continue-learning {
+  min-height: 8rem;
+  padding: 1.5rem;
+  border-color: var(--candle);
+  background: linear-gradient(120deg, rgb(64 29 66 / 96%), rgb(21 13 29 / 98%));
+}
+
+.lesson-list {
+  min-height: calc(100vh - 4.25rem);
+  padding: 6.5rem clamp(1.25rem, 2vw, 2rem) 4rem;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, transparent 0 7rem, rgb(15 8 24 / 72%) 20rem, #0d0915 100%),
+    url("../../assets/atmosphere/colosseum.jpg") center top / 100% auto no-repeat;
+}
+
+.lesson-list ol {
+  gap: 0;
+  padding: 0.75rem;
+  border-color: #76447d;
+  background: rgb(25 13 34 / 91%);
+}
+
+.course-header {
+  top: 1rem;
+  min-height: 38rem;
+  padding: 2rem 1.5rem;
+  border-color: var(--candle);
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg, rgb(40 18 45 / 92%), rgb(20 12 28 / 97%));
+}
+
+.course-header h1 {
+  font-size: clamp(1.8rem, 2.4vw, 2.35rem);
+  text-align: center;
+}
+
+.track-header-content > .monster-portrait {
+  justify-self: center;
+  transform: scale(1.35);
+  margin-block: 1rem;
+  filter: drop-shadow(0 0.5rem 0.4rem rgb(117 242 238 / 28%));
+}
+
+.back-to-tracks {
+  order: 5;
+  margin-top: auto;
+  padding: 0.6rem 1rem;
+  border: 1px solid #bf6793;
+  border-radius: 0.5rem;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.lesson-card {
+  min-height: 6.25rem;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lesson-card:hover {
+  transform: none;
+}
+
+.lesson-card.next {
+  margin-block: 0.35rem;
+  border: 2px solid var(--candle);
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 64rem) and (min-width: 48.01rem) {
+  .track-selector {
+    padding-top: 4.5rem;
+  }
+
+  .track-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lesson-list {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    padding-top: 5.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .track-selector {
+    gap: 0.75rem;
+    padding: 3.5rem 0.75rem 2rem;
+    background-size: auto 13rem;
+  }
+
+  .track-selector-header {
+    margin-inline: 0;
+    padding: 0.45rem 2.5rem;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .track-selector-header h1 {
+    font-size: 1.35rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .track-selector-header > .lede {
+    margin: 0;
+    padding-inline: 1rem;
+    border: 0;
+    text-align: center;
+  }
+
+  .track-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track-card {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    min-height: 12rem;
+    padding: 0.75rem;
+  }
+
+  .track-card > .monster-portrait {
+    transform: scale(0.82);
+  }
+
+  .track-info h2 {
+    font-size: 1.2rem;
+  }
+
+  .track-meta {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .track-progress .next-up {
+    font-size: 0.8rem;
+  }
+
+  .lesson-list {
+    gap: 0.75rem;
+    padding: 4.5rem 0.65rem 2rem;
+    background-size: auto 15rem;
+  }
+
+  .course-header {
+    min-height: 11rem;
+    padding: 1rem;
+  }
+
+  .course-header .track-header-content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .course-header .lede {
+    display: none;
+  }
+
+  .back-to-tracks {
+    order: initial;
+    margin-top: 0;
+  }
+
+  .lesson-list ol {
+    padding: 0.45rem;
+  }
+
+  .lesson-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 4.7rem;
+    padding: 0.5rem;
+  }
+
+  .lesson-action {
+    grid-column: auto;
+    min-width: 5.75rem;
+  }
+}
+
 .lesson-list {
   display: grid;
   gap: 1rem;
@@ -543,5 +853,85 @@
   .lesson-action {
     grid-column: 1 / -1;
     width: 100%;
+  }
+}
+
+.lesson-list {
+  min-height: calc(100vh - 4.25rem);
+  padding: 6.5rem clamp(1.25rem, 2vw, 2rem) 4rem;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, transparent 0 7rem, rgb(15 8 24 / 72%) 20rem, #0d0915 100%),
+    url("../../assets/atmosphere/colosseum.jpg") center top / 100% auto no-repeat;
+}
+
+.lesson-list ol {
+  gap: 0;
+  border-color: #76447d;
+  background: rgb(25 13 34 / 91%);
+}
+
+.course-header {
+  min-height: 38rem;
+  padding: 2rem 1.5rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg, rgb(40 18 45 / 92%), rgb(20 12 28 / 97%));
+}
+
+.course-header h1 {
+  font-size: clamp(1.8rem, 2.4vw, 2.35rem);
+  text-align: center;
+}
+
+.lesson-card {
+  min-height: 6.25rem;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lesson-card:hover {
+  transform: none;
+}
+
+.lesson-card.next {
+  margin-block: 0.35rem;
+  border: 2px solid var(--candle);
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 64rem) and (min-width: 48.01rem) {
+  .lesson-list {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    padding-top: 5.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .lesson-list {
+    gap: 0.75rem;
+    padding: 4.5rem 0.65rem 2rem;
+    background-size: auto 15rem;
+  }
+
+  .course-header {
+    min-height: 11rem;
+    padding: 1rem;
+  }
+
+  .lesson-list ol {
+    padding: 0.45rem;
+  }
+
+  .lesson-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 4.7rem;
+    padding: 0.5rem;
+  }
+
+  .lesson-action {
+    grid-column: auto;
+    min-width: 5.75rem;
+    width: auto;
   }
 }

@@ -73,23 +73,26 @@ describe("Shell", () => {
       .toHaveAttribute("href", "/battle");
   });
 
-  it("explains the motion setting inside Preferences", async () => {
+  it("explains the motion setting from the footer preferences", async () => {
     await renderInApp(<Shell />);
+    const header = page.getByRole("banner");
+    const footer = page.getByRole("contentinfo");
+    await expect.element(header.getByText("Preferences")).not.toBeInTheDocument();
     await expect.element(page.getByRole("combobox", { name: "Motion" })).not.toBeInTheDocument();
-    await userEvent.click(page.getByText("Preferences"));
+    await userEvent.click(footer.getByText("Preferences"));
     await expect
       .element(page.getByText("Choose how much interface animation you want to see."))
       .toBeVisible();
     await expect.element(page.getByRole("combobox", { name: "Motion" })).toBeVisible();
   });
 
-  it("keeps navigation and preferences inside the closed mobile menu", async () => {
+  it("keeps navigation inside the closed mobile menu and preferences in the footer", async () => {
     await page.viewport(390, 844);
     await renderInApp(<Shell />);
     await expect.element(page.getByRole("link", { name: "Learn" })).not.toBeInTheDocument();
     await userEvent.click(page.getByText("Menu"));
     await expect.element(page.getByRole("link", { name: "Learn" })).toBeVisible();
-    await expect.element(page.getByText("Preferences")).toBeVisible();
+    await expect.element(page.getByRole("contentinfo").getByText("Preferences")).toBeVisible();
   });
 
   it("says that results are local", async () => {

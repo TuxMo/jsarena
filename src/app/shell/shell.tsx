@@ -5,7 +5,7 @@ import { AppRoute } from "../routes/app-route";
 import { LazyView } from "../routes/lazy-view";
 import { useServices } from "../services/services";
 import { Loading } from "./loading";
-import { AppHeader } from "./navigation/app-header";
+import { AppHeader, PreferencesMenu } from "./navigation/app-header";
 import { MainRegion } from "./navigation/main-region";
 import { useNavigationFocus } from "./navigation/use-navigation-focus";
 import { RouteBoundary } from "./route-boundary";
@@ -33,6 +33,7 @@ export function Shell() {
       <footer className="app-footer">
         <span>{EN.app.footer}</span>
         <Link to={AppRoute.MONSTERS.path()}>{EN.app.howMonsters}</Link>
+        <PreferencesMenu />
       </footer>
     </div>
   );

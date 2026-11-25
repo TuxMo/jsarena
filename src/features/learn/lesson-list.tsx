@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 import { AppRoute } from "../../app/routes/app-route";
+import { AppearanceGenerator } from "../../core/appearance/generator";
 import { TrackChallenges } from "../../core/challenges/track-catalog";
 import { type Track, TracksRegistry } from "../../core/challenges/track-types";
 import type { Challenge } from "../../core/challenges/types";
 import EN from "../../core/ui/locale/en.json";
+import { MonsterPortrait } from "../../core/ui/monster-portrait";
 import { PageHeading } from "../../core/ui/page-header";
 import { Template } from "../../core/ui/text/template";
 import type { CourseProgress, TrackProgress } from "./navigation/course-progress";
@@ -161,6 +163,7 @@ export function TrackHeader({
         ← {EN.learn.tracks}
       </Link>
       <div className="track-header-content">
+        <TrackGuide track={track} />
         <PageHeading title={data.title()} />
         <p className="lede">{data.description()}</p>
         {next && (
@@ -176,6 +179,14 @@ export function TrackHeader({
       <p className="course-count">{count}</p>
       <progress aria-label={count} value={progress.doneCount()} max={total} />
     </header>
+  );
+}
+
+export function TrackGuide({ track }: { readonly track: Track }) {
+  const metadata = track.meta;
+  const generator = AppearanceGenerator.CURRENT;
+  return (
+    <MonsterPortrait name={metadata.title} appearance={generator.create(metadata.appearanceSeed)} />
   );
 }
 

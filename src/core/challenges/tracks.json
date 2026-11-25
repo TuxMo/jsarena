@@ -5,6 +5,7 @@
       "title": "JavaScript",
       "description": "Master the language semantics that bite — closures, coercion, prototypes, async.",
       "icon": "📜",
+      "appearanceSeed": 60,
       "order": 1,
       "difficulty": "beginner",
       "estimatedHours": 3
@@ -14,6 +15,7 @@
       "title": "Algorithms",
       "description": "Graph search, adversarial play, and optimization on the grid.",
       "icon": "🧭",
+      "appearanceSeed": 2,
       "order": 2,
       "difficulty": "intermediate",
       "estimatedHours": 4
@@ -23,6 +25,7 @@
       "title": "Bot Building",
       "description": "Architecture, adaptation, and tournament engineering for competitive agents.",
       "icon": "⚙️",
+      "appearanceSeed": 8,
       "order": 3,
       "difficulty": "advanced",
       "estimatedHours": 5

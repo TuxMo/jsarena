@@ -25,6 +25,11 @@
     "journeyRepair": "Repair code",
     "journeyWatch": "Watch it run",
     "journeyBattle": "Battle monsters",
+    "arenaCast": [
+      { "name": "Arena guardian", "seed": 60 },
+      { "name": "Arena rival", "seed": 41 },
+      { "name": "Arena scout", "seed": 2 }
+    ],
     "noAccount": "No account needed. Your progress stays in this browser.",
     "notFoundTitle": "This crypt is empty",
     "notFoundBody": "There is nothing at this address.",

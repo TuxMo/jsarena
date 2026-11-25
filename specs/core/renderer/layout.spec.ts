@@ -13,9 +13,9 @@ function geometryOf(columns: number, rows: number) {
 describe("BoardGeometry.of", () => {
   it("fits an 8 by 8 duel inside the margin with whole-pixel cells", () => {
     expect(geometryOf(8, 8)).toEqual({
-      cellSize: 54,
-      originX: 24,
-      originY: 24,
+      cellSize: 48,
+      originX: 48,
+      originY: 48,
     });
   });
   it("leaves room for labels above the top row and numbers beside the last column", () => {
@@ -35,15 +35,15 @@ describe("BoardGeometry.of", () => {
   });
   it("uses the tighter dimension for wide boards", () => {
     expect(geometryOf(6, 5)).toEqual({
-      cellSize: 72,
-      originX: 24,
-      originY: 60,
+      cellSize: 64,
+      originX: 48,
+      originY: 80,
     });
   });
 });
 describe("BoardGeometry.cellCenter", () => {
   it("finds the pixel center of a cell", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
-    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 159, y: 105 });
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 168, y: 120 });
   });
 });
