@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BrowserRouter } from "react-router";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { App } from "../app";
 import type { Services } from "../services/services";
 

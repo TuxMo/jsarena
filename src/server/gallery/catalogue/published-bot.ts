@@ -22,6 +22,8 @@ export type BotRow = ItemFacts & {
   readonly forkItemId: string | null;
   readonly forkRevision: number | null;
   readonly rating: number;
+  readonly verifiedMatches: number;
+  readonly verifiedWins: number;
 };
 
 export class PublishedBot {
@@ -33,7 +35,7 @@ export class PublishedBot {
     return ItemCursor.at(this.row.createdAt, this.row.id).text();
   }
   isReachableBy(requester: string | undefined): boolean {
-    return this.listing().isReachableBy(requester);
+    return new Listing(this.row, { status: this.row.ownerStatus }).isReachableBy(requester);
   }
 
   entry(links: ForkLinks): EntryView {
@@ -48,6 +50,9 @@ export class PublishedBot {
       firstPublishedAt: createdAt.getTime(),
       revision: row.currentRevision,
       rating: row.rating,
+      ranked: row.verifiedMatches > 0,
+      verifiedMatches: row.verifiedMatches,
+      verifiedWins: row.verifiedWins,
       forkedFrom: links.viewOf(row.forkItemId),
     };
   }
@@ -66,10 +71,7 @@ export class PublishedBot {
   }
 
   private rankIn(ranks: LadderRanks): number | null {
-    return this.listing().isListed() ? ranks.of(this.row.id) : null;
-  }
-
-  private listing(): Listing {
-    return new Listing(this.row, { status: this.row.ownerStatus });
+    const listing = new Listing(this.row, { status: this.row.ownerStatus });
+    return listing.isListed() ? ranks.of(this.row.id) : null;
   }
 }

@@ -1,6 +1,6 @@
 import { unmountAll } from "@specs/helpers/ui/render";
 import { AccountControls } from "@src/app/account/account-controls";
-import EN from "@src/core/ui/locale/en.json";
+import EN from "@src/core/ui/locale/frame.en.json";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderAccount } from "./render-account";

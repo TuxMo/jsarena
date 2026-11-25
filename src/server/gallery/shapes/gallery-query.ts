@@ -1,13 +1,28 @@
+import type { GalleryDiscovery } from "../../../core/gallery/discovery";
 import { OneOfShape } from "../../../core/shape/collections";
 import { ExactShape } from "../../../core/shape/exact";
-import { type ItemCursor, ItemCursorShape } from "./item-cursor";
-export type GalleryQuery = { readonly cursor?: ItemCursor };
+import { GalleryQueryFields } from "./gallery-query-fields";
+import type { ItemCursor } from "./item-cursor";
+import type { OffsetCursor } from "./offset-cursor";
+export type GalleryQuery = GalleryDiscovery & {
+  readonly cursor?: ItemCursor | OffsetCursor;
+};
 export class GalleryQueryShape {
-  private readonly shape = new OneOfShape<[GalleryQuery, GalleryQuery]>(
+  private static readonly DEFAULTS: GalleryQuery = {
+    search: "",
+    silhouette: "all",
+    ranking: "all",
+    sort: "newest",
+  };
+  private readonly fields = new GalleryQueryFields();
+  private readonly shape = new OneOfShape(
     new ExactShape({}),
-    new ExactShape({ cursor: new ItemCursorShape() }),
+    new ExactShape(this.fields.cursorOnly()),
+    new ExactShape(this.fields.selection()),
+    new ExactShape(this.fields.page()),
   );
   parse(candidate: unknown) {
-    return this.shape.parse(candidate);
+    const parsed = this.shape.parse(candidate);
+    return parsed.map((query) => ({ ...GalleryQueryShape.DEFAULTS, ...query }));
   }
 }

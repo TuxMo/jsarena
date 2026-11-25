@@ -105,19 +105,33 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Verification: the canonical gate passes 4,564 tests at 100% for every coverage metric; the production build passes; all 28 applicable visual comparisons pass; and the repaired online accessibility journey passes against local workerd and D1.
 - Next work: Gallery search/filter/sort behavior and verified-stat fields, followed by shared states and the final complete audit.
 
-## Remaining sequence
+### Gallery discovery and verified records
 
-1. Exact token, typography, shared-control, and shared-state contracts.
-2. Finish Lesson/Battle visual polish, content stress cases, motion, and responsive audit.
-3. Finish owner-facing bot rename and description management.
-4. Gallery behavior and presentation.
-5. Bot detail and truthful verified-history states.
-6. Leaderboard modes and truthful empty states.
-7. Remaining shared states, accessibility/performance audit, and launch readiness.
+- Implemented in the working tree: the durable `gallery-behavior.md` contract; case-insensitive display-name, handle, and description search; real Skeleton, Ghost, Blob, and Imp recipe filters; truthful Ranked and Unranked filters; Newest, Highest rated, Most wins, and Most played ordering; and selection-preserving pagination without duplicates on an unchanged result set.
+- Competitive integrity: Gallery and bot responses expose only current-revision verified wins and verified match counts. Ranked is derived from a non-voided verified record; submitted results remain Unranked.
+- Presentation: desktop uses one framed discovery bar, tablet intentionally wraps to two columns, and phone stacks labelled native controls above one-column cards. Filtered empty results have distinct copy from a genuinely empty Gallery.
+- Verification: focused server discovery coverage passes 31 local-workerd behaviors; focused Gallery and Bot browser suites pass 40 behaviors; the standards checker, typecheck, and exact contention-sensitive regression reruns pass. The complete canonical gate passes 4,574 tests with 100% statements, branches, functions, and lines.
+- Visual evidence: Gallery and Bot detail baselines were regenerated and reviewed at desktop, tablet, and phone sizes after adding the discovery bar and verified-record presentation.
+- Next work: complete the shared not-found/state polish and final audit recorded below.
 
-## Outstanding design evidence
+### Shared states and final launch audit
 
-- Not-found and shared overlay/state references.
-- Clean environmental production plates with provenance and budgets.
-- Mobile Code and Details workbench companion states.
-- Browser-rendered baselines approved against the concept family.
+- Implemented in the working tree: a responsive theatrical not-found page at all three canonical viewports; truthful verified-history empty and summary states on Bot detail; preserved loading, empty, filtered-empty, failure, moderation, validation, storage-disabled, account, preferences, and dialog behavior; and corrected Gallery error interception for its parameterized discovery URL.
+- Visual evidence: the suite now protects 31 applicable deterministic states across desktop, tablet, and phone, including Gallery, Bot detail, Leaderboard, both workbenches and their phone panels, Monster Lab, learning pages, Landing, and Not found. Eight deliberately inapplicable project/viewport combinations remain skipped by the suite contract.
+- Accessibility and journeys: all 68 production-build Playwright journeys pass against local workerd and D1. They include every-page axe scans, keyboard-only operation, visible focus, responsive overflow checks, account and sync states, publishing, ranked play, persistence, recovery, and host-isolation checks.
+- Performance: the English catalogue is split at its domain boundary. Eager frame, account, problem, and sync copy remains in `frame.en.json`; route-loaded game copy remains in `en.json` and a dedicated `route-copy` chunk. The measured landing path is 106.7 KiB gzip, 97% of the unchanged 110 KiB budget.
+- Release evidence: `pnpm check:release` passes every tracked-file, authorization, production-database, release-record, typecheck, and lint check. `pnpm build` and `pnpm size:report` pass. The canonical quality gate and complete journey suite pass without weakened thresholds, timeouts, assertions, or concurrency policy.
+- Deferred product limitation: individual authoritative match replays and a populated rolling-seven-day leaderboard require the future trusted match verifier. The launch UI states this truthfully and never relabels submitted client results as verified.
+
+## Implementation status
+
+The approved launch redesign implementation is complete. No page-family implementation task from the redesign sequence remains open. The next owner action is to review the running application and report concrete visual changes; those changes become new scoped checkpoints rather than implicit unfinished work.
+
+## Deliberately deferred work
+
+- Owner review of the complete running application may produce follow-up visual adjustments. The deterministic browser baselines are regression evidence, not a substitute for that review.
+- The trusted match verifier, authoritative per-match replay history, and populated rolling-seven-day verified rankings remain a separate future product slice.
+- The known design inconsistency explicitly deferred by the owner during planning remains recorded outside this UX completion claim; it must not be silently lost or folded into a visual cleanup.
+- Concept images remain references only. Production uses real content, procedural monsters, and original environmental plates; no concept screenshot is used as a production background.
+
+The target is the same designed system rendered by the real application, not an image recreation layered over the application.

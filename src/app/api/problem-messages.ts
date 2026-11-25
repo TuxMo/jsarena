@@ -1,7 +1,7 @@
 import { BotDescriptionLength } from "../../core/identity/bot-description";
 import { DisplayNameLength } from "../../core/identity/display-name";
 import { HandleLength } from "../../core/identity/handle";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { Template } from "../../core/ui/text/template";
 import type { ApiFailure } from "./failure";
 

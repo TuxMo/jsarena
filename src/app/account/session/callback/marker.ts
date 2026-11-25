@@ -1,4 +1,4 @@
-import EN from "../../../../core/ui/locale/en.json";
+import EN from "../../../../core/ui/locale/frame.en.json";
 import { Notice } from "../notice";
 import type { PageLocation } from "./browser-page";
 export type Memory = { readonly remembers: () => Promise<boolean> };

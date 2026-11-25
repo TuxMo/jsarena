@@ -267,14 +267,14 @@ test.describe("automated accessibility scan", () => {
     });
 
     test("the gallery with its empty and error states", async ({ page }) => {
-      await page.route("**/api/gallery", (route) =>
+      await page.route("**/api/gallery?**", (route) =>
         route.fulfill({ json: { items: [], nextCursor: null } }),
       );
       await page.goto("/gallery");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "empty gallery");
-      await page.unroute("**/api/gallery");
-      await page.route("**/api/gallery", (route) => route.fulfill({ status: 500, body: "{}" }));
+      await page.unroute("**/api/gallery?**");
+      await page.route("**/api/gallery?**", (route) => route.fulfill({ status: 500, body: "{}" }));
       await page.goto("/gallery");
       await expect(page.getByRole("button", { name: /retry|try again/i })).toBeVisible(RUN);
       await scan(page, "gallery error");

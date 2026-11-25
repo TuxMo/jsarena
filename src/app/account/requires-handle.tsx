@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { useAccount } from "./account-context";
 import { HandleGate } from "./handle/handle-gate";
 

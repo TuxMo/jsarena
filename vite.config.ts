@@ -14,6 +14,20 @@ const ALIASES = {
 const SLOW_RUNNER_MILLISECONDS = 30_000;
 
 export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "route-copy",
+              test: /src[\\/]core[\\/]ui[\\/]locale[\\/]en\.json/,
+            },
+          ],
+        },
+      },
+    },
+  },
   plugins: [react()],
   resolve: {
     alias: ALIASES,

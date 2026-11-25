@@ -1,4 +1,4 @@
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import { Sheet } from "../../workspace/sheet";
 import { HandleForm } from "./handle-form";
 

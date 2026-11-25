@@ -1,5 +1,5 @@
 import { ApiFailure } from "@src/app/api/failure";
-import EN from "@src/core/ui/locale/en.json";
+import EN from "@src/core/ui/locale/frame.en.json";
 import { describe, expect, it } from "vitest";
 
 const failureWith = (code: string, retryAfterSeconds?: number) =>

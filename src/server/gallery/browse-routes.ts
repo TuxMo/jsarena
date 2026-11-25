@@ -30,7 +30,7 @@ export class BrowseRoutes implements RouteSet {
       query: new GalleryQueryShape(),
       params: new ExactShape({}),
       response: new GalleryPageResponse(),
-      handle: ({ query }, platform) => this.catalogue(platform).page(query.cursor),
+      handle: ({ query }, platform) => this.catalogue(platform).page(query),
     });
   }
   private botPage() {

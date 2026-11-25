@@ -6,7 +6,7 @@ import {
 import type { AccountSession } from "@src/app/account/session/account-session";
 import { Anonymous, SignedIn } from "@src/app/account/session/state";
 import { AccountId } from "@src/core/identity/account-id";
-import EN from "@src/core/ui/locale/en.json";
+import EN from "@src/core/ui/locale/frame.en.json";
 import { describe, expect, it } from "vitest";
 import {
   accountFor,

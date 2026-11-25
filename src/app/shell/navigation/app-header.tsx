@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import { AccountControls } from "../../account/account-controls";
 import { AppRoute } from "../../routes/app-route";
 import { MediaQuery } from "../media/media-query";

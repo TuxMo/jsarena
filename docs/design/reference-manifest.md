@@ -14,6 +14,8 @@ This manifest identifies the exact visual references used by the launch UX redes
 
 No current concept is `implementation-approved`. The owner approved the visual direction shown by the desktop concepts. The work listed in `docs/design/redesign-plan.md` must turn each page family into an implementation-approved reference set.
 
+Implementation authorization override: after the reference phase, the owner explicitly authorized the agent to design and implement every remaining responsive page/state without pausing for individual concept approval, and to collect concrete feedback from the running application. That instruction supersedes the earlier per-page stop rule for this redesign. `progress.md` and the deterministic visual suite are the authority for what was actually implemented; the concept statuses below remain historical provenance rather than an open implementation blocker.
+
 Direction approval record:
 
 - Approved by: `codemangler`
@@ -63,17 +65,16 @@ These references were generated from the approved desktop direction and normaliz
 | Bot detail | 1024×768 tablet | `references/tablet/bot-detail.png` | `c6a1d5704ced666902c6c227ab55ac5173176572764040892421ede4f2abe038` | direction-approved | Owner authorized remaining design direction on 2026-11-22. Example identity and source are illustrative; verified history remains empty. |
 | Bot detail | 390×844 mobile | `references/mobile/bot-detail.png` | `7f93d3a851d7fc492a90279fe9c0288eab491767cc2c57b0260001c28dccd375` | direction-approved | Owner authorized remaining design direction on 2026-11-22. Example identity and source are illustrative; verified history remains empty. |
 
-## Missing required references
+## Historical reference gaps
 
-The following are not approved and must not be invented during implementation:
+The following concept sheets were not separately generated before the owner authorized direct implementation. They are no longer implementation blockers; their real browser states are covered by the visual and journey suites described in `progress.md`:
 
 - Desktop not found.
 - Desktop shared account/preferences/dialog state sheets.
 - Desktop loading/empty/failure/moderation/validation state sheets.
-- Tablet reference for every page and state family.
-- Mobile reference for every page and state family.
+- Additional tablet and mobile shared-state sheets.
 - Clean environmental plates without embedded UI or gameplay state.
-- Procedural monster contact sheet matching the new generator direction.
+- The procedural monster contact sheet is implemented directly by the real version-2 generator in Monster Lab.
 
 ## Provisional browser baselines
 

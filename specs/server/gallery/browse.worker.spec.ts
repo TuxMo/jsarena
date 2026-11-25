@@ -18,6 +18,16 @@ beforeEach(async () => {
 });
 
 describe("gallery", () => {
+  const selected = (overrides: Record<string, string> = {}) => {
+    const query = new URLSearchParams({
+      search: "",
+      silhouette: "all",
+      ranking: "all",
+      sort: "newest",
+      ...overrides,
+    });
+    return gallery(`?${query.toString()}`);
+  };
   it("answers an empty page without an error", async () => {
     expect(await gallery()).toEqual({ items: [], nextCursor: null });
   });
@@ -35,10 +45,29 @@ describe("gallery", () => {
         firstPublishedAt: NOW + 5,
         revision: 1,
         rating: 1250,
+        ranked: false,
+        verifiedMatches: 0,
+        verifiedWins: 0,
         forkedFrom: null,
       },
     ]);
     expect(page.items[0]).not.toHaveProperty("source");
+  });
+
+  it("reports competitive facts only from verified records", async () => {
+    await seedItem({ id: "ranked", ownerId: "ada", verified: true });
+    await seedItem({ id: "unranked", ownerId: "bob" });
+    const items = (await gallery()).items;
+    expect(items.find((entry) => entry.id === "ranked")).toMatchObject({
+      ranked: true,
+      verifiedMatches: 1,
+      verifiedWins: 1,
+    });
+    expect(items.find((entry) => entry.id === "unranked")).toMatchObject({
+      ranked: false,
+      verifiedMatches: 0,
+      verifiedWins: 0,
+    });
   });
 
   it("omits private, unpublished, hidden, taken-down, and banned-owner items", async () => {
@@ -59,6 +88,76 @@ describe("gallery", () => {
     await seedItem({ id: "c", ownerId: "ada", createdAt: NOW + 10 });
     const page = await gallery();
     expect(page.items.map((entry) => entry.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("searches names, owner handles, and descriptions without case sensitivity", async () => {
+    await seedItem({ id: "name", ownerId: "ada", displayName: "Lantern Guard" });
+    await seedItem({ id: "owner", ownerId: "bob" });
+    await seedItem({ id: "description", ownerId: "ada", description: "Watches the crypt" });
+    expect((await selected({ search: "LANTERN" })).items.map((entry) => entry.id)).toEqual([
+      "name",
+    ]);
+    expect((await selected({ search: "bob" })).items.map((entry) => entry.id)).toEqual(["owner"]);
+    expect((await selected({ search: "crypt" })).items.map((entry) => entry.id)).toEqual([
+      "description",
+    ]);
+  });
+
+  it("filters by procedural silhouette and verified competitive state", async () => {
+    await seedItem({ id: "blob-ranked", ownerId: "ada", silhouette: "blob", verified: true });
+    await seedItem({ id: "ghost-unranked", ownerId: "bob", silhouette: "ghost" });
+    expect((await selected({ silhouette: "blob" })).items.map((entry) => entry.id)).toEqual([
+      "blob-ranked",
+    ]);
+    expect((await selected({ ranking: "unranked" })).items.map((entry) => entry.id)).toEqual([
+      "ghost-unranked",
+    ]);
+    expect((await selected({ ranking: "ranked" })).items.map((entry) => entry.id)).toEqual([
+      "blob-ranked",
+    ]);
+  });
+
+  it("sorts by rating and by truthful verified activity", async () => {
+    await seedItem({ id: "low-ranked", ownerId: "ada", rating: 1100, verified: true });
+    await seedItem({ id: "high-unranked", ownerId: "bob", rating: 1400 });
+    expect((await selected({ sort: "rating" })).items.map((entry) => entry.id)).toEqual([
+      "high-unranked",
+      "low-ranked",
+    ]);
+    expect((await selected({ sort: "wins" })).items.map((entry) => entry.id)).toEqual([
+      "low-ranked",
+      "high-unranked",
+    ]);
+    expect((await selected({ sort: "played" })).items.map((entry) => entry.id)).toEqual([
+      "low-ranked",
+      "high-unranked",
+    ]);
+  });
+
+  it("paginates a non-newest sort without duplicates", async () => {
+    const ids = Array.from({ length: 101 }, (_unused, index) => `rated-${index}`);
+    for (const [index, id] of ids.entries()) {
+      await seedItem({ id, ownerId: "ada", rating: 1000 + index });
+    }
+    const first = await selected({ sort: "rating" });
+    const cursor = first.nextCursor ?? "";
+    const second = await gallery(
+      `?search=&silhouette=all&ranking=all&sort=rating&cursor=${cursor}`,
+    );
+    const seen = [...first.items, ...second.items].map((entry) => entry.id);
+    expect([first.items.length, second.items.length, new Set(seen).size]).toEqual([50, 50, 100]);
+    expect(second.nextCursor).toBe("o100");
+    const itemCursor = await gallery(
+      `?search=&silhouette=all&ranking=all&sort=rating&cursor=${NOW}.rated-0`,
+    );
+    expect(itemCursor.nextCursor).toBe("o50");
+  });
+
+  it("does not apply a newest-position cursor to another sort", async () => {
+    await seedItem({ id: "a", ownerId: "ada", rating: 1000, createdAt: NOW });
+    await seedItem({ id: "b", ownerId: "bob", rating: 1400, createdAt: NOW + 1 });
+    const query = `?search=&silhouette=all&ranking=all&sort=rating&cursor=${NOW}.a`;
+    expect((await gallery(query)).items.map((entry) => entry.id)).toEqual(["b", "a"]);
   });
 
   it("partitions fifty-one items into pages of at most fifty with a keyset cursor", async () => {
@@ -136,6 +235,9 @@ describe("bot page", () => {
       firstPublishedAt: NOW,
       revision: 1,
       rating: 1200,
+      ranked: false,
+      verifiedMatches: 0,
+      verifiedWins: 0,
       forkedFrom: null,
       language: "javascript",
       ownedByRequester: false,

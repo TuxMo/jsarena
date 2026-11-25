@@ -78,12 +78,15 @@ describe("anonymous play", () => {
 });
 
 describe("pages that need no session", () => {
-  const GALLERY = { "GET /api/gallery": () => jsonReply({ items: [entryOf()], nextCursor: null }) };
+  const galleryPath = "/api/gallery?search=&silhouette=all&ranking=all&sort=newest";
+  const GALLERY = {
+    [`GET ${galleryPath}`]: () => jsonReply({ items: [entryOf()], nextCursor: null }),
+  };
   it("lists published monsters at /gallery", async () => {
     const { services, requests } = await launch({ routes: GALLERY });
     await visit("/gallery", services);
     await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
-    expect(requests).toEqual(["GET /api/gallery"]);
+    expect(requests).toEqual([`GET ${galleryPath}`]);
   });
   it("opens one published monster at /gallery/:itemId", async () => {
     const routes = { "GET /api/published/bot-1": () => jsonReply(botOf()) };

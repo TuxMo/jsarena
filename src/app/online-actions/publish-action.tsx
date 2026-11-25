@@ -1,5 +1,5 @@
 import type { Draft } from "../../core/storage/draft";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { RequiresSession } from "../account/requires-session";
 import { PublishWhenReady } from "./publish-when-ready";
 

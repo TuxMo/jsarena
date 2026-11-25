@@ -1,9 +1,9 @@
 import type { AccountId } from "../../../core/identity/account-id";
 import { AccessProblem } from "../../../core/problems/code";
 import type { LadderStandings } from "../../ladder/standings";
-import type { Page } from "../../paging/page";
 import { ApiError } from "../../problems/api-error";
-import type { ItemCursor } from "../shapes/item-cursor";
+import { DiscoveryPageCursor } from "../discovery/page-cursor";
+import type { GalleryQuery } from "../shapes/gallery-query";
 import type { BotRows } from "./bot-rows";
 import type { PublishedBot } from "./published-bot";
 
@@ -13,12 +13,17 @@ export class Catalogue {
     private readonly standings: LadderStandings,
   ) {}
 
-  async page(after: ItemCursor | undefined) {
-    const page = await this.rows.listed(after);
+  async page(query: GalleryQuery) {
+    const page = await this.rows.listed(query);
     const shown = page.shown();
-    const links = await this.rows.forkLinks(shown);
-    const items = shown.map((bot) => bot.entry(links));
-    return { items, nextCursor: this.nextCursor(page) };
+    const items = await this.itemsOf(shown);
+    const cursor = new DiscoveryPageCursor(query);
+    return { items, nextCursor: cursor.after(page) };
+  }
+
+  private async itemsOf(bots: readonly PublishedBot[]) {
+    const links = await this.rows.forkLinks(bots);
+    return bots.map((bot) => bot.entry(links));
   }
 
   async byId(requester: string | undefined, id: string) {
@@ -34,10 +39,5 @@ export class Catalogue {
     const links = await this.rows.forkLinks(bots);
     const ranks = await this.standings.ranksOf(owner);
     return { items: bots.map((bot) => bot.ownEntry(links, ranks)) };
-  }
-
-  private nextCursor(page: Page<PublishedBot>): string | null {
-    const boundary = page.boundary();
-    return boundary === undefined ? null : boundary.cursor();
   }
 }

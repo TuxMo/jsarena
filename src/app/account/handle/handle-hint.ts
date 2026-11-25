@@ -1,5 +1,5 @@
 import { HandleLength } from "../../../core/identity/handle";
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import { Template } from "../../../core/ui/text/template";
 export class HandleHint {
   static readonly STANDARD = new HandleHint(HandleLength.STANDARD);

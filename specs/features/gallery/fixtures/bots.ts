@@ -21,6 +21,9 @@ export const entryOf = (overrides: Record<string, unknown> = {}) => ({
   firstPublishedAt: Date.UTC(2026, 9, 31),
   revision: 2,
   rating: 1234,
+  ranked: false,
+  verifiedMatches: 0,
+  verifiedWins: 0,
   forkedFrom: null,
   ...overrides,
 });

@@ -20,6 +20,9 @@ const entry = {
   firstPublishedAt: 100,
   revision: 2,
   rating: 1200,
+  ranked: false,
+  verifiedMatches: 0,
+  verifiedWins: 0,
   forkedFrom: null,
 };
 const body = {

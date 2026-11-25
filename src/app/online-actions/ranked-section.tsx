@@ -1,4 +1,4 @@
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { RankedSetup } from "../../features/ranked/setup/ranked-setup";
 import { useAccount } from "../account/account-context";
 import { RequiresHandle } from "../account/requires-handle";

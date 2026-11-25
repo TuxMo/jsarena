@@ -1,5 +1,5 @@
 import { useId } from "react";
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import type { HandleFormControls } from "./handle-form-controls";
 import { HandleHint } from "./handle-hint";
 import { useHandleForm } from "./use-handle-form";

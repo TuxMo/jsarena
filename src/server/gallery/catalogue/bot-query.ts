@@ -2,6 +2,9 @@ import { asc, desc, type SQL, sql } from "drizzle-orm";
 import type { Database } from "../../db/database";
 import { ItemClause } from "../../db/item-clause";
 import { player, publishedItem, publishedRevision } from "../../db/schema";
+import { DiscoveryOrder } from "../discovery/order";
+import type { GallerySelection } from "../discovery/selection";
+import { CompetitiveColumns } from "./competitive-columns";
 export class BotQuery {
   private static readonly BOT = {
     id: publishedItem.id,
@@ -22,10 +25,14 @@ export class BotQuery {
     forkItemId: publishedRevision.forkItemId,
     forkRevision: publishedRevision.forkRevision,
     rating: publishedRevision.rating,
+    ...new CompetitiveColumns().selection(),
   };
   constructor(private readonly database: Database) {}
-  page(where: SQL | undefined, size: number) {
-    return this.newestFirst(where).limit(size);
+  discovered(selection: GallerySelection, size: number) {
+    const matching = this.matching(selection.where());
+    const ordered = matching.orderBy(...new DiscoveryOrder(selection.order()).clauses());
+    const limited = ordered.limit(size);
+    return limited.offset(selection.offset());
   }
   newestFirst(where: SQL | undefined) {
     const matching = this.matching(where);

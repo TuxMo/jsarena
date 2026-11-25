@@ -20,7 +20,9 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
         />
       </div>
       <div className="gallery-entry-copy">
-        <span className="gallery-status-label">{EN.published.unranked}</span>
+        <span className="gallery-status-label">
+          {entry.ranked ? EN.published.ranked : EN.published.unranked}
+        </span>
         <h2>{displayName}</h2>
         <p className="gallery-owner">
           {new Template(EN.published.by).fill({ handle: ownerHandle })}
@@ -29,6 +31,14 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
         <p className="gallery-rating">
           {new Template(EN.published.rating).fill({ rating: entry.rating })}
         </p>
+        {entry.ranked ? (
+          <p className="gallery-record">
+            {new Template(EN.published.verifiedRecord).fill({
+              wins: entry.verifiedWins,
+              matches: entry.verifiedMatches,
+            })}
+          </p>
+        ) : null}
         <div className="gallery-entry-meta">
           <FirstPublished at={entry.firstPublishedAt} />
           <ForkNote forkedFrom={entry.forkedFrom} />

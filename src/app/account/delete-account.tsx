@@ -1,4 +1,4 @@
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { useFlag } from "../state/use-flag";
 import { Confirm } from "../workbench/confirm/confirm";
 import { useAccountSession } from "./account-context";

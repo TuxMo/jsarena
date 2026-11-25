@@ -10,6 +10,7 @@ const PAGES = [
     ready: ".arena-canvas canvas",
   },
   { name: "battle-workbench", path: "/battle", ready: ".arena-canvas canvas" },
+  { name: "not-found", path: "/missing-page", ready: ".not-found-message" },
 ] as const;
 
 const MOBILE_WORKBENCH_PANELS = [
@@ -40,6 +41,9 @@ const GALLERY_ENTRY = {
   firstPublishedAt: Date.UTC(2026, 9, 31),
   revision: 3,
   rating: 1634,
+  ranked: true,
+  verifiedMatches: 18,
+  verifiedWins: 12,
   forkedFrom: null,
 };
 
@@ -93,7 +97,7 @@ test("gallery matches its approved composition", async ({ page }) => {
     id: `visual-bot-${index}`,
     displayName: `${GALLERY_ENTRY.displayName} ${index + 1}`,
   }));
-  await page.route("**/api/gallery", (route) =>
+  await page.route("**/api/gallery?**", (route) =>
     route.fulfill({ json: { items: entries, nextCursor: null } }),
   );
   await page.goto("/gallery");

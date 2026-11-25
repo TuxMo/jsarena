@@ -1,5 +1,5 @@
 import { MotionPreferences } from "../../core/storage/settings";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { useMotion } from "../motion/use-motion";
 import { SelectedPreference } from "./selected-preference";
 

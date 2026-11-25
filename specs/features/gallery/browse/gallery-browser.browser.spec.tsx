@@ -26,13 +26,32 @@ async function open(recording: Recording) {
 }
 
 const signedOut = new Anonymous();
+const DEFAULT_PATH = "/api/gallery?search=&silhouette=all&ranking=all&sort=newest";
 
 describe("GalleryBrowser", () => {
   it("lists published monsters without a session", async () => {
     const recording = recordingClient(() => pageOf([entryOf()]), signedOut);
     await open(recording);
     await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
-    expect(recording.requests).toEqual([{ path: "/api/gallery", method: "GET", body: undefined }]);
+    expect(recording.requests[0]?.path).toContain("/api/gallery?search=");
+  });
+
+  it("reloads from the first page when discovery controls change", async () => {
+    const recording = recordingClient(() => pageOf([entryOf()]));
+    await open(recording);
+    await userEvent.fill(page.getByRole("searchbox", { name: "Search monsters" }), "crypt");
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Silhouette" }), "ghost");
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Competitive status" }),
+      "unranked",
+    );
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Sort by" }), "rating");
+    const path = recording.requests.at(-1)?.path ?? "";
+    expect(path).toContain("search=crypt");
+    expect(path).toContain("silhouette=ghost");
+    expect(path).toContain("ranking=unranked");
+    expect(path).toContain("sort=rating");
+    expect(path).not.toContain("cursor=");
   });
 
   it("shows the owner's handle and the first-published date on each entry", async () => {
@@ -43,8 +62,17 @@ describe("GalleryBrowser", () => {
 
   it("labels the truthful unverified competitive state and current rating", async () => {
     await open(recordingClient(() => pageOf([entryOf()])));
-    await expect.element(page.getByText("Unranked")).toBeVisible();
+    const list = page.getByRole("list", { name: "Published monsters" });
+    await expect.element(list.getByText("Unranked")).toBeVisible();
     await expect.element(page.getByText("Rating 1234")).toBeVisible();
+  });
+
+  it("shows verified competitive facts for a ranked current revision", async () => {
+    const ranked = entryOf({ ranked: true, verifiedWins: 7, verifiedMatches: 12 });
+    await open(recordingClient(() => pageOf([ranked])));
+    const list = page.getByRole("list", { name: "Published monsters" });
+    await expect.element(list.getByText("Ranked")).toBeVisible();
+    await expect.element(page.getByText("7 verified wins · 12 verified matches")).toBeVisible();
   });
 
   it("shows the owner's description when one was provided", async () => {
@@ -96,6 +124,14 @@ describe("GalleryBrowser", () => {
     expect(page.getByRole("button", { name: "Try again" }).elements()).toHaveLength(0);
   });
 
+  it("distinguishes no matching results from an empty gallery", async () => {
+    await open(recordingClient(() => pageOf([])));
+    await userEvent.fill(page.getByRole("searchbox", { name: "Search monsters" }), "nowhere");
+    await expect
+      .element(page.getByText("No published monsters match these controls."))
+      .toBeVisible();
+  });
+
   it("explains the failure and offers a retry that loads the list", async () => {
     let healthy = false;
     const recording = recordingClient(() =>
@@ -120,7 +156,7 @@ describe("GalleryBrowser", () => {
 
   it("asks for the next page with its cursor when asked to show more", async () => {
     const recording = recordingClient((path) =>
-      path === "/api/gallery"
+      path === DEFAULT_PATH
         ? pageOf([entryOf({ id: "a", displayName: "First" })], "c1")
         : pageOf([entryOf({ id: "b", displayName: "Second" })]),
     );
@@ -128,15 +164,15 @@ describe("GalleryBrowser", () => {
     await userEvent.click(page.getByRole("button", { name: "Show more monsters" }));
     await expect.element(page.getByRole("heading", { name: "Second" })).toBeVisible();
     expect(recording.requests.map((request) => request.path)).toEqual([
-      "/api/gallery",
-      "/api/gallery?cursor=c1",
+      DEFAULT_PATH,
+      `${DEFAULT_PATH}&cursor=c1`,
     ]);
   });
 
   it("keeps earlier pages visible when a later page fails, then retries that page", async () => {
     let healthy = false;
     const recording = recordingClient((path) => {
-      if (path === "/api/gallery") {
+      if (path === DEFAULT_PATH) {
         return pageOf([entryOf({ displayName: "First" })], "c1");
       }
       return healthy
@@ -150,7 +186,7 @@ describe("GalleryBrowser", () => {
     healthy = true;
     await userEvent.click(page.getByRole("button", { name: "Try again" }));
     await expect.element(page.getByRole("heading", { name: "Second" })).toBeVisible();
-    expect(recording.requests.at(-1)?.path).toBe("/api/gallery?cursor=c1");
+    expect(recording.requests.at(-1)?.path).toBe(`${DEFAULT_PATH}&cursor=c1`);
   });
 
   it("ignores a late answer to a request made for an earlier client", async () => {

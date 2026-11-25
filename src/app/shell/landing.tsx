@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { PageHeading } from "../../core/ui/page-header";
 import { AppRoute } from "../routes/app-route";
 

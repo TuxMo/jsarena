@@ -1,6 +1,6 @@
 import { Suspense, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router";
-import EN from "../../core/ui/locale/en.json";
+import EN from "../../core/ui/locale/frame.en.json";
 import { AppRoute } from "../routes/app-route";
 import { LazyView } from "../routes/lazy-view";
 import { useServices } from "../services/services";

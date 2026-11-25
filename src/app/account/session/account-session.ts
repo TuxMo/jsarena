@@ -1,4 +1,4 @@
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import { SessionExit } from "./exit";
 import type { AccountGateway } from "./gateway";
 import { HandleChange, type HandleResult } from "./handle-change";

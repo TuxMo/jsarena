@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import EN from "./locale/en.json";
+import EN from "./locale/frame.en.json";
 import { Template } from "./text/template";
 
 export type PageHeaderProps = { readonly title: string; readonly concept: string };

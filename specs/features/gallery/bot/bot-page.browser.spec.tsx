@@ -56,6 +56,23 @@ describe("BotPage", () => {
     await expect
       .element(page.getByRole("textbox", { name: "Public source" }))
       .toHaveValue(botOf().source);
+    await expect
+      .element(page.getByText("No verified matches are available for this monster yet."))
+      .toBeVisible();
+  });
+
+  it("shows verified competitive facts for a ranked current revision", async () => {
+    const ranked = botOf({ ranked: true, verifiedWins: 7, verifiedMatches: 12 });
+    await open(recordingClient(() => jsonReply(ranked)));
+    await expect.element(page.getByText("Ranked")).toBeVisible();
+    await expect.element(page.getByText("7 verified wins · 12 verified matches")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "12 verified matches are reflected in this monster's rating. Individual replays are not available here yet.",
+        ),
+      )
+      .toBeVisible();
   });
 
   it("explains when source is withheld", async () => {

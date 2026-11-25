@@ -1,6 +1,6 @@
 import type { AccountId } from "../../../core/identity/account-id";
 import type { AccountFlag } from "../../../core/storage/sync/account-flag";
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 import { Notice } from "./notice";
 import { type AccountState, Anonymous, SignedIn } from "./state";
 import type { AccountSnapshot, AccountView } from "./view";

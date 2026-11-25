@@ -1,4 +1,4 @@
-import EN from "../../../core/ui/locale/en.json";
+import EN from "../../../core/ui/locale/frame.en.json";
 
 export type HandleViews<Result> = {
   readonly checking: () => Result;

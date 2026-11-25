@@ -91,6 +91,8 @@ export type SeedItem = {
   readonly displayName?: string;
   readonly hash?: string;
   readonly source?: string;
+  readonly description?: string;
+  readonly silhouette?: "blob" | "goblin" | "ghost";
   readonly createdAt?: number;
   readonly rating?: number;
   readonly visibility?: string;
@@ -105,14 +107,19 @@ let matchSeed = 10_000;
 export async function seedItem(item: SeedItem) {
   const hash = item.hash ?? `hash-${item.id}`;
   const displayName = item.displayName ?? `Bot ${item.id}`;
+  const appearance = {
+    ...APPEARANCE,
+    recipe: { ...APPEARANCE.recipe, silhouette: item.silhouette ?? APPEARANCE.recipe.silhouette },
+  };
   await env.DB.batch([
     run(
-      `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, NULL, 1, ?, ?)`,
+      `INSERT INTO published_item (id, ownerId, displayName, displayNameKey, description, appearanceJson, visibility, lifecycle, moderation, moderationReason, currentRevision, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 1, ?, ?)`,
       item.id,
       item.ownerId,
       displayName,
       displayName.trim().toLowerCase(),
-      JSON.stringify(APPEARANCE),
+      item.description ?? "",
+      JSON.stringify(appearance),
       item.visibility ?? "public",
       item.lifecycle ?? "active",
       item.moderation ?? "visible",

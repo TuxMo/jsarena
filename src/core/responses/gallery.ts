@@ -30,6 +30,9 @@ class EntryFields {
       firstPublishedAt: whole,
       revision: whole,
       rating: whole,
+      ranked: new OneOfShape(new LiteralShape(true), new LiteralShape(false)),
+      verifiedMatches: whole,
+      verifiedWins: whole,
       forkedFrom: new NullableShape(this.fork()),
     };
   }

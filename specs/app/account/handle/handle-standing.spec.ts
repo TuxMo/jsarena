@@ -4,7 +4,7 @@ import {
   UnclaimedHandle,
   UnknownHandle,
 } from "@src/app/account/handle/handle-standing";
-import EN from "@src/core/ui/locale/en.json";
+import EN from "@src/core/ui/locale/frame.en.json";
 import { describe, expect, it } from "vitest";
 
 const VIEWS: HandleViews<string> = {

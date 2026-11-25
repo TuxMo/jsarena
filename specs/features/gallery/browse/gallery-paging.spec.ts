@@ -13,6 +13,8 @@ describe("GalleryPaging", () => {
   });
 
   it("asks for the first page when there is no cursor", () => {
-    expect(GalleryPaging.API.endpointAt(undefined).terms.path).toBe("/api/gallery");
+    expect(GalleryPaging.API.endpointAt(undefined).terms.path).toBe(
+      "/api/gallery?search=&silhouette=all&ranking=all&sort=newest",
+    );
   });
 });
