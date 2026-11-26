@@ -4,13 +4,19 @@
 
 This ledger records implemented UX slices, their verification evidence, and the next dependency. It reports progress against `pixel-parity-plan.md`; it does not replace or weaken that guide's acceptance criteria.
 
-## Active checkpoint — Phase 0 evidence recovery
+## Completed checkpoint — Phase 0 evidence recovery
 
 - Implemented: immutable checksum verification for all 28 concept references; exact-dimension full-viewport capture for the nine required page families at desktop, tablet, and mobile; untracked actual, side-by-side, 50% overlay, pixel-difference, and structured JSON evidence below `artifacts/parity/`; and separate `pnpm parity:report` and `pnpm parity` commands.
 - Enforcement result: all 27 required page/viewport comparisons are present and all 27 truthfully report `mismatch`. The enforcement command exits non-zero and cannot update a reference or regression baseline.
 - Regression correction: the ordinary visual suite now captures the complete viewport rather than `main`. The red proof showed the previous desktop Landing baseline was 1584×921 inside a 1672×941 viewport, tablet omitted 32 vertical pixels, and mobile captured a 390×1066 element rather than the 390×844 viewport. All 34 applicable regression baselines were regenerated under the corrected contract and pass unchanged.
-- Verification so far: 14 focused unit behaviors pass; the canonical gate passes 4,592 tests with 100% statements, branches, functions, and lines; all 34 applicable full-viewport visual regressions pass unchanged; the immutable-reference report produced complete evidence for every required canonical comparison.
-- Phase 0 remains active: signed-in, handle-present, handle-missing, sync-state, storage-disabled, ultra-wide, long-content, maximum-count, and empty-data evidence still needs to be added. Phase 1 must not begin until those fixtures and the remaining Phase 0 exit criteria are satisfied.
+- Additional fixtures: deterministic evidence now covers signed out, signed in with and without a handle, idle, Synced, Syncing, Offline, Sync failed, storage disabled, 1920×1080, 2560×1440, empty Gallery, 48-character display names, 280-character descriptions, and a 30-card result page. The real sign-in, import-choice, editor-save, sync, and storage-failure flows produce these states.
+- Detected shell defect: signed-out and storage-disabled headers remain 68px high with no horizontal overflow. Every signed-in, handle, and sync fixture expands the header to 94.1875px at 1672, 1920, and 2560 pixels. `pnpm parity` names every affected fixture as a mismatch.
+- Approval safety: a byte-exact comparison remains `pending-owner-review` and enforcement rejects it as `Unapproved` until the report records explicit owner approval. Neither reporting nor enforcement can update a reference or regression baseline.
+- Verification: 19 focused unit behaviors pass; the canonical gate at checkpoint start passed 4,592 tests with 100% statements, branches, functions, and lines; all 34 applicable full-viewport visual regressions pass unchanged; and the complete Phase 0 report passes all 43 canonical and stress captures. `pnpm parity` truthfully remains red on the 27 design comparisons and the signed-in shell geometry failures.
+
+## Active checkpoint — Phase 1 measured design system
+
+- Next work: measure the immutable references into `system-spec.md`, implement the deterministic primitive state sheet, identify and self-host the required licensed fonts, and encode one semantic token source without changing page compositions prematurely.
 
 ## Completed checkpoints
 

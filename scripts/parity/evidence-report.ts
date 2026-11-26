@@ -31,6 +31,7 @@ export interface Evidence {
   readonly colorDifference: string;
   readonly pixels: PixelResult;
   readonly captureTimeSource: string;
+  readonly approval: string;
 }
 
 export class EvidenceReport {

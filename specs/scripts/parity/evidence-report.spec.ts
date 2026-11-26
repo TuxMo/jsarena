@@ -24,6 +24,7 @@ const EVIDENCE = {
   colorDifference: "absolute-srgb-channel",
   pixels: { pixels: 10, differentPixels: 4, maximumChannelDelta: 20 },
   captureTimeSource: "playwright-test",
+  approval: "pending-owner-review",
 };
 
 afterEach(() => {

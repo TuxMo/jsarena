@@ -2,13 +2,15 @@ import { join } from "node:path";
 import { EvidenceFiles } from "./evidence-files.ts";
 
 export class EvidenceRequirement {
-  private readonly identity: string;
+  private readonly evidenceLabel: string;
   constructor(identity: string) {
-    this.identity = identity;
+    const [reference = ""] = identity.split(":");
+    const [viewport = "", page = ""] = reference.split("/");
+    this.evidenceLabel = `${page}/${viewport}/signed-out`;
   }
 
   required(): boolean {
-    return !this.identity.includes("monster-lab-concept");
+    return !this.evidenceLabel.includes("monster-lab-concept");
   }
 
   violations(root: string): readonly string[] {
@@ -29,22 +31,21 @@ export class EvidenceRequirement {
     if (!files.matches()) {
       return [`Mismatch: ${this.label()}`];
     }
+    return this.approvalViolations(files);
+  }
+
+  private approvalViolations(files: EvidenceFiles): readonly string[] {
+    if (!files.approved()) {
+      return [`Unapproved: ${this.label()}`];
+    }
     return [];
   }
 
   private folder(root: string): string {
-    const [viewport, page] = this.parts();
-    return join(root, "artifacts/parity", page, viewport, "signed-out");
+    return join(root, "artifacts/parity", this.evidenceLabel);
   }
 
   private label(): string {
-    const [viewport, page] = this.parts();
-    return `${page}/${viewport}/signed-out`;
-  }
-
-  private parts(): readonly [string, string] {
-    const [reference = ""] = this.identity.split(":");
-    const [viewport = "", page = ""] = reference.split("/");
-    return [viewport, page];
+    return this.evidenceLabel;
   }
 }

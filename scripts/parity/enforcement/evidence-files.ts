@@ -13,8 +13,15 @@ export class EvidenceFiles {
   }
 
   matches(): boolean {
+    return this.report().status === "match";
+  }
+
+  approved(): boolean {
+    return this.report().approval === "owner-approved";
+  }
+
+  private report(): { readonly status?: string; readonly approval?: string } {
     const text = readFileSync(join(this.folder, "report.json"), "utf8");
-    const report = JSON.parse(text) as { readonly status?: string };
-    return report.status === "match";
+    return JSON.parse(text) as { readonly status?: string; readonly approval?: string };
   }
 }

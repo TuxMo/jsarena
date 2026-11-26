@@ -107,6 +107,7 @@ for (const pageCase of PAGES) {
         colorDifference: "absolute-srgb-channel",
         pixels,
         captureTimeSource: "playwright-test",
+        approval: "pending-owner-review",
       }).write(folder);
       await page.close();
     });
