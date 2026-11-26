@@ -141,14 +141,14 @@ mobile, and occupy no more than three lines at tablet.
 ## Arena projection
 
 The canonical 480×480 renderer projects the deterministic square simulation grid onto one
-three-quarter-perspective plane. The rear edge runs from `(96, 78)` to `(384, 78)` and the front
-edge from `(32, 416)` to `(448, 416)`. Columns interpolate between the left and right edges; rows
+three-quarter-perspective plane. The rear edge runs from `(96, 112)` to `(384, 112)` and the front
+edge from `(32, 448)` to `(448, 448)`. Columns interpolate between the left and right edges; rows
 interpolate from the rear horizon to the foreground. This mapping owns cells, highlights, actor
 centers, movement endpoints, and scene-bound effects.
 
 Actor scale is `0.8 + normalizedRowDepth × 0.35`, rounded to two decimals. Actor display depth is
 `10 + row`, so foreground actors render above rear actors. Walls rise 12 renderer pixels with a
-separate illuminated top face and darker front face. The foreground masonry begins at y=416 and
+separate illuminated top face and darker front face. The foreground masonry begins at y=448 and
 renders at depth 100, allowing it to occlude the lower edge of foreground characters. The exit is
 an upright stone portal with cyan internal light and floor spill; traps retain a non-color spike
 silhouette. The projection values remain fixed across responsive layouts; CSS scales and crops the

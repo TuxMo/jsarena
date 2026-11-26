@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import EN from "../../core/ui/locale/en.json";
 import { PageHeading } from "../../core/ui/page-header";
+import { MediaQuery } from "../shell/media/media-query";
+import { useMediaQuery } from "../shell/media/use-media-query";
 
 export type GoalBarProps = {
   readonly title: string;
@@ -21,7 +23,20 @@ export function GoalBar({ title, goal, detail, leading, trailing }: GoalBarProps
         </div>
         {trailing}
       </div>
-      {detail && <p className="goal-detail">{detail}</p>}
+      {detail && <GoalDetail detail={detail} />}
     </section>
+  );
+}
+
+export function GoalDetail({ detail }: { readonly detail: string }) {
+  const phone = useMediaQuery(MediaQuery.PHONE);
+  if (!phone) {
+    return <p className="goal-detail">{detail}</p>;
+  }
+  return (
+    <details className="goal-detail goal-disclosure">
+      <summary>{EN.learn.briefing}</summary>
+      <p>{detail}</p>
+    </details>
   );
 }

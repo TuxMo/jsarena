@@ -16,8 +16,8 @@ export class ProjectedCell {
     const fraction = pixels / this.width();
     return new ProjectedCell(this.insetCorners(fraction));
   }
-  fill(graphics: Graphics, color: number): void {
-    graphics.fillStyle(color);
+  fill(graphics: Graphics, color: number, alpha = 1): void {
+    graphics.fillStyle(color, alpha);
     graphics.fillPoints(this.vectors(), true);
   }
   outline(graphics: Graphics): void {

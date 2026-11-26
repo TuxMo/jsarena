@@ -212,3 +212,13 @@ test("a phone switches explicitly between arena, code and details", async ({ pag
   await page.getByRole("tab", { name: "Details" }).click();
   await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
 });
+
+test("a phone keeps the compact goal and primary run action in its opening view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/js/wandering-skeleton");
+  const goal = await page.getByRole("region", { name: "Goal" }).boundingBox();
+  expect(goal?.height).toBeLessThanOrEqual(170);
+  await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
+});

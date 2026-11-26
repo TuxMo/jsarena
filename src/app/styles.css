@@ -702,7 +702,7 @@ main:focus {
   border: 1px solid var(--edge);
   background:
     linear-gradient(rgb(10 13 27 / 28%), rgb(10 13 27 / 68%)),
-    url("../assets/atmosphere/colosseum.jpg") center / cover;
+    url("../assets/atmosphere/arena-chamber.avif") center / 160% 160%;
   box-shadow:
     inset 0 0 3rem rgb(0 0 0 / 65%),
     0 0 0 1px rgb(117 242 238 / 20%);

@@ -125,6 +125,7 @@ When working in any file or module, identify violations of standards (naming, si
 docs/                      # Build spec, rules, standards, decisions, guides
 docs/design/               # Launch UX plan, repeatable art direction, approval manifest, and checked-in visual references
 docs/standards/            # Engineering standards (core.md, nodejs.md)
+docs/design/assets/        # Production bitmap manifest: prompts, dimensions, optimization, checksums, route ownership
 src/core/                  # Engine, sandbox, replay, appearance, renderer, challenges, opponents, storage, ui
 src/core/contracts/        # Serializable types shared by every layer: actions, decisions, events, state, view, strategy, turn
 src/core/random/           # Seeded deterministic random generator

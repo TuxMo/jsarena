@@ -5,8 +5,8 @@ export type CanvasSize = { readonly width: number; readonly height: number };
 class ProjectedPlane {
   private static readonly BORDER = 96;
   private static readonly MAX_CELL_SIZE = 96;
-  private static readonly REAR = { left: 96, right: 384, y: 78 };
-  private static readonly FRONT = { left: 32, right: 448, y: 416 };
+  private static readonly REAR = { left: 96, right: 384, y: 112 };
+  private static readonly FRONT = { left: 32, right: 448, y: 448 };
   constructor(
     private readonly board: BoardSize,
     private readonly canvas: CanvasSize,

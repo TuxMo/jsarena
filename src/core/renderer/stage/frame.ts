@@ -29,7 +29,7 @@ export class ArenaFrame {
       { x: 480, y: 480 },
       { x: 0, y: 480 },
     ]);
-    face.fill(graphics, 0x171020);
+    face.fill(graphics, 0x171020, 0.28);
   }
   private foreground(): Phaser.GameObjects.Graphics {
     const graphics = this.graphics();

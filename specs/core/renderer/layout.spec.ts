@@ -15,7 +15,7 @@ describe("BoardGeometry.of", () => {
     expect(geometryOf(8, 8)).toEqual({
       cellSize: 48,
       originX: 96,
-      originY: 78,
+      originY: 112,
     });
   });
   it("leaves room for labels above and foreground masonry below the plane", () => {
@@ -30,21 +30,21 @@ describe("BoardGeometry.of", () => {
     expect(geometryOf(3, 3)).toEqual({
       cellSize: 96,
       originX: 96,
-      originY: 78,
+      originY: 112,
     });
   });
   it("uses the tighter dimension for wide boards", () => {
     expect(geometryOf(6, 5)).toEqual({
       cellSize: 64,
       originX: 96,
-      originY: 78,
+      originY: 112,
     });
   });
 });
 describe("BoardGeometry.cellCenter", () => {
   it("projects rear cells toward the horizon", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
-    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 182, y: 141 });
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 182, y: 175 });
   });
   it("widens cells toward the foreground", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);

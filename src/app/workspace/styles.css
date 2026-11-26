@@ -406,3 +406,56 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 48rem) {
+  .workspace .goal-bar {
+    gap: 0.25rem;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .workspace .goal-row {
+    display: grid;
+    grid-template-areas:
+      "title title"
+      "leading trailing";
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .workspace .goal-text {
+    grid-area: title;
+  }
+
+  .workspace .goal-text h1 {
+    display: block;
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  .workspace .goal-row > button {
+    grid-area: leading;
+  }
+
+  .workspace .lesson-stepper,
+  .workspace .opponent-button {
+    grid-area: trailing;
+  }
+
+  .workspace .lesson-stepper {
+    justify-content: end;
+  }
+
+  .workspace .goal-disclosure {
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+
+  .workspace .goal-disclosure summary {
+    color: var(--ecto);
+    cursor: pointer;
+  }
+
+  .workspace .goal-disclosure p {
+    margin: 0.45rem 0 0;
+  }
+}

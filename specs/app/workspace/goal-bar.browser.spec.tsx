@@ -3,7 +3,10 @@ import { GoalBar } from "@src/app/workspace/goal-bar";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
-afterEach(unmountAll);
+afterEach(async () => {
+  await unmountAll();
+  await page.viewport(1280, 900);
+});
 
 describe("GoalBar", () => {
   it("names the page and states its goal", async () => {
@@ -21,6 +24,14 @@ describe("GoalBar", () => {
 
   it("shows the briefing under the goal when there is one", async () => {
     await render(<GoalBar title="Title" goal="Goal" detail="Read this first." />);
+    await expect.element(page.getByText("Read this first.")).toBeVisible();
+  });
+
+  it("keeps a phone briefing available behind disclosure", async () => {
+    await page.viewport(390, 844);
+    await render(<GoalBar title="Title" goal="Goal" detail="Read this first." />);
+    await expect.element(page.getByText("Read this first.")).not.toBeVisible();
+    await page.getByText("Briefing", { exact: true }).click();
     await expect.element(page.getByText("Read this first.")).toBeVisible();
   });
 
