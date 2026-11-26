@@ -25,7 +25,7 @@ Direction approval record:
 
 ## Desktop concept references
 
-All current images are 1672 by 941 pixels and were generated through the built-in image-generation tool on 2026-11-21 or 2026-11-22. They are concept references, not production assets and not browser screenshot baselines.
+The desktop images were generated through the built-in image-generation tool on 2026-11-21 or 2026-11-22. Landing, Learn tracks, both workbenches, Published Gallery, Leaderboard, Bot detail, and the historical Monster Lab concept are 1672×941. Track detail is 1602×982, and the authoritative Monster Lab reference is 1602×981. They are concept references, not production assets or browser regression baselines.
 
 | Page family | File | SHA-256 | Status | Important limitation |
 |---|---|---|---|---|
@@ -65,32 +65,16 @@ These references were generated from the approved desktop direction and normaliz
 | Bot detail | 1024×768 tablet | `references/tablet/bot-detail.png` | `c6a1d5704ced666902c6c227ab55ac5173176572764040892421ede4f2abe038` | direction-approved | Owner authorized remaining design direction on 2026-11-22. Example identity and source are illustrative; verified history remains empty. |
 | Bot detail | 390×844 mobile | `references/mobile/bot-detail.png` | `7f93d3a851d7fc492a90279fe9c0288eab491767cc2c57b0260001c28dccd375` | direction-approved | Owner authorized remaining design direction on 2026-11-22. Example identity and source are illustrative; verified history remains empty. |
 
-## Historical reference gaps
+## Required state-reference gaps
 
-The following concept sheets were not separately generated before the owner authorized direct implementation. They are no longer implementation blockers; their real browser states are covered by the visual and journey suites described in `progress.md`:
+The owner authorized implementation without pausing for additional concept generation, but the parity evidence still requires approved actual-browser state sheets for these areas before final completion:
 
 - Desktop not found.
 - Desktop shared account/preferences/dialog state sheets.
 - Desktop loading/empty/failure/moderation/validation state sheets.
 - Additional tablet and mobile shared-state sheets.
-- Clean environmental plates without embedded UI or gameplay state.
-- The procedural monster contact sheet is implemented directly by the real version-2 generator in Monster Lab.
-
-## Provisional browser baselines
-
-These deterministic installed-Chrome captures protect the implemented composition from accidental drift. They remain `pending-owner-review`; they are not `browser-baseline-approved` until the owner reviews the working application.
-
-| Page family | Viewport | File | SHA-256 | Status |
-|---|---:|---|---|---|
-| Landing | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/landing.png` | `d9f31818a76466e69dee7191a6f86606b038a873a56ce802a50f6c2f5184fcda` | pending-owner-review |
-| Learn tracks | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/tracks.png` | `b9ce2a0598c90b996c46cdab6e4a5fefa99b6c2bf25ea04fdf026b635bd60c7d` | pending-owner-review |
-| Track detail | 1672×941 | `../../specs/visual/baselines/desktop/application.visual.spec.ts/track-detail.png` | `7367baa1ca7357c227bd33260ad6a4f9c508b2f6ee8ac5c2eba74180d0a55ff9` | pending-owner-review |
-| Landing | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/landing.png` | `5449176a45a2885f9f862a344063cba379ca4fe4077abdf48528ea89d282c3bf` | pending-owner-review |
-| Learn tracks | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/tracks.png` | `c3c82cc3b2dc9430e0eab2376386de4a5064282ee2429235ec0102aeed5ded96` | pending-owner-review |
-| Track detail | 1024×768 | `../../specs/visual/baselines/tablet/application.visual.spec.ts/track-detail.png` | `a6ade4a8cb9a6323d7e7de5d3286ff4a5ec039e6712f2590d435f9c66ca81c61` | pending-owner-review |
-| Landing | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/landing.png` | `aa35e774426cc9b30becdb77fe4858df37465a6da379ae2395d0020b1fea19d4` | pending-owner-review |
-| Learn tracks | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/tracks.png` | `1238d4db2497aca036c0301089075fbfb67e7648a15ce7bb33577f10fe022704` | pending-owner-review |
-| Track detail | 390×844 | `../../specs/visual/baselines/mobile/application.visual.spec.ts/track-detail.png` | `887a4146859d6f1729a2ff37428347befa3ab14344d95f2e9203acbf3d0db46a` | pending-owner-review |
+- Clean environmental layers without embedded UI or gameplay state.
+- Generator contact sheets at identity, catalogue, podium, workbench, and minimum gameplay sizes.
 
 ## Reference approval record template
 
@@ -115,7 +99,7 @@ Supersedes:
 
 ## Baseline rule
 
-Concept references remain in this manifest after browser baselines are approved. Browser baselines receive their own entries with `browser-baseline-approved` status and must identify the concept checksum they implement.
+Concept references remain in this manifest after browser baselines are approved. Only owner-approved actual-browser captures receive `browser-baseline-approved` entries, and each entry must identify the concept checksum it implements. Current regression captures are deliberately absent because owner review established that they do not have parity.
 
 Changing a file changes its identity. Recompute the checksum, add a new record, and obtain approval. Never overwrite a reference and leave its old approval record intact.
 
