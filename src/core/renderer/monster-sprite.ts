@@ -24,6 +24,7 @@ export class MonsterSprite {
   update(actor: PresentedActor, geometry: BoardGeometry, motion: Motion): void {
     const target = geometry.cellCenter(actor.position);
     this.#details.show(actor, geometry.cellSize() * MonsterSprite.GAZE_SHIFT);
-    this.#motion.move(actor, { target, motion });
+    const scale = geometry.actorScale(actor.position);
+    this.#motion.move(actor, { target, scale, depth: geometry.actorDepth(actor.position), motion });
   }
 }

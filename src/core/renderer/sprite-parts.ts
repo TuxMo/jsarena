@@ -33,6 +33,7 @@ export class LabelStyle {
   }
 }
 export class SpriteParts {
+  private static readonly SHADOW = 0x05030a;
   private static readonly LAYER_SCALE = 0.88;
   private static readonly MARKER_LINE = 3;
   private static readonly MARKER_RADIUS = 0.34;
@@ -44,6 +45,7 @@ export class SpriteParts {
   roleMarker(role: CombatantRoleName): Phaser.GameObjects.Graphics {
     const { add } = this.scene;
     const marker = add.graphics();
+    this.shadow(marker);
     this.outline(marker, role);
     return marker;
   }
@@ -59,5 +61,9 @@ export class SpriteParts {
     const look = RoleLooks.ALL.find(role);
     marker.lineStyle(SpriteParts.MARKER_LINE, look.color);
     look.draw(marker, this.size * SpriteParts.MARKER_RADIUS, this.size * SpriteParts.MARKER_Y);
+  }
+  private shadow(marker: Phaser.GameObjects.Graphics): void {
+    marker.fillStyle(SpriteParts.SHADOW, 0.62);
+    marker.fillEllipse(0, this.size * 0.3, this.size * 0.72, this.size * 0.2);
   }
 }

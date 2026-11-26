@@ -128,6 +128,8 @@ docs/standards/            # Engineering standards (core.md, nodejs.md)
 src/core/                  # Engine, sandbox, replay, appearance, renderer, challenges, opponents, storage, ui
 src/core/contracts/        # Serializable types shared by every layer: actions, decisions, events, state, view, strategy, turn
 src/core/random/           # Seeded deterministic random generator
+src/core/renderer/projection/ # ProjectedCell and the shared three-quarter-perspective arena geometry
+src/core/renderer/stage/   # Arena stage composition, appearance loading, scene layers, foreground frame
 src/core/vocabulary/       # VocabularyTerm (a named term that equals only its own kind) and Vocabulary (the terms of one concept: names, termNamed); every named vocabulary extends them
 src/core/guest/            # GuestProgram: joins shared helper text into a guest program
 src/core/**/guest/         # Guest program text (`*.js`) imported with `?raw` and run only in the sandbox; the standards checker and Biome skip every `guest` folder

@@ -14,6 +14,7 @@ afterEach(() => {
 });
 
 const ROLE_COLORS = { player: 0x7cf5ff, opponent: 0xff7ab8, dummy: 0xb9b2cf } as const;
+const CONTACT_SHADOW = 0x05030a;
 function commands(marker: Phaser.GameObjects.Graphics): unknown[] {
   return (marker as unknown as { commandBuffer: unknown[] }).commandBuffer;
 }
@@ -32,6 +33,12 @@ describe("SpriteParts.roleMarker", () => {
       JSON.stringify(commands(new SpriteParts(spec.scene, 100).roleMarker(role))),
     );
     expect(new Set(shapes).size).toBe(3);
+  });
+
+  it("grounds every role marker with a contact shadow", () => {
+    expect(commands(new SpriteParts(spec.scene, 100).roleMarker("player"))).toContain(
+      CONTACT_SHADOW,
+    );
   });
 });
 

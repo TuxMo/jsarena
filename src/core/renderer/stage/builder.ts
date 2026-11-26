@@ -1,5 +1,4 @@
 import type Phaser from "phaser";
-import { AppearanceGenerator } from "../../appearance/generator";
 import type { BoardLayout } from "../../contracts/state";
 import { Board } from "../../engine/space/board";
 import type { Combatant } from "../../replay/record";
@@ -7,7 +6,8 @@ import type { ArenaScene } from "../arena-scene";
 import { BoardPainter } from "../board-painter";
 import { BoardGeometry } from "../layout";
 import { MonsterSprite } from "../monster-sprite";
-import { AppearanceTextures } from "../textures";
+import { StageAppearance } from "./appearance";
+import { ArenaFrame } from "./frame";
 import { ArenaDrawing, ArenaSprites, StagedArena } from "./staged";
 export type Stage = { readonly board: BoardLayout; readonly combatants: readonly Combatant[] };
 export class StageBuilder {
@@ -17,15 +17,24 @@ export class StageBuilder {
   ) {}
   layers(): Map<string, string> {
     const { combatants } = this.stage;
-    const appearances = combatants.map((combatant) => this.appearanceOf(combatant));
-    return new Map(appearances.flatMap((look) => [...new AppearanceTextures(look).layers()]));
+    const layers = combatants.flatMap((combatant) => [...new StageAppearance(combatant).layers()]);
+    return new Map(layers);
   }
   build(textureKeys: ReadonlySet<string>): StagedArena {
     const geometry = this.geometry();
-    new BoardPainter(this.graphics(), geometry).paintBoard(this.stage.board);
-    const highlights = new BoardPainter(this.graphics(), geometry);
-    const drawing = new ArenaDrawing(highlights, this.sprites(geometry));
+    const drawing = this.drawing(geometry);
     return new StagedArena(drawing, textureKeys);
+  }
+  private drawing(geometry: BoardGeometry): ArenaDrawing {
+    this.background(geometry);
+    const highlights = new BoardPainter(this.graphics(), geometry);
+    const sprites = this.sprites(geometry);
+    new ArenaFrame(this.scene, geometry).paintForeground();
+    return new ArenaDrawing(highlights, sprites);
+  }
+  private background(geometry: BoardGeometry): void {
+    new ArenaFrame(this.scene, geometry).paintRear();
+    new BoardPainter(this.graphics(), geometry).paintBoard(this.stage.board);
   }
   private graphics(): Phaser.GameObjects.Graphics {
     const { add } = this.scene;
@@ -34,10 +43,8 @@ export class StageBuilder {
   private geometry(): BoardGeometry {
     const cells = new Board(this.stage.board);
     const side = this.scene.size();
-    return BoardGeometry.of(
-      { columns: cells.width(), rows: cells.height() },
-      { width: side, height: side },
-    );
+    const board = { columns: cells.width(), rows: cells.height() };
+    return BoardGeometry.of(board, { width: side, height: side });
   }
   private sprites(geometry: BoardGeometry): ArenaSprites {
     const { combatants } = this.stage;
@@ -48,10 +55,7 @@ export class StageBuilder {
   }
   private spriteOf(combatant: Combatant, geometry: BoardGeometry): MonsterSprite {
     const { role, actorId } = combatant;
-    const appearance = this.appearanceOf(combatant);
+    const appearance = new StageAppearance(combatant).appearance();
     return new MonsterSprite(this.scene, { role, label: actorId, appearance }, geometry);
-  }
-  private appearanceOf(combatant: Combatant) {
-    return AppearanceGenerator.CURRENT.generate(combatant.appearance);
   }
 }

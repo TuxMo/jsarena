@@ -11,39 +11,59 @@ function geometryOf(columns: number, rows: number) {
   };
 }
 describe("BoardGeometry.of", () => {
-  it("fits an 8 by 8 duel inside the margin with whole-pixel cells", () => {
+  it("fits an 8 by 8 duel on the projected playable plane", () => {
     expect(geometryOf(8, 8)).toEqual({
       cellSize: 48,
-      originX: 48,
-      originY: 48,
+      originX: 96,
+      originY: 78,
     });
   });
-  it("leaves room for labels above the top row and numbers beside the last column", () => {
-    const layout = geometryOf(8, 8);
-    const margin = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS).margin();
-    expect([
-      layout.originY >= margin,
-      CANVAS.width - (layout.originX + 8 * layout.cellSize) >= margin,
-    ]).toEqual([true, true]);
+  it("leaves room for labels above and foreground masonry below the plane", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    const foreground = geometry.cell({ x: 7, y: 7 }).at(1, 1);
+    expect([geometry.origin().y >= geometry.margin(), CANVAS.width - foreground.x >= 32]).toEqual([
+      true,
+      true,
+    ]);
   });
   it("caps cells for small lesson maps and centers the board", () => {
     expect(geometryOf(3, 3)).toEqual({
       cellSize: 96,
       originX: 96,
-      originY: 96,
+      originY: 78,
     });
   });
   it("uses the tighter dimension for wide boards", () => {
     expect(geometryOf(6, 5)).toEqual({
       cellSize: 64,
-      originX: 48,
-      originY: 80,
+      originX: 96,
+      originY: 78,
     });
   });
 });
 describe("BoardGeometry.cellCenter", () => {
-  it("finds the pixel center of a cell", () => {
+  it("projects rear cells toward the horizon", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
-    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 168, y: 120 });
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 182, y: 141 });
+  });
+  it("widens cells toward the foreground", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    expect([geometry.cell({ x: 0, y: 0 }).width(), geometry.cell({ x: 0, y: 7 }).width()]).toEqual([
+      36, 50,
+    ]);
+  });
+});
+describe("BoardGeometry actor perspective", () => {
+  it("scales foreground actors larger than rear actors", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    expect([geometry.actorScale({ x: 0, y: 0 }), geometry.actorScale({ x: 0, y: 7 })]).toEqual([
+      0.82, 1.13,
+    ]);
+  });
+  it("places foreground actors above rear actors in the display list", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    expect(geometry.actorDepth({ x: 0, y: 7 })).toBeGreaterThan(
+      geometry.actorDepth({ x: 0, y: 0 }),
+    );
   });
 });

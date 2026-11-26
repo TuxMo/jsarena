@@ -1,39 +1,82 @@
 import type { Coordinates } from "../contracts/state";
+import { ProjectedCell } from "./projection/projected-cell";
 export type BoardSize = { readonly columns: number; readonly rows: number };
 export type CanvasSize = { readonly width: number; readonly height: number };
+class ProjectedPlane {
+  private static readonly BORDER = 96;
+  private static readonly MAX_CELL_SIZE = 96;
+  private static readonly REAR = { left: 96, right: 384, y: 78 };
+  private static readonly FRONT = { left: 32, right: 448, y: 416 };
+  constructor(
+    private readonly board: BoardSize,
+    private readonly canvas: CanvasSize,
+  ) {}
+  cellSize(): number {
+    const { width, height } = this.canvas;
+    return Math.min(
+      Math.floor((width - ProjectedPlane.BORDER) / this.board.columns),
+      Math.floor((height - ProjectedPlane.BORDER) / this.board.rows),
+      ProjectedPlane.MAX_CELL_SIZE,
+    );
+  }
+  point(column: number, row: number): Coordinates {
+    const depth = row / this.board.rows;
+    const left = this.edge(ProjectedPlane.REAR.left, ProjectedPlane.FRONT.left, depth);
+    const right = this.edge(ProjectedPlane.REAR.right, ProjectedPlane.FRONT.right, depth);
+    return {
+      x: left + ((right - left) * column) / this.board.columns,
+      y: this.edge(ProjectedPlane.REAR.y, ProjectedPlane.FRONT.y, depth),
+    };
+  }
+  depth(row: number): number {
+    return (row + 0.5) / this.board.rows;
+  }
+  boundary(): ProjectedCell {
+    return new ProjectedCell([
+      this.point(0, 0),
+      this.point(this.board.columns, 0),
+      this.point(this.board.columns, this.board.rows),
+      this.point(0, this.board.rows),
+    ]);
+  }
+  private edge(rear: number, front: number, depth: number): number {
+    return rear + (front - rear) * depth;
+  }
+}
 export class BoardGeometry {
   private static readonly MARGIN = 48;
-  private static readonly BORDER = BoardGeometry.MARGIN * 2;
-  private static readonly MAX_CELL_SIZE = 96;
-  private constructor(
-    private readonly size: number,
-    private readonly corner: Coordinates,
-  ) {}
+  private constructor(private readonly projection: ProjectedPlane) {}
   static of(board: BoardSize, canvas: CanvasSize): BoardGeometry {
-    const columns = Math.floor((canvas.width - BoardGeometry.BORDER) / board.columns);
-    const rows = Math.floor((canvas.height - BoardGeometry.BORDER) / board.rows);
-    const size = Math.min(columns, rows, BoardGeometry.MAX_CELL_SIZE);
-    const x = Math.floor((canvas.width - size * board.columns) / 2);
-    return new BoardGeometry(size, { x, y: Math.floor((canvas.height - size * board.rows) / 2) });
+    return new BoardGeometry(new ProjectedPlane(board, canvas));
   }
   margin(): number {
     return BoardGeometry.MARGIN;
   }
   cellSize(): number {
-    return this.size;
+    return this.projection.cellSize();
   }
   origin(): Coordinates {
-    return this.corner;
-  }
-  cellOrigin(cell: Coordinates): Coordinates {
-    return {
-      x: this.corner.x + cell.x * this.size,
-      y: this.corner.y + cell.y * this.size,
-    };
+    return this.projection.point(0, 0);
   }
   cellCenter(cell: Coordinates): Coordinates {
-    const half = this.size / 2;
-    const origin = this.cellOrigin(cell);
-    return { x: origin.x + half, y: origin.y + half };
+    const center = this.projection.point(cell.x + 0.5, cell.y + 0.5);
+    return { x: Math.round(center.x), y: Math.round(center.y) };
+  }
+  cell(cell: Coordinates): ProjectedCell {
+    return new ProjectedCell([
+      this.projection.point(cell.x, cell.y),
+      this.projection.point(cell.x + 1, cell.y),
+      this.projection.point(cell.x + 1, cell.y + 1),
+      this.projection.point(cell.x, cell.y + 1),
+    ]);
+  }
+  plane(): ProjectedCell {
+    return this.projection.boundary();
+  }
+  actorScale(cell: Coordinates): number {
+    return Math.round((0.8 + this.projection.depth(cell.y) * 0.35) * 100) / 100;
+  }
+  actorDepth(cell: Coordinates): number {
+    return 10 + cell.y;
   }
 }

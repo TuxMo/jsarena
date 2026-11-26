@@ -128,14 +128,16 @@ describe("ArenaScene.stage", () => {
     await scene.stage({ board: { rows: ["...."] }, combatants: [hero] });
     expect(keysFor(hero).every((key) => scene.textures.exists(key))).toBe(true);
   });
-  it("draws marked cells beneath the monsters so the monster stays visible", async () => {
+  it("layers the plane and highlights below monsters and foreground masonry above them", async () => {
     await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
     const list = scene.children.list;
     const graphics = list.filter((object) => object instanceof Phaser.GameObjects.Graphics);
     const sprite = list.findIndex((object) => object instanceof Phaser.GameObjects.Container);
     expect([
       graphics.length,
-      list.indexOf(graphics[1] as Phaser.GameObjects.GameObject) < sprite,
-    ]).toEqual([2, true]);
+      list.indexOf(graphics[2] as Phaser.GameObjects.GameObject) < sprite,
+      list.indexOf(graphics[3] as Phaser.GameObjects.GameObject) > sprite,
+      (graphics[3] as Phaser.GameObjects.Graphics).depth,
+    ]).toEqual([4, true, true, 100]);
   });
 });

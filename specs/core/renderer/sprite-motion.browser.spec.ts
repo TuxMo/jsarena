@@ -67,13 +67,20 @@ describe("moveSprite without animation", () => {
       { ...actor, pose: "collapse" },
       {
         target: TARGET,
+        scale: 0.8,
+        depth: 4,
         motion: { animate: false, durationMilliseconds: 300 },
       },
     );
     const { container } = movable;
-    expect([container.x, container.y, container.alpha, container.scaleY]).toEqual([
-      50, 60, 0.4, 0.6,
-    ]);
+    expect([
+      container.x,
+      container.y,
+      container.alpha,
+      container.scaleX,
+      container.scaleY,
+      container.depth,
+    ]).toEqual([50, 60, 0.4, 0.8, 0.48, 4]);
   });
 });
 
@@ -81,13 +88,13 @@ describe("moveSprite with animation", () => {
   const motion = { animate: true, durationMilliseconds: 300 };
 
   it("glides to the cell", () => {
-    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
-    expect(tweenedKeys(movable.container)).toEqual(["x", "y", "alpha", "scaleY"]);
+    new SpriteMotion(movable).move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
+    expect(tweenedKeys(movable.container)).toEqual(["x", "y", "alpha", "scaleX", "scaleY"]);
   });
 
   it("stops an earlier glide before starting a new one", () => {
-    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
-    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
     expect(spec.scene.tweens.getTweensOf(movable.container)).toHaveLength(1);
   });
 
@@ -96,22 +103,31 @@ describe("moveSprite with animation", () => {
     ["bump", ["x", "y"]],
     ["hit", ["alpha"]],
   ] as const)("adds a %s flourish to the body", (pose, keys) => {
-    new SpriteMotion(movable).move({ ...actor, pose }, { target: TARGET, motion });
+    new SpriteMotion(movable).move(
+      { ...actor, pose },
+      { target: TARGET, scale: 0.8, depth: 4, motion },
+    );
     expect(tweenedKeys(movable.body)).toEqual(keys);
   });
 
   it("hops the monster in victory", () => {
-    new SpriteMotion(movable).move({ ...actor, pose: "victory" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move(
+      { ...actor, pose: "victory" },
+      { target: TARGET, scale: 0.8, depth: 4, motion },
+    );
     expect(tweenedKeys(movable.body)).toEqual(["y"]);
   });
 
   it("lets a winning move still arrive on its target cell", () => {
-    new SpriteMotion(movable).move({ ...actor, pose: "victory" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move(
+      { ...actor, pose: "victory" },
+      { target: TARGET, scale: 0.8, depth: 4, motion },
+    );
     expect(tweenedKeys(movable.container).filter((key) => key === "y")).toEqual(["y"]);
   });
 
   it("adds no flourish without a pose", () => {
-    new SpriteMotion(movable).move(actor, { target: TARGET, motion });
+    new SpriteMotion(movable).move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
     expect(tweenedKeys(movable.body)).toEqual([]);
   });
 });
@@ -119,10 +135,15 @@ describe("moveSprite with animation", () => {
 describe("moveSprite between steps", () => {
   it("stops an earlier flourish and returns the body to rest before the next step", () => {
     const motion = { animate: true, durationMilliseconds: 300 };
-    new SpriteMotion(movable).move({ ...actor, pose: "lunge" }, { target: TARGET, motion });
+    new SpriteMotion(movable).move(
+      { ...actor, pose: "lunge" },
+      { target: TARGET, scale: 0.8, depth: 4, motion },
+    );
     movable.body.setPosition(12, 9).setAlpha(0.3);
     new SpriteMotion(movable).move(actor, {
       target: TARGET,
+      scale: 0.8,
+      depth: 4,
       motion: { animate: false, durationMilliseconds: 300 },
     });
     const { body } = movable;

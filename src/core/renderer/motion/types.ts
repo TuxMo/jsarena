@@ -6,5 +6,10 @@ export type Movable = {
   readonly body: Phaser.GameObjects.Image;
   readonly size: number;
 };
-export type Placement = { readonly target: Coordinates; readonly motion: Motion };
+export type Placement = {
+  readonly target: Coordinates;
+  readonly scale: number;
+  readonly depth: number;
+  readonly motion: Motion;
+};
 export type RestingValues = { readonly alpha: number; readonly scaleY: number };

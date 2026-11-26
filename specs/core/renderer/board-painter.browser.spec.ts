@@ -5,26 +5,23 @@ import { BoardGeometry } from "@src/core/renderer/layout";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const BOARD_COLORS = {
-  floor: 0x221c33,
-  wall: 0x4a4064,
+  floor: 0x14223a,
+  wallTop: 0x6b5b83,
+  wallFront: 0x332a49,
   trap: 0x3d1f2e,
   spike: 0xff6b6b,
-  door: 0x3ddc84,
+  portal: 0x75f2ee,
   highlight: 0xffd166,
 } as const;
-const BOARD = { rows: ["..#^E"] };
+const BOARD = { rows: ["..#^E", "....."] };
 const ARENA_SIZE = new ArenaScene().size();
 const GEOMETRY = BoardGeometry.of(
-  { columns: 5, rows: 1 },
+  { columns: 5, rows: 2 },
   { width: ARENA_SIZE, height: ARENA_SIZE },
 );
-const CELL = GEOMETRY.cellSize();
-
 function cellPoint(column: number, fractionX: number, fractionY: number): [number, number] {
-  return [
-    Math.round(GEOMETRY.origin().x + (column + fractionX) * CELL),
-    Math.round(GEOMETRY.origin().y + fractionY * CELL),
-  ];
+  const point = GEOMETRY.cell({ x: column, y: 0 }).at(fractionX, fractionY);
+  return [Math.round(point.x), Math.round(point.y)];
 }
 
 let parent: HTMLDivElement;
@@ -55,8 +52,12 @@ describe("BoardPainter.paintBoard", () => {
     expect(isNear(sample(0, 0.5, 0.5), BOARD_COLORS.floor, 4)).toBe(true);
   });
 
-  it("paints walls as bricks in the wall color", () => {
-    expect(isNear(sample(2, 0.2, 0.2), BOARD_COLORS.wall, 4)).toBe(true);
+  it("paints walls with a raised top face", () => {
+    expect(isNear(sample(2, 0.2, 0.2), BOARD_COLORS.wallTop, 4)).toBe(true);
+  });
+
+  it("paints walls with a darker front face", () => {
+    expect(isNear(sample(2, 0.5, 0.98), BOARD_COLORS.wallFront, 4)).toBe(true);
   });
 
   it("marks traps with spikes, not only with color", () => {
@@ -66,8 +67,8 @@ describe("BoardPainter.paintBoard", () => {
     ]).toEqual([true, true]);
   });
 
-  it("draws the exit as a door", () => {
-    expect(isNear(sample(4, 0.3, 0.5), BOARD_COLORS.door)).toBe(true);
+  it("draws the exit as a raised architectural portal", () => {
+    expect(isNear(sample(4, 0.5, 0.56), BOARD_COLORS.portal)).toBe(true);
   });
 
   it("leaves the margin around the board unpainted", () => {
