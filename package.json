@@ -28,6 +28,8 @@
     "e2e": "playwright test",
     "visual": "playwright test --config playwright.visual.config.ts",
     "visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
+    "parity:report": "playwright test --config playwright.parity.config.ts",
+    "parity": "node scripts/parity/check.ts",
     "check:release": "node scripts/release/check.ts",
     "standards": "node scripts/standards/check.ts",
     "quality": "pnpm format && pnpm typecheck && pnpm lint && pnpm standards && pnpm coverage"
@@ -67,6 +69,7 @@
     "fast-check": "4.10.2",
     "oxc-parser": "0.158.0",
     "playwright": "1.65.0",
+    "sharp": "0.35.5",
     "typescript": "7.0.2",
     "vite": "8.3.6",
     "vitest": "5.1.0",

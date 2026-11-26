@@ -70,7 +70,7 @@ for (const pageCase of PAGES) {
     await page.locator(pageCase.ready).waitFor();
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("main")).toHaveScreenshot(`${pageCase.name}.png`, {
+    await expect(page).toHaveScreenshot(`${pageCase.name}.png`, {
       animations: "disabled",
       maxDiffPixelRatio: 0.001,
     });
@@ -85,7 +85,7 @@ for (const panelCase of MOBILE_WORKBENCH_PANELS) {
     await page.getByRole("tab", { name: panelCase.tab }).click();
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("main")).toHaveScreenshot(`${panelCase.name}.png`, {
+    await expect(page).toHaveScreenshot(`${panelCase.name}.png`, {
       animations: "disabled",
       maxDiffPixelRatio: 0.001,
     });
@@ -103,7 +103,7 @@ test("gallery matches its approved composition", async ({ page }) => {
   );
   await page.goto("/gallery");
   await page.locator(".gallery-entry").first().waitFor();
-  await expect(page.locator("main")).toHaveScreenshot("gallery.png", {
+  await expect(page).toHaveScreenshot("gallery.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,
   });
@@ -121,7 +121,7 @@ test("bot detail matches its approved composition", async ({ page }) => {
   await page.route("**/api/published/visual-bot", (route) => route.fulfill({ json: bot }));
   await page.goto("/gallery/visual-bot");
   await page.locator(".bot-source-panel").waitFor();
-  await expect(page.locator("main")).toHaveScreenshot("bot-detail.png", {
+  await expect(page).toHaveScreenshot("bot-detail.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,
   });
@@ -137,7 +137,7 @@ test("leaderboard matches its approved composition", async ({ page }) => {
   await page.route("**/api/leaderboard", (route) => route.fulfill({ json: response }));
   await page.goto("/leaderboard");
   await page.locator(".ranking-table").waitFor();
-  await expect(page.locator("main")).toHaveScreenshot("leaderboard.png", {
+  await expect(page).toHaveScreenshot("leaderboard.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,
   });

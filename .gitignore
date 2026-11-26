@@ -24,6 +24,7 @@ node_modules/
 /playwright-report/
 /test-results/
 /.vitest/
+/artifacts/parity/
 
 # Generated reports
 /size-report.md

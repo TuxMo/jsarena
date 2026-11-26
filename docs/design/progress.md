@@ -4,6 +4,14 @@
 
 This ledger records implemented UX slices, their verification evidence, and the next dependency. It reports progress against `pixel-parity-plan.md`; it does not replace or weaken that guide's acceptance criteria.
 
+## Active checkpoint — Phase 0 evidence recovery
+
+- Implemented: immutable checksum verification for all 28 concept references; exact-dimension full-viewport capture for the nine required page families at desktop, tablet, and mobile; untracked actual, side-by-side, 50% overlay, pixel-difference, and structured JSON evidence below `artifacts/parity/`; and separate `pnpm parity:report` and `pnpm parity` commands.
+- Enforcement result: all 27 required page/viewport comparisons are present and all 27 truthfully report `mismatch`. The enforcement command exits non-zero and cannot update a reference or regression baseline.
+- Regression correction: the ordinary visual suite now captures the complete viewport rather than `main`. The red proof showed the previous desktop Landing baseline was 1584×921 inside a 1672×941 viewport, tablet omitted 32 vertical pixels, and mobile captured a 390×1066 element rather than the 390×844 viewport. All 34 applicable regression baselines were regenerated under the corrected contract and pass unchanged.
+- Verification so far: 14 focused unit behaviors pass; the canonical gate passes 4,592 tests with 100% statements, branches, functions, and lines; all 34 applicable full-viewport visual regressions pass unchanged; the immutable-reference report produced complete evidence for every required canonical comparison.
+- Phase 0 remains active: signed-in, handle-present, handle-missing, sync-state, storage-disabled, ultra-wide, long-content, maximum-count, and empty-data evidence still needs to be added. Phase 1 must not begin until those fixtures and the remaining Phase 0 exit criteria are satisfied.
+
 ## Completed checkpoints
 
 ### Visual-regression harness
