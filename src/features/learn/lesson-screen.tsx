@@ -1,14 +1,17 @@
 import type { DraftControls } from "../../app/draft/draft-controls";
 import { useDiagnosis } from "../../app/workbench/diagnostic/use-diagnosis";
 import { EditorPanel } from "../../app/workbench/editor-panel";
+import { MonsterAvatar } from "../../app/workbench/monster/monster-avatar";
 import { WorkspaceLayout } from "../../app/workspace/workspace-layout";
 import type { TrackLesson } from "../../core/challenges/track-catalog";
+import EN from "../../core/ui/locale/en.json";
 import type { ReplacementChoice } from "./draft/replacement";
 import { LessonDrawer } from "./drawer/lesson-drawer";
 import { FixtureStage } from "./fixtures/fixture-stage";
 import { LessonControls } from "./lesson-controls";
 import { LessonGoal } from "./lesson-goal";
 import { LessonSidebar } from "./navigation/lesson-sidebar";
+import { LessonStepper } from "./navigation/lesson-stepper";
 import { useLessonList } from "./navigation/use-lesson-list";
 import type { LessonRun } from "./run/lesson-run";
 
@@ -47,7 +50,14 @@ export function LessonScreen({
           attempt={{ challenge: lesson.challenge, ...draft }}
         />
       }
+      stageToolbar={<MonsterAvatar controller={controller} />}
       editor={<EditorPanel controller={controller} diagnostic={diagnostic} />}
+      navigation={
+        <nav className="phone-lesson-stepper" aria-label={EN.learn.lessonSteps}>
+          <LessonStepper lesson={lesson} />
+        </nav>
+      }
+      guidance={<LessonGuidance lesson={lesson} />}
       controls={
         <LessonControls
           controller={controller}
@@ -68,6 +78,11 @@ export function LessonScreen({
       }
     />
   );
+}
+
+export function LessonGuidance({ lesson }: { readonly lesson: TrackLesson }) {
+  const { variant } = lesson;
+  return <p>{variant.briefing}</p>;
 }
 
 export function LessonNav({ lesson, run }: LessonNavProps) {

@@ -157,6 +157,10 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
   expect(await topOf(page, page.getByRole("group", { name: "Run controls" }))).toBeGreaterThan(
     await topOf(page, code),
   );
+  const goalBox = await page.getByRole("region", { name: "Goal" }).boundingBox();
+  const sideBox = await page.getByRole("navigation", { name: "Lessons" }).boundingBox();
+  expect(goalBox?.x).toBe(sideBox?.x);
+  expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
 
 test("the details below the controls show one tab at a time", async ({ page }) => {
@@ -195,6 +199,7 @@ test("a phone switches explicitly between arena, code and details", async ({ pag
   const arena = page.getByRole("region", { name: "Lesson arena" });
   const code = page.getByRole("region", { name: "Your strategy" });
   await expect(arena).toBeVisible();
+  await expect(page.locator(".mobile-stage-toolbar")).toBeVisible();
   await expect(code).toBeHidden();
   const widths = await page.evaluate(() => ({
     viewport: window.innerWidth,
@@ -205,6 +210,7 @@ test("a phone switches explicitly between arena, code and details", async ({ pag
   expect(widths.arena).toBeGreaterThan(300);
   await page.getByRole("tab", { name: "Code" }).click();
   await expect(arena).toBeHidden();
+  await expect(page.locator(".mobile-stage-toolbar")).toBeHidden();
   await expect(code).toBeVisible();
   const codeBox = await code.boundingBox();
   const controlsBox = await page.locator(".controls").boundingBox();
@@ -221,4 +227,21 @@ test("a phone keeps the compact goal and primary run action in its opening view"
   const goal = await page.getByRole("region", { name: "Goal" }).boundingBox();
   expect(goal?.height).toBeLessThanOrEqual(170);
   await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
+});
+
+test("a phone places lesson navigation between its arena and run action", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/js/wandering-skeleton");
+  const arena = await topOf(page, page.getByRole("region", { name: "Lesson arena" }));
+  const navigation = await topOf(page, page.getByRole("navigation", { name: "Lesson steps" }));
+  const controls = await topOf(page, page.getByRole("group", { name: "Run controls" }));
+  expect(navigation).toBeGreaterThan(arena);
+  expect(navigation).toBeLessThan(controls);
+});
+
+test("a phone shows real opponents and the Battle action in its opening view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/battle");
+  await expect(page.getByRole("radio", { name: /Hungry Chaser/ })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Run match" })).toBeInViewport();
 });

@@ -110,6 +110,25 @@
   display: contents;
 }
 
+.phone-lesson-stepper {
+  display: none;
+}
+
+.workspace-guidance {
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+
+.mobile-stage-toolbar {
+  display: none;
+}
+
+.tablet-stage-heading {
+  display: none;
+}
+
 @media (max-width: 48rem) {
   .monster-card {
     grid-template-columns: 1fr;
@@ -125,8 +144,8 @@
   .workbench-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.4rem;
-    padding: 0.35rem;
+    gap: 0;
+    padding: 0;
     border: 1px solid var(--edge);
     border-radius: var(--radius-small);
     background: rgb(12 9 18 / 82%);
@@ -136,6 +155,11 @@
     color: var(--night);
     background: var(--candle);
     border-color: var(--candle-bright);
+  }
+
+  .workbench-tabs button {
+    min-height: 2.75rem;
+    border-radius: 0;
   }
 
   .workbench-panel {
@@ -199,6 +223,10 @@
   overflow: hidden;
   padding: 1rem 1.25rem;
   border-left: 3px solid var(--candle);
+}
+
+.workspace > .goal-bar {
+  grid-column: 1 / -1;
 }
 
 .goal-text h1 {
@@ -408,12 +436,23 @@
 }
 
 @media (max-width: 48rem) {
+  .lesson .workspace,
+  .pit .workspace {
+    margin-inline: -0.5rem;
+    padding-top: 3.1875rem;
+  }
+
   .workspace .goal-bar {
-    gap: 0.25rem;
-    padding: 0.45rem 0.75rem;
+    gap: 0.2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    clip-path: none;
   }
 
   .workspace .goal-row {
+    position: relative;
     display: grid;
     grid-template-areas:
       "title title"
@@ -428,34 +467,326 @@
 
   .workspace .goal-text h1 {
     display: block;
-    margin: 0 0 0.2rem;
+    margin: 0 0 0.15rem;
+    padding: 0.4rem 0.75rem;
     font-size: 1.1rem;
+    background: linear-gradient(90deg, rgb(38 25 48 / 98%), rgb(18 13 27 / 98%));
+    border: 1px solid var(--edge-bright);
+    border-left: 5px solid var(--candle);
+  }
+
+  .workspace .goal-label {
+    display: none;
+  }
+
+  .workspace .goal {
+    display: block;
+    text-align: center;
+    font-size: 0.95rem;
   }
 
   .workspace .goal-row > button {
-    grid-area: leading;
+    position: absolute;
+    top: 0.25rem;
+    right: 0.35rem;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
   }
 
-  .workspace .lesson-stepper,
-  .workspace .opponent-button {
+  .workspace .goal-row > button::before {
+    content: "";
+    display: block;
+    width: 1.15rem;
+    height: 0.8rem;
+    margin: auto;
+    background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px);
+  }
+
+  .workspace .wide-lesson-stepper {
+    display: none;
+  }
+
+  .workspace .goal-row:has(> button) .goal-text {
+    padding-right: 0;
+  }
+
+  .workspace .goal-row:has(> button) h1 {
+    padding-right: 3.4rem;
+  }
+
+  .workspace .wide-lesson-stepper,
+  .workspace .opponent-button,
+  .workspace .phone-opponent-rail {
     grid-area: trailing;
   }
 
-  .workspace .lesson-stepper {
+  .workspace .phone-opponent-rail {
+    grid-column: 1 / -1;
+  }
+
+  .workspace .wide-lesson-stepper {
     justify-content: end;
   }
 
-  .workspace .goal-disclosure {
-    font-size: 0.875rem;
-    line-height: 1.15;
+  .workspace .wide-lesson-stepper {
+    display: none;
   }
 
-  .workspace .goal-disclosure summary {
-    color: var(--ecto);
-    cursor: pointer;
+  .workspace .phone-lesson-stepper {
+    display: block;
+    padding: 0.4rem 0.65rem;
+    background: rgb(20 13 29 / 92%);
+    border: 1px solid var(--edge-bright);
   }
 
-  .workspace .goal-disclosure p {
-    margin: 0.45rem 0 0;
+  .workspace .phone-lesson-stepper .lesson-stepper {
+    justify-content: space-between;
+  }
+
+  .workspace .goal-detail {
+    display: none;
+  }
+
+  .workspace .workspace-guidance {
+    margin-bottom: 0.75rem;
+  }
+
+  .workspace .mobile-stage-toolbar {
+    display: flex;
+    justify-content: end;
+    min-height: 3rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .workspace .mobile-stage-toolbar:empty {
+    display: none;
+  }
+
+  .workspace .mobile-stage-toolbar .monster-avatar button {
+    min-height: 2.25rem;
+  }
+
+  .workspace .stage {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .workspace #workbench-arena.selected {
+    padding: 0.35rem 0.7rem 0.7rem;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-top: 2px solid var(--ecto);
+  }
+
+  .workspace .controls button.primary {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .workspace .arena-canvas canvas {
+    height: calc((100vw - 2.5rem) * 0.954);
+  }
+}
+
+@media (min-width: 76.3125rem) {
+  .lesson .workspace,
+  .pit .workspace {
+    width: calc(100vw - 2.5rem);
+    margin-left: 50%;
+    padding-top: 2.35rem;
+    transform: translateX(-50%);
+  }
+
+  .workspace.with-side {
+    grid-template-columns: 18.25rem minmax(0, 1fr);
+    gap: 1.25rem 0.875rem;
+  }
+
+  .workspace-main {
+    gap: 1.25rem;
+  }
+
+  .workspace .goal-bar {
+    min-height: 3.5rem;
+    padding: 0.35rem 1.25rem;
+  }
+
+  .workspace .goal-row > button {
+    width: 3.75rem;
+    min-width: 3.75rem;
+    height: 2.75rem;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .workspace .goal-row > button::before {
+    content: "";
+    display: block;
+    width: 1.25rem;
+    height: 1rem;
+    margin: auto;
+    background: repeating-linear-gradient(to bottom, var(--candle) 0 2px, transparent 2px 6px);
+  }
+
+  .workspace .wide-lesson-stepper {
+    display: none;
+  }
+
+  .stage-editor {
+    --workbench-surface-height: clamp(27rem, 34.9vw, 36.45rem);
+
+    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .stage-editor .stage,
+  .stage-editor .editor-panel {
+    height: var(--workbench-surface-height);
+    min-height: 0;
+  }
+
+  .stage-editor .arena-canvas canvas {
+    height: calc(var(--workbench-surface-height) - 0.2rem);
+  }
+
+  .stage-editor .stage {
+    padding: 0.1rem;
+  }
+
+  .workspace.with-side > .lesson-nav,
+  .workspace.with-side > .roster {
+    height: var(--workbench-surface-height, 36.45rem);
+    max-height: 36.45rem;
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 48.0625rem) and (max-width: 64rem) {
+  .lesson .workspace,
+  .pit .workspace {
+    margin-inline: -0.6rem;
+    padding-top: 0.45rem;
+  }
+
+  .workspace.with-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main {
+    display: contents;
+  }
+
+  .workspace > .goal-bar {
+    order: -2;
+  }
+
+  .lesson .goal-bar {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+  }
+
+  .lesson .goal-row {
+    position: relative;
+  }
+
+  .lesson .goal-row > button {
+    position: absolute;
+    top: -0.1rem;
+    right: 0;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .lesson .goal-row > button::before {
+    content: "";
+    display: block;
+    width: 1.15rem;
+    height: 0.8rem;
+    margin: auto;
+    background: repeating-linear-gradient(to bottom, var(--candle) 0 2px, transparent 2px 5px);
+  }
+
+  .lesson .goal-text {
+    padding-right: 3.25rem;
+  }
+
+  .workspace .wide-lesson-stepper {
+    display: none;
+  }
+
+  .workspace .phone-lesson-stepper {
+    display: block;
+    order: -1;
+    padding: 0.75rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--edge-bright);
+  }
+
+  .workspace .phone-lesson-stepper .lesson-stepper {
+    justify-content: space-between;
+  }
+
+  .stage-editor {
+    --workbench-tablet-height: 21.65rem;
+
+    grid-template-columns: minmax(0, 0.955fr) minmax(0, 1.045fr);
+    gap: 0.75rem;
+  }
+
+  .stage-editor > .workbench-panel {
+    display: block;
+    height: var(--workbench-tablet-height);
+    min-height: 0;
+  }
+
+  .stage-editor .editor-panel {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .stage-editor #workbench-arena {
+    padding: 0.35rem 0.75rem 0.75rem;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-top: 2px solid var(--ecto);
+  }
+
+  .stage-editor .stage {
+    height: calc(100% - 1.4rem);
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .stage-editor .arena-canvas canvas {
+    height: calc(var(--workbench-tablet-height) - 2.5rem);
+  }
+
+  .workspace .tablet-stage-heading {
+    display: block;
+    margin: 0;
+    color: var(--candle);
+    font-family: var(--display);
+    font-size: 1.15rem;
+    line-height: 1.4rem;
+  }
+
+  .workspace .controls {
+    position: static;
   }
 }

@@ -29,9 +29,28 @@ describe("WorkspaceLayout", () => {
     ]);
   });
 
-  it("puts a side column before everything else", async () => {
+  it("puts a spanning goal before the side column and work surface", async () => {
     await render(<WorkspaceLayout {...slots} side={<p>The side</p>} />);
-    expect(textsInOrder()[0]).toBe("The side");
+    expect(textsInOrder()).toEqual([
+      "The goal",
+      "The side",
+      "The arena",
+      "The code",
+      "The controls",
+      "The details",
+    ]);
+  });
+
+  it("places navigation after the work surface and before its controls", async () => {
+    await render(<WorkspaceLayout {...slots} navigation={<p>The navigation</p>} />);
+    expect(textsInOrder()).toEqual([
+      "The goal",
+      "The arena",
+      "The code",
+      "The navigation",
+      "The controls",
+      "The details",
+    ]);
   });
 
   it("marks the layout as having a side column only when there is one", async () => {
@@ -56,5 +75,15 @@ describe("WorkspaceLayout", () => {
     await expect
       .element(page.getByRole("tab", { name: "Details" }))
       .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("reveals phone guidance with the details panel", async () => {
+    await page.viewport(390, 844);
+    await render(<WorkspaceLayout {...slots} guidance={<p>The guidance</p>} />);
+    await expect.element(page.getByText("The guidance")).not.toBeVisible();
+    await userEvent.click(page.getByRole("tab", { name: "Details" }));
+    await expect.element(page.getByText("Briefing", { exact: true })).toBeVisible();
+    await userEvent.click(page.getByText("Briefing", { exact: true }));
+    await expect.element(page.getByText("The guidance")).toBeVisible();
   });
 });

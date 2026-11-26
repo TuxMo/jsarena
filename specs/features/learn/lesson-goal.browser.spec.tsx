@@ -10,13 +10,12 @@ afterEach(unmountAll);
 const lesson = javascriptLesson();
 
 describe("LessonGoal", () => {
-  it("names the lesson, states its goal and gives the briefing", async () => {
+  it("names the lesson and states its goal", async () => {
     await renderInApp(<LessonGoal lesson={lesson} listOpen onToggleList={vi.fn()} />);
     await expect
       .element(page.getByRole("heading", { level: 1, name: lesson.challenge.title }))
       .toBeVisible();
     await expect.element(page.getByText(lesson.challenge.goal, { exact: true })).toBeVisible();
-    await expect.element(page.getByText(lesson.variant.briefing)).toBeVisible();
   });
 
   it("says where the lesson is in the course", async () => {

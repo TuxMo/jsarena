@@ -27,14 +27,6 @@ describe("GoalBar", () => {
     await expect.element(page.getByText("Read this first.")).toBeVisible();
   });
 
-  it("keeps a phone briefing available behind disclosure", async () => {
-    await page.viewport(390, 844);
-    await render(<GoalBar title="Title" goal="Goal" detail="Read this first." />);
-    await expect.element(page.getByText("Read this first.")).not.toBeVisible();
-    await page.getByText("Briefing", { exact: true }).click();
-    await expect.element(page.getByText("Read this first.")).toBeVisible();
-  });
-
   it("shows what comes before and after the goal", async () => {
     await render(
       <GoalBar title="Title" goal="Goal" leading={<b>Before</b>} trailing={<b>After</b>} />,

@@ -3,6 +3,7 @@ import { MediaQuery } from "../../app/shell/media/media-query";
 import { useMediaQuery } from "../../app/shell/media/use-media-query";
 import { useDiagnosis } from "../../app/workbench/diagnostic/use-diagnosis";
 import { EditorPanel } from "../../app/workbench/editor-panel";
+import { MonsterAvatar } from "../../app/workbench/monster/monster-avatar";
 import { GoalBar } from "../../app/workspace/goal-bar";
 import { WorkspaceLayout } from "../../app/workspace/workspace-layout";
 import EN from "../../core/ui/locale/en.json";
@@ -10,9 +11,9 @@ import { BattleControls, BattleTransfer } from "./battle-controls";
 import { BattleDrawer } from "./battle-drawer";
 import type { Duel } from "./duel/duel";
 import { DuelStage } from "./duel/duel-stage";
-import { OpponentButton } from "./opponent/opponent-button";
 import type { OpponentControls } from "./opponent/opponent-choice";
 import { OpponentRoster } from "./opponent/opponent-picker";
+import { ResponsiveOpponent } from "./opponent/responsive-opponent";
 import { PitGoal } from "./pit-goal";
 import { useNoticeSlot } from "./strategy-file/use-strategy-file";
 
@@ -23,7 +24,7 @@ export type BattleScreenProps = {
 };
 
 export function BattleScreen({ controller, duel, opponents }: BattleScreenProps) {
-  const narrow = useMediaQuery(MediaQuery.NARROW);
+  const narrow = useMediaQuery(MediaQuery.WORKSPACE_NARROW);
   const notices = useNoticeSlot();
   const diagnosis = useDiagnosis(controller, duel.problem());
   const choice = opponents.picker(duel.isRunning());
@@ -33,8 +34,7 @@ export function BattleScreen({ controller, duel, opponents }: BattleScreenProps)
         <GoalBar
           title={EN.pit.title}
           goal={PitGoal.DEFAULT.text()}
-          detail={EN.pit.intro}
-          trailing={narrow ? <OpponentButton {...choice} /> : undefined}
+          trailing={narrow ? <ResponsiveOpponent choice={choice} /> : undefined}
         />
       }
       side={narrow ? undefined : <OpponentRoster {...choice} />}
@@ -45,6 +45,7 @@ export function BattleScreen({ controller, duel, opponents }: BattleScreenProps)
           draft={controller.draft()}
         />
       }
+      stageToolbar={<MonsterAvatar controller={controller} />}
       editor={
         <EditorPanel
           controller={controller}
@@ -52,6 +53,7 @@ export function BattleScreen({ controller, duel, opponents }: BattleScreenProps)
           transfer={<BattleTransfer controller={controller} notices={notices} />}
         />
       }
+      guidance={<p>{EN.pit.intro}</p>}
       controls={
         <BattleControls
           controller={controller}

@@ -89,3 +89,38 @@
   background: linear-gradient(120deg, rgb(255 209 102 / 11%), var(--stone));
   box-shadow: inset 3px 0 var(--candle);
 }
+
+@media (max-width: 48rem) {
+  .phone-opponent-rail {
+    min-width: 0;
+  }
+
+  .phone-opponent-rail .roster {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .phone-opponent-rail .opponents legend {
+    font-size: 0.8rem;
+  }
+
+  .phone-opponent-rail .opponent-options {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .phone-opponent-rail .opponent-option {
+    flex: 0 0 8.5rem;
+    min-height: 4.25rem;
+    padding: 0.35rem;
+    scroll-snap-align: start;
+  }
+
+  .phone-opponent-rail .opponent-option small {
+    display: none;
+  }
+}

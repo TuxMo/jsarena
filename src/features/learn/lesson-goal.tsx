@@ -10,7 +10,7 @@ export type LessonGoalProps = {
 };
 
 export function LessonGoal({ lesson, listOpen, onToggleList }: LessonGoalProps) {
-  const { challenge, variant } = lesson;
+  const { challenge } = lesson;
   const toggle = (
     <button type="button" aria-expanded={listOpen} onClick={onToggleList}>
       {EN.learn.lessonListButton}
@@ -20,9 +20,12 @@ export function LessonGoal({ lesson, listOpen, onToggleList }: LessonGoalProps) 
     <GoalBar
       title={challenge.title}
       goal={challenge.goal}
-      detail={variant.briefing}
       leading={toggle}
-      trailing={<LessonStepper lesson={lesson} />}
+      trailing={
+        <div className="wide-lesson-stepper">
+          <LessonStepper lesson={lesson} />
+        </div>
+      }
     />
   );
 }
