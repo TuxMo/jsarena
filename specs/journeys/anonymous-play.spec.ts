@@ -39,3 +39,14 @@ test("signed-in controls appear in the header after sign-in loads them", async (
   await signIn(page);
   await expect(page.getByRole("button", { name: "Delete my account" })).toBeVisible();
 });
+test("account state never changes the desktop shell height", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("banner")).toHaveCSS("height", "64px");
+  await signIn(page);
+  await expect(page.getByRole("banner")).toHaveCSS("height", "64px");
+});
+test("the phone shell keeps the exact compact height", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("banner")).toHaveCSS("height", "48px");
+});

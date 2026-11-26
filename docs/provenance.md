@@ -10,6 +10,8 @@ The interface self-hosts the Latin subsets of Source Serif 4, Inter, and JetBrai
 
 The decorative laboratory and colosseum atmosphere plates in `src/assets/atmosphere/` were generated specifically for JS Arena with OpenAI's built-in image-generation tool on 2026-11-15. The prompts required original, character-free environments with no text, logos, or gameplay state. The generated PNG previews were resized and encoded as JPEG files for the application. They are supporting backgrounds only and do not replace procedural monster art.
 
+The revised `colosseum-v2.avif` landing plate was generated with the same built-in tool on 2026-11-26 from the original colosseum plate as an edit target. The production prompt preserved the empty gothic arena and palette while adding a cyan gothic window, brass armillary, candle cluster, engraved floor sigil, and stronger depth separation. It expressly prohibited characters, creatures, people, text, logos, watermarks, UI, and gameplay state. The selected output was encoded as AVIF at quality 60; every visible monster remains procedural SVG rendered by the application.
+
 ## Pre-existing material
 
 - `docs/standards/core.md` and `docs/standards/nodejs.md` are copied verbatim from TuxMo's internal `agentforge` repository of engineering standards. They are process documents, not product code.

@@ -43,12 +43,12 @@ a {
 
 .app-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: clamp(1.25rem, 3vw, 3rem);
-  min-height: 4.25rem;
-  padding: 0.35rem clamp(1.25rem, 3vw, 3rem);
-  border-bottom: 1px solid #934c9f;
+  gap: 3rem;
+  height: 4rem;
+  padding: 0 3.25rem;
+  border-bottom: 1px solid var(--plum-600);
   background:
     linear-gradient(180deg, rgb(28 21 38 / 98%), rgb(12 9 18 / 98%)),
     repeating-linear-gradient(90deg, transparent 0 7rem, rgb(255 255 255 / 2%) 7rem 7.1rem);
@@ -60,15 +60,16 @@ a {
 .brand {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
-  letter-spacing: 0.06em;
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  letter-spacing: 0.04em;
   color: var(--candle);
   text-decoration: none;
 }
 
 .app-header nav {
   display: flex;
-  gap: 0.35rem;
+  gap: 3rem;
 }
 
 .app-header nav a {
@@ -275,14 +276,14 @@ button.danger {
 .landing {
   width: 100vw;
   min-height: calc(100vh - 4rem);
-  margin: -1.25rem calc(50% - 50vw) 0;
+  margin: -2rem calc(50% - 50vw) 0;
 }
 
 .landing h1 {
-  max-width: 14ch;
+  max-width: 40.625rem;
   margin: 0;
-  font-size: clamp(3.25rem, 4.5vw, 5rem);
-  line-height: 0.96;
+  font-size: 4.5rem;
+  line-height: 1;
   color: var(--ink);
   text-shadow: 0 0 2rem rgb(17 7 27 / 95%);
 }
@@ -290,33 +291,34 @@ button.danger {
 .lede {
   max-width: 34rem;
   margin: 1.6rem 0 0;
-  font-size: clamp(1rem, 1.45vw, 1.35rem);
+  font-size: 1.25rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
 .landing-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(30rem, 47%) 1fr;
-  min-height: clamp(33.5rem, 39vw, 42rem);
+  grid-template-columns: minmax(46rem, 48%) 1fr;
+  height: 42.25rem;
   overflow: hidden;
   background:
-    linear-gradient(90deg, rgb(11 7 18 / 97%) 0%, rgb(17 9 28 / 82%) 33%, transparent 64%),
+    linear-gradient(90deg, rgb(11 7 18 / 97%) 0%, rgb(17 9 28 / 82%) 31%, transparent 58%),
     linear-gradient(0deg, rgb(10 6 17 / 65%) 0%, transparent 36%),
-    url("../assets/atmosphere/colosseum.jpg") center / 100% 100%;
+    url("../assets/atmosphere/colosseum-v2.avif") center / cover;
 }
 
 .landing-copy {
   z-index: 1;
   display: grid;
   align-content: center;
-  padding: clamp(3rem, 5vw, 6rem) 0 clamp(6rem, 9vw, 9rem) clamp(3rem, 10vw, 11rem);
+  padding: 2rem 0 2rem 10.875rem;
 }
 
 .landing-arena {
   z-index: 1;
   min-width: 0;
-  padding: 0 7% 7.5rem 0;
+  padding: 0 6% 4.5rem 0;
 }
 
 .landing-cast {
@@ -328,14 +330,14 @@ button.danger {
 }
 
 .landing-arena .monster-portrait {
-  transform: scale(1.15);
+  transform: scale(1.3);
   transform-origin: bottom center;
   filter: drop-shadow(0 0 1.4rem rgb(117 242 238 / 38%));
 }
 
 .landing-arena .monster-portrait:first-child {
   order: 2;
-  transform: scale(2.05);
+  transform: scale(2.3);
   margin: 0 2rem;
 }
 
@@ -348,17 +350,24 @@ button.danger {
 }
 
 .landing-actions {
-  gap: 0.75rem;
+  flex-wrap: nowrap;
+  gap: 1.25rem;
   margin-top: 2.25rem;
 }
 
 .landing-actions .call-to-action {
-  min-width: 13rem;
-  padding: 0.85rem 1.6rem;
+  min-width: 20.625rem;
+  min-height: 4.75rem;
+  padding: 1.25rem 1.75rem;
   border-width: 2px;
   text-align: center;
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 1.1875rem;
+  letter-spacing: 0.035em;
+}
+
+.landing-actions .call-to-action.secondary {
+  min-width: 18.875rem;
 }
 
 .landing-assurance {
@@ -371,9 +380,9 @@ button.danger {
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(3rem, 5vw, 6rem);
-  max-width: 88rem;
-  margin: -3.25rem auto 0;
+  gap: 5.5rem;
+  max-width: 87.5rem;
+  margin: 2rem auto 0;
   padding: 0 2rem 3rem;
   position: relative;
   list-style: none;
@@ -385,7 +394,7 @@ button.danger {
   align-items: center;
   justify-content: center;
   gap: 1.1rem;
-  min-height: 5rem;
+  min-height: 6.25rem;
   padding: 1rem 1.5rem;
   border: 2px solid var(--edge-bright);
   clip-path: polygon(
@@ -485,14 +494,16 @@ button.danger {
 
 @media (max-width: 48rem) {
   .landing {
-    margin-top: -1.25rem;
+    margin-top: -1rem;
   }
 
   .landing-hero {
     display: grid;
     grid-template-columns: 1fr;
+    height: auto;
     min-height: 0;
-    padding-top: 2rem;
+    padding-top: 1rem;
+    background: var(--night);
   }
 
   .landing-copy {
@@ -504,22 +515,25 @@ button.danger {
     order: 1;
     max-width: none;
     padding-inline: 1rem;
-    font-size: clamp(2.5rem, 12vw, 4.2rem);
+    font-size: 2.625rem;
+    line-height: 0.93;
   }
 
   .landing-copy > .lede {
     order: 2;
     margin: 1.25rem auto 0;
     padding-inline: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .landing-arena {
-    min-height: 17rem;
+    min-height: 15.5rem;
     order: 3;
     padding: 0 0 2rem;
     background-image:
       linear-gradient(180deg, #100b18 0%, transparent 35%),
-      url("../assets/atmosphere/colosseum.jpg");
+      url("../assets/atmosphere/colosseum-v2.avif");
     background-position: center;
     background-size: cover;
   }
@@ -540,6 +554,12 @@ button.danger {
     padding: 0 1rem;
   }
 
+  .landing-actions .call-to-action,
+  .landing-actions .call-to-action.secondary {
+    min-width: 0;
+    min-height: 4.75rem;
+  }
+
   .landing-assurance {
     order: 5;
     padding-inline: 1rem;
@@ -554,6 +574,11 @@ button.danger {
 
   .landing-journey li:not(:last-child)::after {
     content: none;
+  }
+
+  .landing-journey li {
+    min-height: 3.75rem;
+    padding: 0.625rem 1rem;
   }
 
   .app-footer {
@@ -1047,7 +1072,7 @@ dialog.sheet::backdrop {
 
 .account-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
@@ -1109,17 +1134,19 @@ main {
 
 @media (max-width: 720px) {
   .app-header {
-    gap: 0.6rem 1rem;
+    gap: 1rem;
+    height: 3rem;
+    padding: 0 1.5rem;
   }
 
-  .app-header nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
+  .brand {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
   }
 
-  .app-header nav a {
-    white-space: nowrap;
+  .mobile-menu > summary {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
   .motion-setting {

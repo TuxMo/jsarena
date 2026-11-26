@@ -22,6 +22,9 @@ This ledger records implemented UX slices, their verification evidence, and the 
 - Size evidence: the production build succeeds, but `pnpm size:report` truthfully fails at 117.2 KiB against the 110.0 KiB landing budget. The budget remains unchanged; shared-shell cleanup must recover 7.2 KiB before Phase 1 closes.
 - Verification: the focused real-browser typography journey passes, and the canonical gate passes 4,597 tests with 100% coverage for every metric.
 - Next work: implement the deterministic primitive state sheet and recover the landing-size budget before changing page compositions.
+- Shared-shell repair in the working tree: desktop/tablet headers now hold the normalized 64px contract and phone holds 48px. Account state cannot wrap the header; 13 deterministic signed-out, signed-in, handle, sync, storage, 1920px, and 2560px fixtures record 64px desktop geometry.
+- Landing migration in the working tree: a new character-free AVIF environment plate supplies the reference's window, armillary, candles, arena sigil, and depth; procedural SVG monsters remain separate. Desktop hero geometry, non-wrapping actions, journey rail, and mobile overflow/repetition were corrected against fresh parity captures.
+- Verification: the canonical gate passes 4,597 tests with 100% coverage, all 71 production-build journeys pass, and all 34 applicable full-viewport regression states pass after deliberate baseline regeneration. `pnpm size:report` remains red only on the previously recorded 7.2 KiB landing JavaScript excess; the new AVIF is 118.3 KiB and remains classified as a loaded-on-demand image by the current report.
 
 ## Completed checkpoints
 
