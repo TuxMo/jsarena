@@ -23,9 +23,9 @@ Read these before making non-trivial changes:
 
 Read these before any user-experience, visual-design, responsive-layout, motion, appearance-generator, or generated-asset work:
 
-- [`docs/design/redesign-plan.md`](docs/design/redesign-plan.md) — authoritative launch UX scope, page/state inventory, approved decisions, delivery order, and acceptance gates
+- [`docs/design/pixel-parity-plan.md`](docs/design/pixel-parity-plan.md) — the single mandatory implementation guide for visual parity, page/state scope, delivery order, comparison evidence, and acceptance gates
 - [`docs/design/art-direction.md`](docs/design/art-direction.md) — repeatable visual language and asset-generation rules
-- [`docs/design/reference-manifest.md`](docs/design/reference-manifest.md) — exact reference checksums, approval status, limitations, and missing required references
+- [`docs/design/reference-manifest.md`](docs/design/reference-manifest.md) — exact authoritative-reference checksums and content limitations
 
 ## Project Overview
 

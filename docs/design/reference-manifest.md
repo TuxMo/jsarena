@@ -2,19 +2,19 @@
 
 ## Purpose
 
-This manifest identifies the exact visual references used by the launch UX redesign. It prevents a future implementer from treating an unapproved or modified image as authoritative.
+This manifest identifies the exact visual references used by the pixel-parity recovery. It prevents a future implementer from treating a modified or unrelated image as authoritative.
 
 ## Approval vocabulary
 
 - `pending-owner-review`: generated from the written contract but not yet approved; do not implement from it.
-- `direction-approved`: the owner approved the overall look and composition direction. Invented content and unresolved product differences still require a corrected reference before implementation.
+- `direction-approved`: the owner approved the image as the authoritative pixel-parity target for composition, geometry, hierarchy, surfaces, and art direction. Illustrative content must be replaced with truthful real content without changing the designed system.
 - `implementation-approved`: the reference contains representative real content, has approved responsive/state companions, and may be used as the direct implementation target.
 - `browser-baseline-approved`: the actual deterministic browser rendering was reviewed and may be committed as a visual-regression baseline.
 - `superseded`: do not use except to understand history.
 
-No current concept is `implementation-approved`. The owner approved the visual direction shown by the desktop concepts. The work listed in `docs/design/redesign-plan.md` must turn each page family into an implementation-approved reference set.
+Every `direction-approved` reference in this manifest is a mandatory implementation target under `docs/design/pixel-parity-plan.md`. The status name records its historical approval stage; it does not reduce its present authority.
 
-Implementation authorization override: after the reference phase, the owner explicitly authorized the agent to design and implement every remaining responsive page/state without pausing for individual concept approval, and to collect concrete feedback from the running application. That instruction supersedes the earlier per-page stop rule for this redesign. `progress.md` and the deterministic visual suite are the authority for what was actually implemented; the concept statuses below remain historical provenance rather than an open implementation blocker.
+The owner explicitly authorized implementation of every remaining responsive page and state without pausing for individual concept approval. The repository references remain the visual authority. `progress.md` records work performed, and the deterministic visual suite protects accepted rendering from regression; neither supersedes the references.
 
 Direction approval record:
 
@@ -42,7 +42,7 @@ All current images are 1672 by 941 pixels and were generated through the built-i
 
 ## Responsive references
 
-These references were generated from the approved desktop direction and normalized to the canonical CSS-reference dimensions. They remain non-implementable until the owner approves them.
+These references were generated from the approved desktop direction and normalized to the canonical CSS-reference dimensions. They are mandatory responsive implementation targets, subject to the truthful-content limitations recorded below.
 
 | Page family | Viewport | File | SHA-256 | Status | Important limitation |
 |---|---:|---|---|---|---|

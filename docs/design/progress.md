@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This ledger records implemented UX slices, their verification evidence, and the next dependency. It supplements `redesign-plan.md`; it does not replace its acceptance criteria.
+This ledger records implemented UX slices, their verification evidence, and the next dependency. It reports progress against `pixel-parity-plan.md`; it does not replace or weaken that guide's acceptance criteria.
 
 ## Completed checkpoints
 
@@ -126,6 +126,8 @@ This ledger records implemented UX slices, their verification evidence, and the 
 ## Implementation status
 
 The earlier completion claim was rejected by owner review because the running application remained materially different from the approved mockups. Pixel-fidelity recovery is active. The application is not design-complete and must not be described that way until direct side-by-side review at all three canonical viewports passes.
+
+The authoritative remaining-work specification is `docs/design/pixel-parity-plan.md`. The next checkpoint is Phase 0 of that document: full-viewport reference comparison, signed-in shell coverage, ultra-wide stress coverage, and reproducible side-by-side/overlay/difference evidence. Existing baselines remain regression evidence only.
 
 ### Pixel-fidelity recovery
 
