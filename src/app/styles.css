@@ -1,32 +1,6 @@
+@import "./theme/tokens.css";
+
 :root {
-  color-scheme: dark;
-  --ink: #f8f4eb;
-  --muted: #c3bcd1;
-  --night: #0d0a14;
-  --crypt: #171220;
-  --stone: #241b31;
-  --edge: #493a5e;
-  --edge-bright: #6d5685;
-  --ecto: #75f2ee;
-  --candle: #ffd166;
-  --blood: #ff7188;
-  --moss: #43d17d;
-  --focus: #ffe59a;
-  --code-surface: #120d1a;
-  --code-line: #251b31;
-  --code-selection: #31525f;
-  --code-gutter: #9187a3;
-  --code-keyword: #e6a8ff;
-  --code-comment: #8fcb78;
-  --code-number: #ff9b78;
-  --shadow: rgb(4 2 8 / 55%);
-  --panel: linear-gradient(145deg, rgb(31 23 43 / 96%), rgb(20 15 29 / 96%));
-  --display: Georgia, "Times New Roman", serif;
-  --interface: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --radius-small: 0.5rem;
-  --radius-medium: 0.75rem;
-  --radius-large: 1rem;
   font-family: var(--interface);
   line-height: 1.5;
   background-color: var(--night);

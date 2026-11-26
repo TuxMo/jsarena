@@ -37,6 +37,7 @@ JS Arena is one browser-based JavaScript learning game at jsarena.com with Learn
 - **Package manager:** pnpm only
 - **Language:** TypeScript, strict
 - **App:** React + Vite, CodeMirror, Phaser, QuickJS (WASM) in a Web Worker
+- **Typography:** self-hosted Source Serif 4, Inter, and JetBrains Mono through pinned Fontsource packages
 - **Tests:** Vitest, fast-check, Playwright
 - **Hosting:** Cloudflare Workers Static Assets
 - **Libraries:** latest stable release at install time, pinned through the lockfile
@@ -148,6 +149,7 @@ src/core/responses/        # Response shapes for each API area, declared once an
 src/core/gallery/          # Gallery discovery vocabularies and shared search/filter/sort contracts
 migrations/                # drizzle-kit SQL migrations for local D1 (config: drizzle.config.ts); generated, then formatted by biome
 src/app/                   # App component and styles; no specs in src/
+src/app/theme/             # Semantic design tokens and deterministic primitive state sheet
 src/assets/atmosphere/     # Original decorative environment plates; never characters or gameplay state
 src/app/routes/            # AppRoute and RouteParameter (paths), BattleLink and DraftLink, LazyView, PageRoutes
 src/app/scope/             # Scope, Held, Provided, Absent: React context as a class

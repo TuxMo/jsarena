@@ -1,6 +1,6 @@
 # Third-party notices
 
-JS Arena bundles the following open-source packages in its production build. Each is used under its own license; none is relicensed under Apache-2.0. Versions are pinned in `pnpm-lock.yaml`. The list was produced with `pnpm licenses list --prod` on 2026-11-09.
+JS Arena bundles the following open-source packages in its production build. Each is used under its own license; none is relicensed under Apache-2.0. Versions are pinned in `pnpm-lock.yaml`. The list was produced with `pnpm licenses list --prod` and updated for the redesign typography packages on 2026-11-26.
 
 | Package                             | Version | License                                                           |
 | ----------------------------------- | ------- | ----------------------------------------------------------------- |
@@ -12,6 +12,9 @@ JS Arena bundles the following open-source packages in its production build. Eac
 | @codemirror/state                   | 6.7.6   | MIT                                                               |
 | @codemirror/streamparser            | 6.0.0   | MIT                                                               |
 | @codemirror/view                    | 6.43.15 | MIT                                                               |
+| @fontsource/inter                   | 5.3.0   | OFL-1.1                                                           |
+| @fontsource/jetbrains-mono          | 5.3.0   | OFL-1.1                                                           |
+| @fontsource/source-serif-4          | 5.3.1   | OFL-1.1                                                           |
 | @jitl/quickjs-ffi-types             | 0.32.0  | MIT                                                               |
 | @jitl/quickjs-wasmfile-release-sync | 0.32.0  | MIT (includes QuickJS by Fabrice Bellard and Charlie Gordon, MIT) |
 | @lezer/common                       | 1.5.5   | MIT                                                               |
@@ -52,10 +55,13 @@ Taken from each package's license file in `node_modules` on 2026-11-11.
 | `@remix-run/route-pattern`                                                                  | Copyright (c) 2025 Shopify Inc.                                                                                                                                                                                                                                                                          |
 | `cookie-es`                                                                                 | Copyright (c) Pooya Parsa; Copyright (c) 2012-2014 Roman Shtylman                                                                                                                                                                                                                                        |
 | `eventemitter3`                                                                             | Copyright (c) 2014 Arnout Kazemier                                                                                                                                                                                                                                                                       |
+| `@fontsource/inter`                                                                         | Copyright 2016 The Inter Project Authors                                                                                                                                                                                                                                                                 |
+| `@fontsource/jetbrains-mono`                                                                | Copyright 2020 The JetBrains Mono Project Authors                                                                                                                                                                                                                                                        |
+| `@fontsource/source-serif-4`                                                                | Copyright Google Inc.                                                                                                                                                                                                                                                                                    |
 
 ## MIT License
 
-Every package above is distributed under the following terms, with the copyright line listed for it.
+Every MIT package above is distributed under the following terms, with the copyright line listed for it. The three `@fontsource/*` packages are distributed under SIL Open Font License 1.1 instead. The complete OFL text is included in each package's `LICENSE` file.
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

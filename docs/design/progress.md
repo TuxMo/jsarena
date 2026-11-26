@@ -16,7 +16,12 @@ This ledger records implemented UX slices, their verification evidence, and the 
 
 ## Active checkpoint — Phase 1 measured design system
 
-- Next work: measure the immutable references into `system-spec.md`, implement the deterministic primitive state sheet, identify and self-host the required licensed fonts, and encode one semantic token source without changing page compositions prematurely.
+- Measured specification: `system-spec.md` now records the viewport frame, spacing, colors, typography, shell, panels, controls, title rail, character staging, responsive rules, layer order, primitive states, and delivery constraints as numeric contracts.
+- Reference conflict: the desktop concepts have independently generated header boundaries from 59px to 74px. The shared-shell contract normalizes to 64px desktop/tablet and the exact 48px mobile Landing boundary. Landing needs a corrected shell reference and owner disposition before final parity approval; page-specific header-height overrides are prohibited.
+- Implemented in the working tree: pinned self-hosted Latin subsets for Source Serif 4, Inter, and JetBrains Mono; production font imports; one semantic token source with compatibility aliases; and synchronized provenance, third-party notices, and source guidance.
+- Size evidence: the production build succeeds, but `pnpm size:report` truthfully fails at 117.2 KiB against the 110.0 KiB landing budget. The budget remains unchanged; shared-shell cleanup must recover 7.2 KiB before Phase 1 closes.
+- Verification: the focused real-browser typography journey passes, and the canonical gate passes 4,597 tests with 100% coverage for every metric.
+- Next work: implement the deterministic primitive state sheet and recover the landing-size budget before changing page compositions.
 
 ## Completed checkpoints
 

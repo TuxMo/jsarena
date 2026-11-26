@@ -4,7 +4,9 @@ All code, lesson content, opponent strategies, and art in this repository were w
 
 ## Art
 
-Every monster is SVG geometry generated in `src/core/appearance/` from a seed. Board tiles are drawn with Phaser graphics primitives in `src/core/renderer/board-painter.ts`. The interface uses system font stacks.
+Every monster is SVG geometry generated in `src/core/appearance/` from a seed. Board tiles are drawn with Phaser graphics primitives in `src/core/renderer/board-painter.ts`.
+
+The interface self-hosts the Latin subsets of Source Serif 4, Inter, and JetBrains Mono through the pinned `@fontsource/source-serif-4`, `@fontsource/inter`, and `@fontsource/jetbrains-mono` production packages. Vite includes their WOFF2 files in the application build; no font is loaded from a third-party service. Each family is distributed under SIL Open Font License 1.1, with its license text shipped in the corresponding installed package and its copyright recorded in `THIRD_PARTY_NOTICES.md`.
 
 The decorative laboratory and colosseum atmosphere plates in `src/assets/atmosphere/` were generated specifically for JS Arena with OpenAI's built-in image-generation tool on 2026-11-15. The prompts required original, character-free environments with no text, logos, or gameplay state. The generated PNG previews were resized and encoded as JPEG files for the application. They are supporting backgrounds only and do not replace procedural monster art.
 
