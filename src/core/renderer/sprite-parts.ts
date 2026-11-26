@@ -33,7 +33,7 @@ export class LabelStyle {
   }
 }
 export class SpriteParts {
-  private static readonly LAYER_SCALE = 0.78;
+  private static readonly LAYER_SCALE = 0.88;
   private static readonly MARKER_LINE = 3;
   private static readonly MARKER_RADIUS = 0.34;
   private static readonly MARKER_Y = 0.28;

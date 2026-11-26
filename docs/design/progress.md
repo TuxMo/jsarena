@@ -129,14 +129,17 @@ The earlier completion claim was rejected by owner review because the running ap
 
 ### Pixel-fidelity recovery
 
-- Landing: rebuilt as a full-bleed arena composition with a procedural foreground cast, mockup-shaped journey rail, responsive mobile/tablet arrangements, and compact actions. Direct viewport comparison and final art/crop tuning remain active.
+- Landing: rebuilt as a full-bleed arena composition with a procedural foreground cast, mockup-shaped journey rail, compact actions, and purpose-designed desktop, tablet, and phone arrangements.
 - Shell: motion preferences moved from the primary header to the footer disclosure, preserving all three modes while matching the approved header hierarchy. Signed-out account treatment remains a truthful difference from the signed-in concept state.
-- Learning catalogue: title rail, procedural track guides, progress hierarchy, card geometry, environmental stage, and responsive compositions are being rebuilt from the references. Real content remains three available tracks rather than the six illustrative concept cards.
-- Track detail: the sidebar/list composition is being tightened to the approved summary-and-timeline hierarchy; final viewport comparison remains open.
-- Workbenches: the arena renderer now reserves a larger environmental margin and renders over the original colosseum plate. The approved composition, controls, drawer hierarchy, and responsive panel behavior remain under direct comparison.
-- Monster Lab: the three-column preview, trait controls, and seed composition now use the laboratory/colosseum art direction; control density and final responsive comparison remain open.
-- Gallery, bot detail, leaderboard, shared states, and final deterministic browser baselines remain open for direct mockup comparison. Existing regression baselines are not evidence of concept fidelity.
-- Current focused evidence: renderer geometry unit specs, shell browser specs, track catalogue browser specs, typecheck, lint, formatter, and standards checker pass. The canonical quality gate, build, journeys, and visual-baseline regeneration have not yet been run for this recovery checkpoint.
+- Learning catalogue: rebuilt with the approved title rail, procedural track guides, progress hierarchy, card geometry, environmental stage, and responsive compositions. Real content remains three available tracks rather than the six illustrative concept cards.
+- Track detail: rebuilt around the approved summary-and-timeline hierarchy with a procedural track guide and responsive lesson sequence.
+- Workbenches: the arena renderer reserves the approved environmental margin and renders over the original colosseum plate. Learn and Battle retain real editor, drawer, replay, and responsive-panel behavior inside the redesigned composition.
+- Monster Lab: rebuilt as the approved preview, trait-control, and seed composition using the laboratory/colosseum art direction. Dedicated deterministic baselines now cover desktop, tablet, and phone; the earlier ledger claim without those baselines has been corrected.
+- Gallery: rebuilt with the framed title rail, discovery controls, portrait-led cards, responsive two-column tablet and one-column phone arrangements, and no phone overflow.
+- Bot detail: rebuilt with the laboratory identity card, description banner, truthful ranked state, rating/wins/matches tiles, primary actions, public source, and verified-history panel. No replay or strategy preview is fabricated where the product has no such data.
+- Leaderboard: rebuilt with the framed title rail, verified-mode bar, procedural top-three podium, responsive table, and phone ranking cards.
+- Visual evidence: the deterministic suite has been regenerated and directly inspected at 1672×941 desktop, 1024×768 tablet, and 390×844 phone viewports. It now includes Monster Lab rather than merely claiming it; all 34 applicable comparisons pass unchanged.
+- Final verification: `pnpm quality` passes 4,578 tests with 100% statements, branches, functions, and lines; `pnpm build` passes; and all 68 production-build Playwright journeys pass, including every-page accessibility, keyboard, motion, responsive, persistence, publishing, and sandbox checks.
 
 ## Deliberately deferred work
 

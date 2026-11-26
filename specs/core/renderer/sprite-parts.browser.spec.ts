@@ -38,7 +38,7 @@ describe("SpriteParts.roleMarker", () => {
 describe("SpriteParts.layerImage", () => {
   it("draws a texture layer at most of a cell, slightly above center", () => {
     const image = new SpriteParts(spec.scene, 100).layerImage("__DEFAULT");
-    expect([image.displayWidth, image.displayHeight, image.y]).toEqual([78, 78, -5]);
+    expect([image.displayWidth, image.displayHeight, image.y]).toEqual([88, 88, -5]);
   });
 });
 

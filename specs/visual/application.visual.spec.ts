@@ -10,6 +10,7 @@ const PAGES = [
     ready: ".arena-canvas canvas",
   },
   { name: "battle-workbench", path: "/battle", ready: ".arena-canvas canvas" },
+  { name: "monster-lab", path: "/monsters", ready: ".monster-lab" },
   { name: "not-found", path: "/missing-page", ready: ".not-found-message" },
 ] as const;
 

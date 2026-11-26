@@ -10,6 +10,7 @@
 }
 
 .gallery-heading {
+  position: relative;
   display: flex;
   gap: clamp(1rem, 3vw, 2rem);
   align-items: center;
@@ -19,8 +20,28 @@
   box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
 }
 
-.gallery-heading .page-header h1 {
-  margin: 0;
+.gallery-heading::before,
+.gallery-heading::after {
+  position: absolute;
+  top: 50%;
+  color: var(--candle);
+  content: "♨";
+  font-size: 2rem;
+  transform: translateY(-50%);
+}
+
+.gallery-heading::before {
+  left: 1.25rem;
+}
+
+.gallery-heading::after {
+  right: 1.25rem;
+}
+
+.gallery-heading h1 {
+  margin: 0 0 0 2.5rem;
+  color: var(--ink);
+  font-family: var(--display);
   font-size: clamp(1.65rem, 3vw, 2.5rem);
   text-transform: uppercase;
   letter-spacing: 0.045em;
@@ -91,7 +112,7 @@
   display: grid;
   grid-template-columns: 9.5rem minmax(0, 1fr);
   gap: 1rem;
-  min-height: 11.25rem;
+  min-height: 10.5rem;
   padding: 0.8rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
@@ -194,6 +215,17 @@
     border: 0;
   }
 
+  .gallery-heading h1 {
+    margin-left: 0;
+    font-size: clamp(1.5rem, 8vw, 2rem);
+    white-space: normal;
+  }
+
+  .gallery-heading::before,
+  .gallery-heading::after {
+    display: none;
+  }
+
   .gallery-controls {
     grid-template-columns: 1fr;
   }
@@ -221,7 +253,7 @@
 
 .bot-page {
   display: grid;
-  grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+  grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr);
   gap: clamp(1rem, 2.5vw, 2rem);
   min-height: 42rem;
   padding: clamp(1rem, 2.5vw, 2rem);
@@ -247,11 +279,22 @@
   gap: 0.8rem;
   padding: clamp(1rem, 3vw, 2rem);
   border-radius: 0.75rem;
+  background:
+    linear-gradient(180deg, rgb(24 13 33 / 28%), rgb(19 11 28 / 96%) 72%),
+    url("../../assets/atmosphere/laboratory.jpg") center / cover;
 }
 
-.bot-identity-card .page-header h1 {
+.bot-identity-card .monster-portrait {
+  margin: 3rem 0 2rem;
+  transform: scale(1.65);
+  filter: drop-shadow(0 0.75rem 0.75rem rgb(117 242 238 / 28%));
+}
+
+.bot-identity-card h1 {
+  margin: 0;
   color: var(--ink);
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
   text-align: center;
   text-transform: uppercase;
 }
@@ -279,10 +322,11 @@
 .bot-description {
   margin: 0;
   padding: 1.1rem 1.4rem;
-  border-radius: 0.65rem;
   color: var(--ink);
   font-family: var(--display);
   font-size: clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: 0;
+  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 50%);
 }
 
 .bot-history {
@@ -316,29 +360,55 @@
 
 .bot-status-row {
   justify-content: space-between;
-  padding: 0.85rem 1rem;
+  padding: 1rem;
   border-radius: 0.55rem;
 }
 
-.bot-status-row strong {
+.bot-ranked-label {
   color: var(--candle);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.bot-status-row > div {
+.bot-competitive-status {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: repeat(3, minmax(7rem, 1fr));
+  gap: 0.7rem;
+  flex: 1;
 }
 
-.bot-status-row span {
+.bot-ranked-label {
+  grid-column: 1 / -1;
+}
+
+.bot-competitive-fact {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
+  border-radius: 0.4rem;
+  background: rgb(15 10 24 / 80%);
+}
+
+.bot-competitive-fact span {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bot-competitive-fact strong {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.5rem;
 }
 
 .bot-actions button {
   min-height: 3rem;
   padding-inline: 1.2rem;
+  font-family: var(--display);
+  text-transform: uppercase;
 }
 
 .bot-actions button:first-child {
@@ -395,6 +465,11 @@
     justify-items: start;
   }
 
+  .bot-identity-card .monster-portrait {
+    margin: 2rem;
+    transform: scale(1.6);
+  }
+
   .bot-identity-card .bot-facts {
     grid-column: 2;
     text-align: left;
@@ -414,5 +489,13 @@
 
   .bot-actions {
     display: grid;
+  }
+
+  .bot-competitive-status {
+    grid-template-columns: 1fr;
+  }
+
+  .bot-ranked-label {
+    grid-column: 1;
   }
 }

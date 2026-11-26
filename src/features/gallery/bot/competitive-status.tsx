@@ -1,16 +1,27 @@
 import type { BotPage } from "../../../app/api/endpoints/published";
 import EN from "../../../core/ui/locale/en.json";
-import { Template } from "../../../core/ui/text/template";
+
+type CompetitiveFactProps = { readonly label: string; readonly value: number };
+
+export function CompetitiveFact({ label, value }: CompetitiveFactProps) {
+  return (
+    <div className="bot-competitive-fact">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
 
 export function CompetitiveStatus({ bot }: { readonly bot: BotPage }) {
   if (!bot.ranked) {
     return <strong>{EN.published.unranked}</strong>;
   }
-  const record = new Template(EN.published.verifiedRecord);
   return (
-    <div>
-      <strong>{EN.published.ranked}</strong>
-      <span>{record.fill({ wins: bot.verifiedWins, matches: bot.verifiedMatches })}</span>
+    <div className="bot-competitive-status">
+      <strong className="bot-ranked-label">{EN.published.ranked}</strong>
+      <CompetitiveFact label={EN.published.ratingLabel} value={bot.rating} />
+      <CompetitiveFact label={EN.published.wins} value={bot.verifiedWins} />
+      <CompetitiveFact label={EN.published.matches} value={bot.verifiedMatches} />
     </div>
   );
 }

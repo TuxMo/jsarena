@@ -28,4 +28,11 @@ describe("RankingTable", () => {
     await expect.element(rows.nth(1)).toHaveTextContent("1Gloomada1210");
     await expect.element(rows.nth(2)).toHaveTextContent("2Fanggrace1190");
   });
+
+  it("honors the leading monsters on the podium", async () => {
+    await render(<RankingTable entries={entries} />);
+
+    await expect.element(page.getByRole("img", { name: /^Gloom:/ })).toBeVisible();
+    await expect.element(page.getByRole("img", { name: /^Fang:/ })).toBeVisible();
+  });
 });

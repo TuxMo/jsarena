@@ -65,7 +65,10 @@ describe("BotPage", () => {
     const ranked = botOf({ ranked: true, verifiedWins: 7, verifiedMatches: 12 });
     await open(recordingClient(() => jsonReply(ranked)));
     await expect.element(page.getByText("Ranked")).toBeVisible();
-    await expect.element(page.getByText("7 verified wins · 12 verified matches")).toBeVisible();
+    await expect.element(page.getByText("Wins")).toBeVisible();
+    await expect.element(page.getByText("7", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Matches")).toBeVisible();
+    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
     await expect
       .element(
         page.getByText(
