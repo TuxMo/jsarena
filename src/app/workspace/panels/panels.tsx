@@ -30,16 +30,18 @@ export function WorkspacePanels(props: WorkspacePanelsProps) {
         </WorkspacePanel>
       </div>
       {navigation}
-      {controls}
-      <WorkspacePanel choice={WorkspacePanelChoice.DETAILS} selected={selected}>
-        {guidance && (
-          <details className="workspace-guidance">
-            <summary>{EN.learn.briefing}</summary>
-            {guidance}
-          </details>
-        )}
-        {drawer}
-      </WorkspacePanel>
+      <div className="workbench-console">
+        {controls}
+        <WorkspacePanel choice={WorkspacePanelChoice.DETAILS} selected={selected}>
+          {guidance && (
+            <details className="workspace-guidance">
+              <summary>{EN.learn.briefing}</summary>
+              {guidance}
+            </details>
+          )}
+          {drawer}
+        </WorkspacePanel>
+      </div>
     </>
   );
 }

@@ -53,6 +53,13 @@ describe("WorkspaceLayout", () => {
     ]);
   });
 
+  it("groups details and actions into one lower console", async () => {
+    await render(<WorkspaceLayout {...slots} />);
+    const console = document.querySelector(".workbench-console");
+    expect(console?.textContent).toContain("The controls");
+    expect(console?.textContent).toContain("The details");
+  });
+
   it("marks the layout as having a side column only when there is one", async () => {
     await render(<WorkspaceLayout {...slots} />);
     await expect.element(page.getByText("The goal")).toBeVisible();
