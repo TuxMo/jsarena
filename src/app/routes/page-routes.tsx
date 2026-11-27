@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 import { Route } from "react-router";
-import { NotFound } from "../shell/not-found";
 import { AppRoute, RouteParameter } from "./app-route";
 import { LazyView } from "./lazy-view";
 
@@ -30,7 +29,7 @@ export class PageRoutes {
     new PageRoute(AppRoute.GALLERY.path(), LazyView.GALLERY.element()),
     new PageRoute(AppRoute.GALLERY.pattern(RouteParameter.ITEM_ID), LazyView.BOT.element()),
     new PageRoute(AppRoute.LEADERBOARD.path(), LazyView.LEADERBOARD.element()),
-    new PageRoute(AppRoute.ANY.path(), <NotFound />),
+    new PageRoute(AppRoute.ANY.path(), LazyView.NOT_FOUND.element()),
   ]);
   private constructor(private readonly routes: readonly PageRoute[]) {}
   elements(): ReactElement[] {

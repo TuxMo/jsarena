@@ -1,6 +1,6 @@
 import type { Appearance } from "../../appearance/catalog";
 import { Accessory } from "../../appearance/parts";
-import EN from "../locale/en.json";
+import EN from "../locale/frame.en.json";
 import { Template } from "./template";
 
 export class LookDescriber {

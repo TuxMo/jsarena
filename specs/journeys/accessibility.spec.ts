@@ -406,10 +406,9 @@ test.describe("automated accessibility scan", () => {
       await scan(page, "narrow lesson list");
     });
 
-    test("the Monster Pit with the opponent list open", async ({ page }) => {
+    test("the Monster Pit with the opponent choices visible", async ({ page }) => {
       await page.goto("/battle");
-      await page.getByRole("button", { name: /^Opponent:/ }).click();
-      await expect(page.getByRole("dialog", { name: "Opponent" })).toBeVisible();
+      await expect(page.getByRole("group", { name: "Opponent" })).toBeVisible();
       await scan(page, "narrow opponent list");
     });
   });

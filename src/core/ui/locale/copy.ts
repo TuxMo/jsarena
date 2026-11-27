@@ -9,6 +9,7 @@ import type { KnownLanguageName } from "../../contracts/strategy";
 import type { DuelReasonName } from "../../engine/match/duel";
 import type { ImportProblemName } from "../../storage/import-problem";
 import type English from "./en.json";
+import type FrameEnglish from "./frame.en.json";
 
 export type DiagnosticCopy = {
   readonly title: string;
@@ -46,4 +47,4 @@ export type CopyTables = {
 
 type Complete<Copy extends CopyTables> = Copy;
 
-export type EnglishCopy = Complete<typeof English>;
+export type EnglishCopy = Complete<typeof English & typeof FrameEnglish>;

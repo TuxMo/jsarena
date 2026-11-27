@@ -23,6 +23,9 @@ export class LazyView {
   static readonly LEADERBOARD = new LazyView(() =>
     import("../pages/leaderboard-route").then((module) => ({ default: module.LeaderboardRoute })),
   );
+  static readonly NOT_FOUND = new LazyView(() =>
+    import("../shell/not-found").then((module) => ({ default: module.NotFound })),
+  );
   static readonly SIGNED_IN_CONTROLS = new LazyView(() =>
     import("../account/signed-in-controls").then((module) => ({
       default: module.SignedInControls,

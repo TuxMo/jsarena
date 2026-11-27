@@ -131,43 +131,6 @@
   },
   "location": "Line {line}",
   "locatedDetail": "{location}: {detail}",
-  "look": {
-    "portrait": "{name}: {look}",
-    "plain": "a {palette} {silhouette} with {eyes} eyes and a {mouth} mouth",
-    "accessorized": "a {palette} {silhouette} with {eyes} eyes and a {mouth} mouth, wearing {accessory}",
-    "fallback": "a stand-in look, because this monster was made by a different version of JS Arena",
-    "palettes": {
-      "bone": "bone-white",
-      "ectoplasm": "ectoplasm-green",
-      "pumpkin": "pumpkin-orange",
-      "moonlight": "moonlight-blue",
-      "bog": "bog-green",
-      "ember": "ember-red"
-    },
-    "silhouettes": {
-      "skeleton": "skeleton",
-      "ghost": "ghost",
-      "blob": "blob",
-      "imp": "imp"
-    },
-    "eyes": {
-      "round": "round",
-      "tall": "tall",
-      "hollow": "hollow"
-    },
-    "mouths": {
-      "grin": "grinning",
-      "fangs": "fanged",
-      "teeth": "toothy"
-    },
-    "accessories": {
-      "none": "",
-      "hat": "a witch hat",
-      "bow": "a bow",
-      "horns": "horns",
-      "stitches": "stitches"
-    }
-  },
   "board": {
     "actor": "{label} at column {x}, row {y}, health {health} of {maxHealth}, looking {expression}.",
     "defeated": " Defeated.",

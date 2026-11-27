@@ -5,7 +5,7 @@ import { FaceLayer } from "../appearance/face-layer";
 import { AppearanceGenerator } from "../appearance/generator";
 import type { AppearanceIdentity } from "../contracts/appearance";
 import { SvgDataUrl } from "../renderer/textures";
-import EN from "./locale/en.json";
+import EN from "./locale/frame.en.json";
 import { PortraitSize } from "./portrait-size";
 import { LookDescriber } from "./text/look";
 import { Template } from "./text/template";
