@@ -20,7 +20,7 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
         />
       </div>
       <div className="gallery-entry-copy">
-        <span className="gallery-status-label">
+        <span className="gallery-status-label" data-ranked={entry.ranked}>
           {entry.ranked ? EN.published.ranked : EN.published.unranked}
         </span>
         <h2>{displayName}</h2>
@@ -44,7 +44,10 @@ export function GalleryEntry({ entry }: { readonly entry: Entry }) {
           <ForkNote forkedFrom={entry.forkedFrom} />
         </div>
         <Link className="gallery-open" to={AppRoute.GALLERY.encodedChild(id)}>
-          {new Template(EN.published.open).fill({ name: displayName })}
+          <span aria-hidden="true">View bot</span>
+          <span className="visually-hidden">
+            {new Template(EN.published.open).fill({ name: displayName })}
+          </span>
         </Link>
       </div>
     </li>

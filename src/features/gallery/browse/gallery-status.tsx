@@ -45,7 +45,7 @@ export function GalleryEmpty({ filtered }: { readonly filtered: boolean }) {
 
 export function MoreButton({ onMore }: { readonly onMore: () => void }) {
   return (
-    <button type="button" onClick={onMore}>
+    <button type="button" className="gallery-more" onClick={onMore}>
       {EN.published.loadMore}
     </button>
   );

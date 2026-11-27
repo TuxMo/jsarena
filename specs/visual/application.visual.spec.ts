@@ -33,6 +33,53 @@ const VISUAL_APPEARANCE = {
     accessory: "none",
   },
 };
+const GALLERY_APPEARANCES = [
+  VISUAL_APPEARANCE,
+  {
+    ...VISUAL_APPEARANCE,
+    seed: 424_243,
+    recipe: {
+      silhouette: "skeleton",
+      paletteId: "bone",
+      eyes: "hollow",
+      mouth: "teeth",
+      accessory: "hat",
+    },
+  },
+  {
+    ...VISUAL_APPEARANCE,
+    seed: 424_244,
+    recipe: {
+      silhouette: "blob",
+      paletteId: "ectoplasm",
+      eyes: "tall",
+      mouth: "grin",
+      accessory: "bow",
+    },
+  },
+  {
+    ...VISUAL_APPEARANCE,
+    seed: 424_245,
+    recipe: {
+      silhouette: "imp",
+      paletteId: "ember",
+      eyes: "round",
+      mouth: "fangs",
+      accessory: "horns",
+    },
+  },
+] as const;
+const GALLERY_NAMES = [
+  "Hungry Chaser",
+  "Lantern Patrol",
+  "Wary Survivor",
+  "Zone Builder",
+  "Step Planner",
+  "Bait Runner",
+  "Edge Warden",
+  "Tile Hunter",
+  "Path Seeker",
+] as const;
 const GALLERY_ENTRY = {
   id: "visual-bot",
   displayName: "Lantern Warden",
@@ -93,13 +140,14 @@ for (const panelCase of MOBILE_WORKBENCH_PANELS) {
 }
 
 test("gallery matches its approved composition", async ({ page }) => {
-  const entries = Array.from({ length: 6 }, (_unused, index) => ({
+  const entries = Array.from({ length: 9 }, (_unused, index) => ({
     ...GALLERY_ENTRY,
     id: `visual-bot-${index}`,
-    displayName: `${GALLERY_ENTRY.displayName} ${index + 1}`,
+    displayName: GALLERY_NAMES[index],
+    appearance: GALLERY_APPEARANCES[index % GALLERY_APPEARANCES.length],
   }));
   await page.route("**/api/gallery?**", (route) =>
-    route.fulfill({ json: { items: entries, nextCursor: null } }),
+    route.fulfill({ json: { items: entries, nextCursor: "next" } }),
   );
   await page.goto("/gallery");
   await page.locator(".gallery-entry").first().waitFor();

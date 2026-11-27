@@ -29,6 +29,14 @@ const signedOut = new Anonymous();
 const DEFAULT_PATH = "/api/gallery?search=&silhouette=all&ranking=all&sort=newest";
 
 describe("GalleryBrowser", () => {
+  it("uses dense landscape cards for published monsters", async () => {
+    const { container } = await open(recordingClient(() => pageOf([entryOf()])));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    const bounds = container.querySelector(".gallery-entry")?.getBoundingClientRect();
+    expect(bounds?.height ?? 0).toBeGreaterThan(120);
+    expect(bounds?.height ?? 0).toBeLessThanOrEqual(192);
+  });
+
   it("lists published monsters without a session", async () => {
     const recording = recordingClient(() => pageOf([entryOf()]), signedOut);
     await open(recording);

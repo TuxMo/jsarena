@@ -15,6 +15,7 @@ export function GalleryControls({ selection, change }: GalleryControlsProps) {
         {EN.published.search}
         <input
           type="search"
+          placeholder={EN.published.search}
           value={value.search}
           maxLength={100}
           onChange={(event) => {
