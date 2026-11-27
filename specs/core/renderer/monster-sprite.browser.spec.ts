@@ -99,7 +99,7 @@ function along(x: number, y: number): [number, number][] {
 describe("MonsterSprite", () => {
   it("marks the player with a diamond base", async () => {
     await showWith(10);
-    expect(anyNear(along(center(0).x - MARKER_RADIUS, center(0).y + MARKER_Y), PLAYER_MARKER)).toBe(
+    expect(anyNear(along(center(0).x + MARKER_RADIUS, center(0).y + MARKER_Y), PLAYER_MARKER)).toBe(
       true,
     );
   });

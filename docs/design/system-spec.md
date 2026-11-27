@@ -141,8 +141,8 @@ mobile, and occupy no more than three lines at tablet.
 ## Arena projection
 
 The canonical 480×480 renderer projects the deterministic square simulation grid onto one
-three-quarter-perspective plane. The rear edge runs from `(96, 112)` to `(384, 112)` and the front
-edge from `(32, 448)` to `(448, 448)`. Columns interpolate between the left and right edges; rows
+three-quarter-perspective plane. The rear edge runs from `(62, 112)` to `(418, 112)` and the front
+edge from `(42, 448)` to `(438, 448)`. Columns interpolate between the left and right edges; rows
 interpolate from the rear horizon to the foreground. This mapping owns cells, highlights, actor
 centers, movement endpoints, and scene-bound effects.
 

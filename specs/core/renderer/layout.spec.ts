@@ -14,7 +14,7 @@ describe("BoardGeometry.of", () => {
   it("fits an 8 by 8 duel on the projected playable plane", () => {
     expect(geometryOf(8, 8)).toEqual({
       cellSize: 48,
-      originX: 96,
+      originX: 62,
       originY: 112,
     });
   });
@@ -29,14 +29,14 @@ describe("BoardGeometry.of", () => {
   it("caps cells for small lesson maps and centers the board", () => {
     expect(geometryOf(3, 3)).toEqual({
       cellSize: 96,
-      originX: 96,
+      originX: 62,
       originY: 112,
     });
   });
   it("uses the tighter dimension for wide boards", () => {
     expect(geometryOf(6, 5)).toEqual({
       cellSize: 64,
-      originX: 96,
+      originX: 62,
       originY: 112,
     });
   });
@@ -44,12 +44,12 @@ describe("BoardGeometry.of", () => {
 describe("BoardGeometry.cellCenter", () => {
   it("projects rear cells toward the horizon", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
-    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 182, y: 175 });
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 172, y: 175 });
   });
   it("widens cells toward the foreground", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
     expect([geometry.cell({ x: 0, y: 0 }).width(), geometry.cell({ x: 0, y: 7 }).width()]).toEqual([
-      36, 50,
+      45, 49,
     ]);
   });
 });
