@@ -148,4 +148,12 @@ describe("ArenaScene.stage", () => {
     );
     expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x89759f);
   });
+
+  it("bevels playable floor cells with a lighter edge", async () => {
+    await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
+    const graphics = scene.children.list.filter(
+      (object) => object instanceof Phaser.GameObjects.Graphics,
+    );
+    expect((graphics[1] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x182b49);
+  });
 });

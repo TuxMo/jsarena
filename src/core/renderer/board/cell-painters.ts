@@ -10,9 +10,12 @@ interface CellPainter {
 }
 class FloorPainter implements CellPainter {
   private static readonly COLOR = 0x14223a;
+  private static readonly LIGHT = 0x182b49;
   readonly kind = CellKind.FLOOR.name;
   paint(graphics: Graphics, square: ProjectedCell): void {
-    square.fill(graphics, FloorPainter.COLOR);
+    square.fill(graphics, FloorPainter.LIGHT, 0.78);
+    const center = square.inset(2);
+    center.fill(graphics, FloorPainter.COLOR);
   }
 }
 class WallPainter implements CellPainter {
