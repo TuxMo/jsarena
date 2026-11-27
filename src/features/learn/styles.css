@@ -792,11 +792,23 @@
 }
 
 .lesson-nav ol {
+  position: relative;
   display: grid;
   gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.lesson-nav ol::before {
+  content: "";
+  position: absolute;
+  top: 2.15rem;
+  bottom: 2.15rem;
+  left: 1.43rem;
+  width: 1px;
+  background: linear-gradient(var(--ecto), var(--edge-bright));
+  opacity: 0.55;
 }
 
 .lesson-nav ol a:hover {
@@ -810,7 +822,14 @@
 }
 
 .lesson-nav .mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 1.25rem;
+  place-items: center;
+  min-height: 1.25rem;
   width: 1.25rem;
+  background: var(--night);
   color: var(--candle);
   text-align: center;
 }

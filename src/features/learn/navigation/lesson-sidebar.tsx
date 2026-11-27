@@ -67,10 +67,9 @@ export function LessonSidebarLinks({
 }) {
   const challenges = data.challenges(track);
   const lessons = challenges.all();
-  const metadata = track.meta;
   return (
     <nav className="card lesson-nav" aria-label={EN.learn.lessons}>
-      <p className="lesson-nav-title">{metadata.title}</p>
+      <p className="lesson-nav-title">{EN.learn.lessons}</p>
       <ol>
         {lessons.map((challenge) => (
           <li key={challenge.id}>

@@ -43,6 +43,11 @@ describe("LessonSidebar", () => {
     await expect.element(page.getByRole("navigation", { name: "Lessons" })).toBeVisible();
   });
 
+  it("titles the lesson rail consistently across tracks", async () => {
+    await renderInApp(<LessonSidebar currentId={first.id} trackId="js" />);
+    await expect.element(page.getByText("Lessons", { exact: true })).toBeVisible();
+  });
+
   it("marks the lesson being read as the current page", async () => {
     await renderInApp(<LessonSidebar currentId={second.id} trackId="js" />);
     await expect
