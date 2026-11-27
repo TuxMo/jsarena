@@ -140,4 +140,12 @@ describe("ArenaScene.stage", () => {
       (graphics[3] as Phaser.GameObjects.Graphics).depth,
     ]).toEqual([4, true, true, 100]);
   });
+
+  it("lights individual foreground stones instead of drawing flat rails", async () => {
+    await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
+    const graphics = scene.children.list.filter(
+      (object) => object instanceof Phaser.GameObjects.Graphics,
+    );
+    expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x89759f);
+  });
 });
