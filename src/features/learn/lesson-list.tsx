@@ -126,6 +126,7 @@ export function LessonListView({
   const lessons = challenges.all();
   return (
     <section className="lesson-list">
+      <TrackTitleRail track={track} />
       <TrackHeader track={track} progress={progress} trackChallenges={challenges} />
       <ol aria-label={EN.learn.lessons}>
         {lessons.map((challenge, index) => (
@@ -141,6 +142,16 @@ export function LessonListView({
         ))}
       </ol>
     </section>
+  );
+}
+
+export function TrackTitleRail({ track }: { readonly track: Track }) {
+  const metadata = track.meta;
+  return (
+    <header className="track-title-rail">
+      <PageHeading title={metadata.title} />
+      <p>{metadata.description}</p>
+    </header>
   );
 }
 
@@ -164,7 +175,7 @@ export function TrackHeader({
       </Link>
       <div className="track-header-content">
         <TrackGuide track={track} />
-        <PageHeading title={data.title()} />
+        <h2>{data.title()}</h2>
         <p className="lede">{data.description()}</p>
         {next && (
           <Link

@@ -124,14 +124,19 @@ async function seedTrackProgress(page: import("@playwright/test").Page): Promise
           transaction.onerror = () => reject(transaction.error);
         };
       }),
-    { schemaVersion: 3, completed: { js: ["wandering-skeleton@1:javascript"] } },
+    {
+      schemaVersion: 3,
+      completed: {
+        js: ["wandering-skeleton@1:javascript", "lexical-specter@1:javascript"],
+      },
+    },
   );
 }
 
 for (const pageCase of PAGES) {
   test(`${pageCase.name} matches its approved composition`, async ({ page }) => {
     await seedAppearance(page);
-    if (pageCase.name === "tracks") {
+    if (pageCase.name === "tracks" || pageCase.name === "track-detail") {
       await seedTrackProgress(page);
     }
     await page.goto(pageCase.path);

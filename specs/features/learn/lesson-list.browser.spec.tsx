@@ -37,6 +37,8 @@ describe("LessonList", () => {
     const { container } = await renderInApp(<LessonList trackId="js" />);
     const links = [...container.querySelectorAll("ol a")].map((link) => link.getAttribute("href"));
     expect(links).toEqual(jsLessons.map((challenge) => `/learn/js/${challenge.id}`));
+    await expect.element(page.getByRole("heading", { level: 1, name: "JavaScript" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { level: 2, name: "JavaScript" })).toBeVisible();
   });
 
   it("marks a lesson completed in the player's language", async () => {
