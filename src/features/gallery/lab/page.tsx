@@ -41,7 +41,12 @@ export function LoadedLab({ look, onChange }: LookBinding) {
       <PageHeading title="Monster Lab" />
       <p className="lede">Build a stable procedural look for your arena monster.</p>
       <div className="lab-workspace">
-        <LabPreview look={look} expression={expression} pose={pose} backdrop={backdrop} />
+        <div className="lab-stage">
+          <LabPreview look={look} expression={expression} pose={pose} backdrop={backdrop} />
+          <p className="lab-compatible">
+            Compatibility: Ready for arena use. This appearance works with Learn and Battle.
+          </p>
+        </div>
         <div className="lab-traits">
           <LookControls look={look} onChange={onChange} />
           <PreviewControls
@@ -61,9 +66,6 @@ export function LoadedLab({ look, onChange }: LookBinding) {
           onBackdrop={setBackdrop}
         />
       </div>
-      <p className="lab-compatible">
-        Compatibility: Ready for arena use. This appearance works with Learn and Battle.
-      </p>
       <div className="lab-actions">
         <span>Preview changes only until you save them.</span>
         <div className="button-row">

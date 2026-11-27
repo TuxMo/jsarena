@@ -4,6 +4,7 @@ import { EvidenceReport } from "../../scripts/parity/evidence-report.ts";
 import { ImageComparison } from "../../scripts/parity/image-comparison.ts";
 
 const LESSON_APPEARANCE_SEED = 23;
+const LAB_APPEARANCE_SEED = 424_242;
 
 const APPEARANCE = {
   seed: 424_242,
@@ -72,8 +73,9 @@ for (const pageCase of PAGES) {
     test(`${pageCase.name} ${viewport.name} produces parity evidence`, async ({ browser }) => {
       const dimensions = desktopDimensions(pageCase.name, viewport);
       const page = await browser.newPage({ viewport: dimensions, deviceScaleFactor: 1 });
-      if (pageCase.name === "lesson-workbench") {
-        await seedAppearance(page);
+      if (pageCase.name === "lesson-workbench" || pageCase.name === "monster-lab") {
+        const seed = pageCase.name === "monster-lab" ? LAB_APPEARANCE_SEED : LESSON_APPEARANCE_SEED;
+        await seedAppearance(page, seed);
       }
       await seedRoutes(page);
       await page.goto(pageCase.path);
@@ -119,7 +121,7 @@ for (const pageCase of PAGES) {
   }
 }
 
-async function seedAppearance(page: import("@playwright/test").Page): Promise<void> {
+async function seedAppearance(page: import("@playwright/test").Page, seed: number): Promise<void> {
   await page.addInitScript((seed) => {
     const randomValues = crypto.getRandomValues.bind(crypto);
     let available = true;
@@ -131,7 +133,7 @@ async function seedAppearance(page: import("@playwright/test").Page): Promise<vo
       array[0] = seed;
       return array;
     };
-  }, LESSON_APPEARANCE_SEED);
+  }, seed);
 }
 
 function desktopDimensions(

@@ -49,6 +49,10 @@
   background: rgb(26 15 37 / 92%);
   box-shadow: inset 0 0 2rem rgb(0 0 0 / 25%);
 }
+.lab-stage {
+  display: grid;
+  gap: 1rem;
+}
 .lab-preview {
   min-height: 33rem;
   display: grid;
@@ -118,7 +122,6 @@
   display: grid;
   align-content: start;
   overflow: hidden auto;
-  max-height: 33rem;
 }
 .lab-preview-controls {
   display: grid;

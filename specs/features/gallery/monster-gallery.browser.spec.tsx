@@ -106,6 +106,14 @@ describe("Monster Lab", () => {
     ).toBe(true);
   });
 
+  it("keeps compatibility guidance directly beneath the preview stage", async () => {
+    await openLab();
+    const preview = document.querySelector(".lab-preview")?.getBoundingClientRect();
+    const compatibility = document.querySelector(".lab-compatible")?.getBoundingClientRect();
+    expect(compatibility?.top ?? 0).toBeGreaterThan(preview?.bottom ?? Number.MAX_VALUE);
+    expect(Math.abs((compatibility?.right ?? 0) - (preview?.right ?? 1))).toBeLessThan(2);
+  });
+
   it("keeps choices compatible when the silhouette changes", async () => {
     await openLab();
     await userEvent.click(page.getByRole("radio", { name: "Silhouette: ghost" }));
