@@ -690,10 +690,14 @@
   }
 
   .workbench-console {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(30rem, 1fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(30rem, 1fr);
     gap: 1rem;
     align-items: start;
+    width: calc(100% + 19.125rem);
+    margin-left: -19.125rem;
   }
 
   .workbench-console > .controls {

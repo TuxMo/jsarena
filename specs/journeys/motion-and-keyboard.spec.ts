@@ -165,7 +165,10 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
   );
   const goalBox = await page.getByRole("region", { name: "Goal" }).boundingBox();
   const sideBox = await page.getByRole("navigation", { name: "Lessons" }).boundingBox();
+  const consoleBox = await page.locator(".workbench-console").boundingBox();
   expect(goalBox?.x).toBe(sideBox?.x);
+  expect(consoleBox?.x).toBe(goalBox?.x);
+  expect(consoleBox?.width).toBe(goalBox?.width);
   expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
 
