@@ -2,7 +2,8 @@
   display: grid;
   gap: 1.25rem;
   min-height: 38rem;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  margin-inline: -2.25rem;
+  padding: 1rem 0 2rem;
   background:
     linear-gradient(105deg, rgb(12 9 18 / 96%), rgb(37 20 46 / 82%)),
     url("../../assets/atmosphere/colosseum.jpg") center / cover;
@@ -11,9 +12,23 @@
 
 .leaderboard-heading {
   position: relative;
-  padding: 0.8rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--candle) 55%, var(--edge));
-  background: linear-gradient(90deg, rgb(38 22 48 / 96%), rgb(20 14 31 / 96%));
+  justify-self: center;
+  width: 53rem;
+  height: 4.1rem;
+  padding: 0.35rem 1.5rem;
+  border: 2px solid color-mix(in srgb, var(--candle) 42%, var(--edge));
+  clip-path: polygon(
+    1.25rem 0,
+    calc(100% - 1.25rem) 0,
+    100% 50%,
+    calc(100% - 1.25rem) 100%,
+    1.25rem 100%,
+    0 50%
+  );
+  background: linear-gradient(180deg, rgb(55 31 59 / 98%), rgb(25 15 35 / 98%));
+  box-shadow:
+    inset 0 0 0 0.2rem rgb(15 8 25 / 55%),
+    0 0 1.5rem rgb(235 157 82 / 12%);
   text-align: center;
 }
 
@@ -39,7 +54,8 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: 2.7rem;
+  line-height: 1.15;
   text-transform: uppercase;
   letter-spacing: 0.035em;
 }
@@ -60,6 +76,12 @@
   margin: 0;
   color: #6ff8f0;
   font-family: var(--display);
+}
+
+.leaderboard-mode-bar p::before {
+  margin-right: 0.8rem;
+  content: "◇";
+  font-size: 1.55rem;
 }
 
 .leaderboard-mode-bar [role="tablist"] {
@@ -93,7 +115,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
-  margin: 0 2rem 1rem;
+  margin: 0 4rem 1rem;
   padding: 0;
   list-style: none;
 }
@@ -104,17 +126,33 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.15rem 0.8rem;
-  min-height: 8rem;
+  min-height: 8.8rem;
   padding: 0.75rem 1rem;
-  border: 2px solid #9a6675;
-  clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%, 0 1rem);
-  background: linear-gradient(145deg, rgb(52 31 60 / 97%), rgb(20 13 29 / 98%));
+  border: 2px solid #a66778;
+  border-radius: 0.9rem 0.9rem 0.35rem 0.35rem;
+  clip-path: polygon(
+    1.25rem 0,
+    calc(100% - 1.25rem) 0,
+    100% 1.25rem,
+    100% calc(100% - 0.7rem),
+    calc(100% - 0.7rem) 100%,
+    0.7rem 100%,
+    0 calc(100% - 0.7rem),
+    0 1.25rem
+  );
+  background:
+    radial-gradient(circle at 30% 45%, rgb(197 118 164 / 18%), transparent 35%),
+    linear-gradient(145deg, rgb(52 31 60 / 98%), rgb(20 13 29 / 99%));
+  box-shadow: inset 0 0 1.5rem rgb(255 255 255 / 4%);
 }
 
 .ranking-podium li:first-child {
   order: 2;
   border-color: var(--candle);
-  box-shadow: 0 0 1.4rem rgb(255 209 102 / 28%);
+  transform: translateY(-0.65rem);
+  box-shadow:
+    inset 0 0 1.8rem rgb(255 209 102 / 12%),
+    0 0 1.4rem rgb(255 209 102 / 28%);
 }
 
 .ranking-podium li:nth-child(2) {
@@ -128,6 +166,7 @@
 
 .ranking-podium .monster-portrait {
   grid-row: 1 / 4;
+  filter: drop-shadow(0 0.65rem 0.35rem rgb(0 0 0 / 55%));
 }
 
 .podium-rank {
@@ -156,16 +195,60 @@
 .leaderboard table {
   width: 100%;
   border: 1px solid var(--edge-bright);
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 0.65rem;
   background: rgb(14 10 21 / 88%);
 }
 
 .leaderboard caption,
 .leaderboard th,
 .leaderboard td {
-  padding: 0.85rem 1rem;
+  height: 2.7rem;
+  padding: 0.25rem 0.8rem;
   border-bottom: 1px solid var(--edge);
   text-align: left;
+}
+
+.leaderboard tbody {
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.leaderboard tbody tr:nth-child(-n + 3) td:first-child {
+  color: var(--candle);
+  font: 800 1.15rem var(--display);
+}
+
+.ranking-bot {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.ranking-bot .monster-portrait {
+  flex: 0 0 auto;
+}
+
+.ranking-owner::before,
+.ranking-rating::before {
+  margin-right: 0.3rem;
+  color: #5cf4ed;
+}
+
+.ranking-owner::before {
+  content: "◇";
+}
+
+.ranking-rating::before {
+  content: "⚔";
+}
+
+.ranking-table td:nth-child(4) {
+  color: var(--candle);
+  font: 700 1.05rem var(--display);
 }
 
 .leaderboard caption,
@@ -175,8 +258,30 @@
   font-size: 1.05rem;
 }
 
+.leaderboard caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (min-width: 42.01rem) and (max-width: 64rem) {
+  .leaderboard {
+    margin-inline: -1.6rem;
+  }
+}
+
 @media (max-width: 42rem) {
+  .leaderboard {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+
   .leaderboard-heading {
+    width: 100%;
+    height: auto;
     padding-inline: 2.4rem;
   }
 
@@ -237,8 +342,12 @@
 
   .leaderboard caption {
     display: block;
+    position: static;
     width: 100%;
+    height: auto;
+    padding: 0.85rem 1rem;
     text-align: left;
+    clip: auto;
   }
 
   .leaderboard tr {

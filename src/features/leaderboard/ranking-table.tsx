@@ -42,7 +42,7 @@ export function PodiumEntry({
   return (
     <li>
       <span className="podium-rank">{position}</span>
-      <MonsterPortrait name={entry.displayName} appearance={appearance} />
+      <MonsterPortrait name={entry.displayName} appearance={appearance} size={112} />
       <strong>{entry.displayName}</strong>
       <span>@{entry.handle}</span>
       <b>{entry.rating}</b>

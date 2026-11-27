@@ -36,9 +36,10 @@ describe("LeaderboardPage", () => {
     await showPage(false, () => json(200, firstPage));
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Leaderboard" }))
+      .element(page.getByRole("heading", { level: 1, name: "Arena Leaderboard" }))
       .toBeVisible();
     await expect.element(page.getByRole("cell", { name: "Gloom" })).toBeVisible();
+    expect(document.querySelectorAll(".ranking-bot .monster-portrait")).toHaveLength(1);
     expect(page.getByRole("heading", { name: "Your ranked bots" }).elements()).toHaveLength(0);
   });
 

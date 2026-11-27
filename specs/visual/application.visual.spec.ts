@@ -176,7 +176,7 @@ test("bot detail matches its approved composition", async ({ page }) => {
 });
 
 test("leaderboard matches its approved composition", async ({ page }) => {
-  const entries = Array.from({ length: 8 }, (_unused, index) => ({
+  const entries = Array.from({ length: 10 }, (_unused, index) => ({
     displayName: `Arena Warden ${index + 1}`,
     handle: `player_${index + 1}`,
     rating: 1634 - index * 21,

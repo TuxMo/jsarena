@@ -173,9 +173,9 @@ The authoritative remaining-work specification is `docs/design/pixel-parity-plan
 - Monster Lab: rebuilt as the approved preview, trait-control, and seed composition using the laboratory/colosseum art direction. Dedicated deterministic baselines now cover desktop, tablet, and phone; the earlier ledger claim without those baselines has been corrected.
 - Gallery: rebuilt with the framed title rail, discovery controls, portrait-led cards, responsive two-column tablet and one-column phone arrangements, and no phone overflow.
 - Bot detail: rebuilt with the laboratory identity card, description banner, truthful ranked state, rating/wins/matches tiles, primary actions, public source, and verified-history panel. No replay or strategy preview is fabricated where the product has no such data.
-- Leaderboard: rebuilt with the framed title rail, verified-mode bar, procedural top-three podium, responsive table, and phone ranking cards.
-- Visual evidence: the deterministic suite has been regenerated and directly inspected at 1672×941 desktop, 1024×768 tablet, and 390×844 phone viewports. It now includes Monster Lab rather than merely claiming it; all 34 applicable comparisons pass unchanged.
-- Final verification: `pnpm quality` passes 4,578 tests with 100% statements, branches, functions, and lines; `pnpm build` passes; and all 68 production-build Playwright journeys pass, including every-page accessibility, keyboard, motion, responsive, persistence, publishing, and sandbox checks.
+- Leaderboard: the canonical desktop composition now aligns its title rail at y=112, mode bar at y=198, podium at y=271, and table at y=438 against reference targets y=112, y=194, y=270, and y=434. The rebuilt surface adds clipped theatrical rails, ranked podium frames, larger procedural leaders, and procedural portraits in every table row while preserving the truthful four-field response instead of inventing concept-only wins or match counts. Tablet and phone retain separate stacked compositions without overflow.
+- Visual evidence: the deterministic regression suite covers all three canonical viewports. Reference-parity enforcement still reports mismatch and remains the completion authority; passing regression baselines must not be represented as reference parity.
+- Final verification: the canonical gate passes 4,619 tests with 100% statements, branches, functions, and lines. Final build, journey, stress, parity-evidence, and owner-review phases remain open.
 
 ## Deliberately deferred work
 

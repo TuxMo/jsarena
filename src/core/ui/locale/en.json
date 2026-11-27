@@ -474,7 +474,7 @@
     }
   },
   "leaderboard": {
-    "title": "Leaderboard",
+    "title": "Arena Leaderboard",
     "verifiedOnly": "Verified matches only.",
     "modesLabel": "Leaderboard views",
     "modes": {

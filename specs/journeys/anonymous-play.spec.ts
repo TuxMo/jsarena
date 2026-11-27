@@ -16,7 +16,7 @@ test("playing without an account makes no request that needs a session", async (
   await page.getByRole("button", { name: "Run" }).first().click();
   await page.goto("/gallery");
   await page.goto("/leaderboard");
-  await expect(page.getByRole("heading", { level: 1, name: "Leaderboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Arena Leaderboard" })).toBeVisible();
   expect(calls.filter((call) => !PUBLIC_CALLS.some((allowed) => allowed.test(call)))).toEqual([]);
 });
 
