@@ -60,17 +60,21 @@ class TrackCardData {
 
 class TrackResume {
   constructor(
-    private readonly track: Track,
-    private readonly nextId: string,
+    private readonly card: TrackCardData,
+    private readonly lessonPath: string,
   ) {}
 
   path(): string {
-    return AppRoute.LEARN.learnLesson(this.track.id, this.nextId);
+    return this.lessonPath;
   }
 
   label(): string {
-    const metadata = this.track.meta;
+    const metadata = this.card.metadata();
     return new Template(EN.learn.continueLearning).fill({ title: metadata.title });
+  }
+
+  data(): TrackCardData {
+    return this.card;
   }
 }
 
@@ -86,11 +90,9 @@ class TrackRecommendation {
 
   private resumeFor(track: Track): TrackResume | undefined {
     const progress = this.progress.forTrack(track.id);
-    if (progress.doneCount() === 0) {
-      return undefined;
-    }
-    const next = progress.next();
-    return next ? new TrackResume(track, next.id) : undefined;
+    const next = progress.doneCount() === 0 ? undefined : progress.next();
+    const path = next ? AppRoute.LEARN.learnLesson(track.id, next.id) : undefined;
+    return path ? new TrackResume(new TrackCardData(track, this.progress), path) : undefined;
   }
 }
 
@@ -148,9 +150,47 @@ export function ContinueLearning({ progress }: { readonly progress: CourseProgre
     return null;
   }
   return (
-    <Link className="continue-learning" to={resume.path()}>
-      {resume.label()}
+    <div className="learning-resume">
+      <ResumeCard resume={resume} />
+      <LearningSummary progress={progress} />
+    </div>
+  );
+}
+
+export function ResumeCard({ resume }: { readonly resume: TrackResume }) {
+  const card = resume.data();
+  const metadata = card.metadata();
+  const appearance = AppearanceGenerator.CURRENT.create(metadata.appearanceSeed);
+  const progress = new Template(EN.learn.courseProgress).fill({
+    done: card.done(),
+    total: card.total(),
+  });
+  return (
+    <Link aria-label={resume.label()} className="continue-learning" to={resume.path()}>
+      <MonsterPortrait name={metadata.title} appearance={appearance} />
+      <strong>{EN.learn.resumeTitle}</strong>
+      <h2>{metadata.title}</h2>
+      <span className="resume-next">{card.nextTitle()}</span>
+      <span className="resume-progress">{progress}</span>
+      <b>{EN.learn.continueLesson}</b>
     </Link>
+  );
+}
+
+export function LearningSummary({ progress }: { readonly progress: CourseProgress }) {
+  const done = progress.doneCount();
+  const lessons = new Template(
+    done === 1 ? EN.learn.lessonCompleted : EN.learn.lessonsCompleted,
+  ).fill({ done });
+  const tracks = new Template(EN.learn.tracksExplored).fill({
+    done: progress.exploredCount(),
+    total: TracksRegistry.INSTANCE.allTracks().length,
+  });
+  return (
+    <aside className="learning-summary">
+      <span>{lessons}</span>
+      <span className="summary-track">{tracks}</span>
+    </aside>
   );
 }
 

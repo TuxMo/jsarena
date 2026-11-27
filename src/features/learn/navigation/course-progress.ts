@@ -19,6 +19,13 @@ export class CourseProgress {
     return total;
   }
 
+  exploredCount(): number {
+    const registry = TracksRegistry.INSTANCE;
+    const tracks = registry.allTracks();
+    const explored = tracks.filter((track) => this.hasProgress(track.id));
+    return explored.length;
+  }
+
   forTrack(trackId: string): TrackProgress {
     return new TrackProgress(trackId, this.completed.get(trackId) ?? new Set());
   }
@@ -35,6 +42,11 @@ export class CourseProgress {
     const updated = new Map(this.completed);
     updated.set(trackId, keys);
     return new CourseProgress(updated);
+  }
+
+  private hasProgress(trackId: string): boolean {
+    const progress = this.forTrack(trackId);
+    return progress.doneCount() > 0;
   }
 }
 

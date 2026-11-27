@@ -45,6 +45,11 @@ describe("TrackSelector", () => {
     await expect
       .element(page.getByRole("link", { name: "Continue learning: JavaScript" }))
       .toHaveAttribute("href", "/learn/js/lexical-specter");
+    await expect.element(page.getByText("The Lexical Specter")).toBeVisible();
+    await expect.element(page.getByText("1 of 14 lessons completed")).toBeVisible();
+    await expect.element(page.getByText("1 lesson completed")).toBeVisible();
+    await expect.element(page.getByText("1 of 3 tracks explored")).toBeVisible();
+    expect(document.querySelectorAll(".continue-learning .monster-portrait")).toHaveLength(1);
     await expect.element(page.getByRole("link", { name: "Continue JavaScript" })).toBeVisible();
   });
 
@@ -59,5 +64,15 @@ describe("TrackSelector", () => {
     }
     await renderInApp(<TrackSelector />, { services });
     await expect.element(page.getByRole("link", { name: "Review JavaScript" })).toBeVisible();
+  });
+
+  it("summarizes multiple completed lessons with plural copy", async () => {
+    const services = await specServices();
+    const lessons = Challenges.createAll().all().slice(0, 2);
+    for (const lesson of lessons) {
+      await services.progress.markCompleted(lesson, "javascript");
+    }
+    await renderInApp(<TrackSelector />, { services });
+    await expect.element(page.getByText("2 lessons completed")).toBeVisible();
   });
 });

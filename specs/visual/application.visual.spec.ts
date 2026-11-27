@@ -110,9 +110,30 @@ async function seedAppearance(page: import("@playwright/test").Page): Promise<vo
   }, APPEARANCE_SEED);
 }
 
+async function seedTrackProgress(page: import("@playwright/test").Page): Promise<void> {
+  await page.goto("/");
+  await page.evaluate(
+    (record) =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open("jsarena", 1);
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction("records", "readwrite");
+          transaction.objectStore("records").put(record, "progress");
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    { schemaVersion: 3, completed: { js: ["wandering-skeleton@1:javascript"] } },
+  );
+}
+
 for (const pageCase of PAGES) {
   test(`${pageCase.name} matches its approved composition`, async ({ page }) => {
     await seedAppearance(page);
+    if (pageCase.name === "tracks") {
+      await seedTrackProgress(page);
+    }
     await page.goto(pageCase.path);
     await page.locator(pageCase.ready).waitFor();
     await page.waitForLoadState("networkidle");
