@@ -169,6 +169,9 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
   expect(goalBox?.x).toBe(sideBox?.x);
   expect(consoleBox?.x).toBe(goalBox?.x);
   expect(consoleBox?.width).toBe(goalBox?.width);
+  expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeLessThan(
+    await leftOf(page.getByRole("button", { name: "Run", exact: true })),
+  );
   expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
 

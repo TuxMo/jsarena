@@ -57,6 +57,21 @@ describe("EditorPanel", () => {
     await expect.element(page.getByRole("button", { name: "Export it" })).toBeVisible();
   });
 
+  it("places a strategy action in its header", async () => {
+    await render(
+      <EditorPanel
+        controller={specController()}
+        diagnostic={undefined}
+        action={<button type="button">Reset strategy</button>}
+      />,
+    );
+    const header = document.querySelector(".panel-head");
+    const actions = [...(header?.querySelectorAll("button") ?? [])].map(
+      (button) => button.textContent,
+    );
+    expect(actions).toContain("Reset strategy");
+  });
+
   it("names its region for the code", async () => {
     await render(<EditorPanel controller={specController()} diagnostic={undefined} />);
     await expect.element(page.getByRole("region", { name: "Your strategy" })).toBeVisible();

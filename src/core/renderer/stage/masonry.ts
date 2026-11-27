@@ -31,7 +31,7 @@ export class ArenaMasonry {
 }
 
 class MasonryHighlights {
-  private static readonly COLOR = 0x89759f;
+  private static readonly COLOR = 0x514363;
   private static readonly STONES = [
     [53, 101, 94, 119, 84, 174, 43, 158],
     [42, 164, 83, 180, 72, 243, 30, 229],
@@ -48,7 +48,7 @@ class MasonryHighlights {
   ] as const;
   constructor(private readonly graphics: Phaser.GameObjects.Graphics) {}
   paint(): void {
-    this.graphics.fillStyle(MasonryHighlights.COLOR, 0.72);
+    this.graphics.fillStyle(MasonryHighlights.COLOR, 0.9);
     for (const stone of MasonryHighlights.STONES) {
       this.graphics.fillPoints(this.points(stone), true);
     }

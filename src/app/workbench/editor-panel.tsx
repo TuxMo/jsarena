@@ -14,9 +14,10 @@ export type EditorPanelProps = {
   readonly controller: DraftControls;
   readonly diagnostic: Diagnostic | undefined;
   readonly transfer?: ReactNode;
+  readonly action?: ReactNode;
 };
 
-export function EditorPanel({ controller, diagnostic, transfer }: EditorPanelProps) {
+export function EditorPanel({ controller, diagnostic, transfer, action }: EditorPanelProps) {
   const { strategy } = controller.draft();
   const limited = useFlag();
   const edit = (text: string) => {
@@ -33,6 +34,7 @@ export function EditorPanel({ controller, diagnostic, transfer }: EditorPanelPro
           })}
         </span>
         {transfer}
+        {action}
         <h2 className="editor-title">{EN.workbench.yourStrategy}</h2>
       </div>
       <CodeEditor

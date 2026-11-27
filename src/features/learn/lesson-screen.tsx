@@ -8,6 +8,7 @@ import EN from "../../core/ui/locale/en.json";
 import type { ReplacementChoice } from "./draft/replacement";
 import { LessonDrawer } from "./drawer/lesson-drawer";
 import { FixtureStage } from "./fixtures/fixture-stage";
+import { LessonResetAction } from "./lesson-actions";
 import { LessonControls } from "./lesson-controls";
 import { LessonGoal } from "./lesson-goal";
 import { LessonSidebar } from "./navigation/lesson-sidebar";
@@ -51,7 +52,15 @@ export function LessonScreen({
         />
       }
       stageToolbar={<MonsterAvatar controller={controller} />}
-      editor={<EditorPanel controller={controller} diagnostic={diagnostic} />}
+      editor={
+        <EditorPanel
+          controller={controller}
+          diagnostic={diagnostic}
+          action={
+            <LessonResetAction running={run.isRunning()} onReset={() => replacement.askReset()} />
+          }
+        />
+      }
       navigation={
         <nav className="phone-lesson-stepper" aria-label={EN.learn.lessonSteps}>
           <LessonStepper lesson={lesson} />
@@ -63,7 +72,6 @@ export function LessonScreen({
           controller={controller}
           run={run}
           runnable={diagnosis.isRunnable()}
-          replacement={replacement}
           onBattle={onBattle}
         />
       }

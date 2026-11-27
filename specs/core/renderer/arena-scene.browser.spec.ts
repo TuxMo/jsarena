@@ -146,7 +146,7 @@ describe("ArenaScene.stage", () => {
     const graphics = scene.children.list.filter(
       (object) => object instanceof Phaser.GameObjects.Graphics,
     );
-    expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x89759f);
+    expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x514363);
   });
 
   it("bevels playable floor cells with a lighter edge", async () => {
@@ -155,5 +155,13 @@ describe("ArenaScene.stage", () => {
       (object) => object instanceof Phaser.GameObjects.Graphics,
     );
     expect((graphics[1] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x182b49);
+  });
+
+  it("gives the rear arena boundary a curved illuminated crown", async () => {
+    await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
+    const graphics = scene.children.list.filter(
+      (object) => object instanceof Phaser.GameObjects.Graphics,
+    );
+    expect((graphics[0] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x75f2ee);
   });
 });

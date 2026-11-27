@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
+import type { Coordinates } from "../../contracts/state";
 import type { BoardGeometry } from "../layout";
+import type { ProjectedCell } from "../projection/projected-cell";
 import { ArenaMasonry, MasonryPolygons } from "./masonry";
 
 export class ArenaFrame {
@@ -12,8 +14,7 @@ export class ArenaFrame {
     const graphics = this.graphics();
     const plane = this.geometry.plane();
     plane.fill(graphics, 0x11182a);
-    graphics.lineStyle(3, 0x36cfd2, 0.9);
-    plane.outline(graphics);
+    new ArenaBoundary(graphics, plane).paint();
   }
   paintForeground(): void {
     const graphics = this.foreground();
@@ -29,5 +30,27 @@ export class ArenaFrame {
   private graphics(): Phaser.GameObjects.Graphics {
     const { add } = this.scene;
     return add.graphics();
+  }
+}
+
+class ArenaBoundary {
+  constructor(
+    private readonly graphics: Phaser.GameObjects.Graphics,
+    private readonly plane: ProjectedCell,
+  ) {}
+  paint(): void {
+    this.graphics.lineStyle(3, 0x36cfd2, 0.9);
+    this.plane.outline(this.graphics);
+    this.graphics.lineStyle(4, 0x75f2ee, 0.78);
+    this.crown();
+  }
+  private crown(): void {
+    const points = [0, 0.17, 0.34, 0.5, 0.66, 0.83, 1].map((across) => this.crownPoint(across));
+    this.graphics.strokePoints(points as Phaser.Math.Vector2[], false, false);
+  }
+  private crownPoint(across: number): Coordinates {
+    const point = this.plane.at(across, 0);
+    const lift = 72 * across * (1 - across);
+    return { x: point.x, y: point.y - lift };
   }
 }

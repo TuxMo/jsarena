@@ -706,6 +706,16 @@
     min-height: 6.25rem;
   }
 
+  .lesson .workbench-console > .controls .toolbar {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .lesson .workbench-console > .controls .primary,
+  .lesson .workbench-console > .controls .danger {
+    order: 2;
+  }
+
   .workbench-console > .workbench-panel {
     display: flex;
     flex-direction: column;
