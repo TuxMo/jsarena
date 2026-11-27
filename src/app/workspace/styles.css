@@ -260,6 +260,13 @@
   border-bottom: 1px solid var(--edge);
 }
 
+.editor-title {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--candle);
+  font: 700 1.45rem var(--display);
+}
+
 .editor-panel .code-editor {
   margin: 0.75rem;
 }

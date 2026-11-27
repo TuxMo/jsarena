@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import type { BoardGeometry } from "../layout";
-import { ProjectedCell } from "../projection/projected-cell";
+import { ArenaMasonry, MasonryPolygons } from "./masonry";
 
 export class ArenaFrame {
   private static readonly FOREGROUND_DEPTH = 100;
@@ -18,18 +18,9 @@ export class ArenaFrame {
   paintForeground(): void {
     const graphics = this.foreground();
     const plane = this.geometry.plane();
-    this.masonry(graphics, plane);
+    new ArenaMasonry(graphics, new MasonryPolygons(plane)).paint();
     graphics.lineStyle(4, 0x6d3f7d);
     plane.line(graphics, plane.at(0, 1), plane.at(1, 1));
-  }
-  private masonry(graphics: Phaser.GameObjects.Graphics, plane: ProjectedCell): void {
-    const face = new ProjectedCell([
-      plane.at(0, 1),
-      plane.at(1, 1),
-      { x: 480, y: 480 },
-      { x: 0, y: 480 },
-    ]);
-    face.fill(graphics, 0x171020, 0.28);
   }
   private foreground(): Phaser.GameObjects.Graphics {
     const graphics = this.graphics();

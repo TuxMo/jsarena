@@ -33,6 +33,7 @@ export function EditorPanel({ controller, diagnostic, transfer }: EditorPanelPro
           })}
         </span>
         {transfer}
+        <h2 className="editor-title">{EN.workbench.yourStrategy}</h2>
       </div>
       <CodeEditor
         label={EN.workbench.editor}

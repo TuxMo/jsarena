@@ -60,5 +60,8 @@ describe("EditorPanel", () => {
   it("names its region for the code", async () => {
     await render(<EditorPanel controller={specController()} diagnostic={undefined} />);
     await expect.element(page.getByRole("region", { name: "Your strategy" })).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { level: 2, name: "Your strategy" }))
+      .toBeVisible();
   });
 });
