@@ -172,6 +172,11 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
   expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeLessThan(
     await leftOf(page.getByRole("button", { name: "Run", exact: true })),
   );
+  const actionTops = await Promise.all([
+    topOf(page, page.getByRole("button", { name: "Try in Battle" })),
+    topOf(page, page.getByRole("button", { name: "Run", exact: true })),
+  ]);
+  expect(Math.abs(actionTops[0] - actionTops[1])).toBeLessThan(4);
   expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
 
@@ -183,6 +188,14 @@ test("the details below the controls show one tab at a time", async ({ page }) =
   await expect(reference).toBeHidden();
   await page.getByRole("button", { name: "Player API" }).click();
   await expect(reference).toBeVisible();
+});
+
+test("the wide battle strategy header keeps transfer controls in one compact row", async ({
+  page,
+}) => {
+  await page.goto("/battle");
+  const header = await page.locator(".editor-panel .panel-head").boundingBox();
+  expect(header?.height).toBeLessThanOrEqual(120);
 });
 
 test("a tablet puts the arena beside the code and keeps the controls below", async ({ page }) => {

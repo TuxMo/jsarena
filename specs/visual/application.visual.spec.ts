@@ -22,6 +22,7 @@ const MOBILE_WORKBENCH_PANELS = [
 ] as const;
 
 const APPEARANCE_SEED = 424_242;
+const LESSON_APPEARANCE_SEED = 23;
 const VISUAL_APPEARANCE = {
   seed: 424_242,
   generatorVersion: 2,
@@ -95,7 +96,10 @@ const GALLERY_ENTRY = {
   forkedFrom: null,
 };
 
-async function seedAppearance(page: import("@playwright/test").Page): Promise<void> {
+async function seedAppearance(
+  page: import("@playwright/test").Page,
+  seed = APPEARANCE_SEED,
+): Promise<void> {
   await page.addInitScript((seed) => {
     const randomValues = crypto.getRandomValues.bind(crypto);
     let available = true;
@@ -107,7 +111,7 @@ async function seedAppearance(page: import("@playwright/test").Page): Promise<vo
       array[0] = seed;
       return array;
     };
-  }, APPEARANCE_SEED);
+  }, seed);
 }
 
 async function seedTrackProgress(page: import("@playwright/test").Page): Promise<void> {
@@ -135,7 +139,8 @@ async function seedTrackProgress(page: import("@playwright/test").Page): Promise
 
 for (const pageCase of PAGES) {
   test(`${pageCase.name} matches its approved composition`, async ({ page }) => {
-    await seedAppearance(page);
+    const seed = pageCase.name === "lesson-workbench" ? LESSON_APPEARANCE_SEED : APPEARANCE_SEED;
+    await seedAppearance(page, seed);
     if (pageCase.name === "tracks" || pageCase.name === "track-detail") {
       await seedTrackProgress(page);
     }
@@ -153,7 +158,8 @@ for (const pageCase of PAGES) {
 for (const panelCase of MOBILE_WORKBENCH_PANELS) {
   test(`${panelCase.name} matches its approved composition`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile");
-    await seedAppearance(page);
+    const seed = panelCase.name.startsWith("lesson-") ? LESSON_APPEARANCE_SEED : APPEARANCE_SEED;
+    await seedAppearance(page, seed);
     await page.goto(panelCase.path);
     await page.getByRole("tab", { name: panelCase.tab }).click();
     await page.waitForLoadState("networkidle");

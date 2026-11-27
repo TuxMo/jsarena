@@ -716,6 +716,15 @@
     order: 2;
   }
 
+  .lesson .workbench-console > .controls .battle-action {
+    min-height: 3.35rem;
+  }
+
+  .lesson .workbench-console > .controls .sign-in-prompt {
+    order: 3;
+    flex-basis: 100%;
+  }
+
   .workbench-console > .workbench-panel {
     display: flex;
     flex-direction: column;
@@ -731,6 +740,22 @@
   .workbench-console .drawer-tabs {
     min-height: 6.25rem;
     align-content: center;
+  }
+
+  .pit .editor-panel .panel-head {
+    display: grid;
+    grid-template-columns: auto minmax(8rem, 1fr) auto minmax(13rem, auto);
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .pit .editor-panel .editor-title {
+    grid-column: 1 / -1;
+  }
+
+  .pit .editor-panel .file-picker input {
+    width: 7.5rem;
   }
 }
 

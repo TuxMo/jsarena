@@ -18,6 +18,14 @@ describe("Silhouette", () => {
   it("draws an outline that starts with a move command", () => {
     expect(Silhouette.GHOST.outline().startsWith("M12 58")).toBe(true);
   });
+  it("builds the skeleton from a skull, torso and limbs", () => {
+    const bodyParts = Silhouette.SKELETON.outline().match(/M/g) ?? [];
+    expect([bodyParts.length, Silhouette.SKELETON.face(), Silhouette.SKELETON.crown()]).toEqual([
+      7,
+      { x: 32, y: 19 },
+      { x: 32, y: 8 },
+    ]);
+  });
   it("lists the four silhouette names in generator order", () => {
     expect(Silhouettes.ALL.names()).toEqual(["skeleton", "ghost", "blob", "imp"]);
   });
