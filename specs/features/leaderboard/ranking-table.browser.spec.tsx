@@ -1,5 +1,6 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { RankingTable } from "@src/features/leaderboard/ranking-table";
+import "@src/features/leaderboard/styles.css";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
@@ -8,6 +9,7 @@ afterEach(unmountAll);
 const entries = [
   { displayName: "Gloom", handle: "ada", rating: 1210 },
   { displayName: "Fang", handle: "grace", rating: 1190 },
+  { displayName: "Wisp", handle: "lin", rating: 1170 },
 ];
 
 describe("RankingTable", () => {
@@ -34,5 +36,12 @@ describe("RankingTable", () => {
 
     await expect.element(page.getByRole("img", { name: /^Gloom:/ })).toBeVisible();
     await expect.element(page.getByRole("img", { name: /^Fang:/ })).toBeVisible();
+  });
+
+  it("stages the champion above the supporting podium characters", async () => {
+    const { container } = await render(<RankingTable entries={entries} />);
+    const portraits = [...container.querySelectorAll(".ranking-podium .monster-portrait")];
+    const widths = portraits.map((portrait) => portrait.getBoundingClientRect().width);
+    expect(widths[0]).toBeGreaterThan(widths[1] ?? Number.MAX_VALUE);
   });
 });

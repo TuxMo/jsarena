@@ -166,6 +166,7 @@
 
 .ranking-podium .monster-portrait {
   grid-row: 1 / 4;
+  transform-origin: center bottom;
   filter: drop-shadow(0 0.65rem 0.35rem rgb(0 0 0 / 55%));
 }
 
@@ -230,6 +231,10 @@
 
 .ranking-bot .monster-portrait {
   flex: 0 0 auto;
+}
+
+.ranking-podium li:first-child .monster-portrait {
+  transform: scale(1.16);
 }
 
 .ranking-owner::before,
