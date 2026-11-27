@@ -132,7 +132,7 @@
 .gallery-grid .gallery-entry {
   position: relative;
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
+  grid-template-columns: 10.5rem minmax(0, 1fr);
   gap: 0.75rem;
   height: 10.5rem;
   min-height: 10.5rem;
@@ -167,7 +167,7 @@
   content: "";
 }
 .gallery-entry-portrait .monster-portrait {
-  transform: translateY(-0.3rem) scale(1.18);
+  transform: translateY(-0.3rem) scale(1.25);
   filter: drop-shadow(0 0.7rem 0.55rem rgb(117 242 238 / 22%));
 }
 

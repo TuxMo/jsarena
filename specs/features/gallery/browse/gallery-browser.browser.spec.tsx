@@ -33,8 +33,10 @@ describe("GalleryBrowser", () => {
     const { container } = await open(recordingClient(() => pageOf([entryOf()])));
     await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
     const bounds = container.querySelector(".gallery-entry")?.getBoundingClientRect();
+    const portrait = container.querySelector(".gallery-entry-portrait")?.getBoundingClientRect();
     expect(bounds?.height ?? 0).toBeGreaterThan(120);
     expect(bounds?.height ?? 0).toBeLessThanOrEqual(192);
+    expect(portrait?.width ?? 0).toBeGreaterThanOrEqual(160);
   });
 
   it("lists published monsters without a session", async () => {

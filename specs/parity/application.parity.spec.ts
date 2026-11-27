@@ -17,6 +17,53 @@ const APPEARANCE = {
     accessory: "none",
   },
 };
+const GALLERY_APPEARANCES = [
+  APPEARANCE,
+  {
+    ...APPEARANCE,
+    seed: 424_243,
+    recipe: {
+      silhouette: "skeleton",
+      paletteId: "bone",
+      eyes: "hollow",
+      mouth: "teeth",
+      accessory: "hat",
+    },
+  },
+  {
+    ...APPEARANCE,
+    seed: 424_244,
+    recipe: {
+      silhouette: "blob",
+      paletteId: "ectoplasm",
+      eyes: "tall",
+      mouth: "grin",
+      accessory: "bow",
+    },
+  },
+  {
+    ...APPEARANCE,
+    seed: 424_245,
+    recipe: {
+      silhouette: "imp",
+      paletteId: "ember",
+      eyes: "round",
+      mouth: "fangs",
+      accessory: "horns",
+    },
+  },
+] as const;
+const GALLERY_NAMES = [
+  "Hungry Chaser",
+  "Lantern Patrol",
+  "Wary Survivor",
+  "Zone Builder",
+  "Step Planner",
+  "Bait Runner",
+  "Edge Warden",
+  "Tile Hunter",
+  "Path Seeker",
+] as const;
 const GALLERY_ENTRY = {
   id: "parity-bot",
   displayName: "Lantern Warden",
@@ -153,10 +200,11 @@ function desktopDimensions(
 }
 
 async function seedRoutes(page: import("@playwright/test").Page): Promise<void> {
-  const entries = Array.from({ length: 6 }, (_unused, index) => ({
+  const entries = Array.from({ length: 9 }, (_unused, index) => ({
     ...GALLERY_ENTRY,
     id: `parity-bot-${index}`,
-    displayName: `${GALLERY_ENTRY.displayName} ${index + 1}`,
+    displayName: GALLERY_NAMES[index],
+    appearance: GALLERY_APPEARANCES[index % GALLERY_APPEARANCES.length],
   }));
   await page.route("**/api/gallery?**", (route) =>
     route.fulfill({ json: { items: entries, nextCursor: null } }),
