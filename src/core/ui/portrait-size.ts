@@ -1,4 +1,5 @@
 export class PortraitSize {
+  static readonly CHOICE = new PortraitSize(30);
   static readonly ROSTER = new PortraitSize(40);
   static readonly GALLERY_CELL = new PortraitSize(60);
   static readonly GALLERY_ENTRY = new PortraitSize(112);

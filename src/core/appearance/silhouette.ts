@@ -5,6 +5,8 @@ import type { AccessoryName, EyeStyleName, MouthStyleName } from "./parts";
 
 type Definition = {
   readonly outline: string;
+  readonly shade: string;
+  readonly highlight: string;
   readonly face: Coordinates;
   readonly crown: Coordinates;
   readonly eyes: readonly string[];
@@ -22,6 +24,12 @@ export class Silhouette<Name extends string = string> {
   ) {}
   outline(): string {
     return this.definition.outline;
+  }
+  shade(): string {
+    return this.definition.shade;
+  }
+  highlight(): string {
+    return this.definition.highlight;
   }
   face(): Coordinates {
     return this.definition.face;

@@ -93,13 +93,11 @@ export class BodyLayer {
     return SvgMarkup.path(silhouette.outline(), paint);
   }
   private shade(silhouette: Silhouette, palette: Palette): SvgMarkup {
-    const { x, y } = silhouette.face();
-    const paint = `fill="${palette.shade()}" opacity="0.3"`;
-    return SvgMarkup.translucentEllipse({ x, y: y + 14 }, { x: 11, y: 4 }, paint);
+    const paint = SvgPaint.translucentFill(palette.shade(), 0.48);
+    return SvgMarkup.path(silhouette.shade(), paint);
   }
   private highlight(silhouette: Silhouette, palette: Palette): SvgMarkup {
-    const { x, y } = silhouette.face();
-    const paint = `fill="${palette.highlight()}" opacity="0.32"`;
-    return SvgMarkup.translucentEllipse({ x: x - 8, y: y - 7 }, { x: 3, y: 7 }, paint);
+    const paint = SvgPaint.translucentStroke(palette.highlight(), 3, 0.68);
+    return SvgMarkup.path(silhouette.highlight(), paint);
   }
 }

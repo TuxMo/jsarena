@@ -101,19 +101,20 @@ describe("Monster Lab", () => {
     await expect.element(page.getByRole("img", { name: /Preview monster:/ })).toBeVisible();
     expect(
       ["Silhouette", "Palette", "Eyes", "Mouth", "Accessory"].every((name) =>
-        page.getByRole("combobox", { name }).query(),
+        page.getByRole("group", { name }).query(),
       ),
     ).toBe(true);
   });
 
   it("keeps choices compatible when the silhouette changes", async () => {
     await openLab();
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Silhouette" }), "skeleton");
-    await expect.element(page.getByRole("combobox", { name: "Eyes" })).toHaveValue("hollow");
-    await expect.element(page.getByRole("combobox", { name: "Mouth" })).toHaveValue("teeth");
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Eyes" }), "round");
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Mouth" }), "grin");
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Accessory" }), "hat");
+    await userEvent.click(page.getByRole("radio", { name: "Silhouette: ghost" }));
+    await userEvent.click(page.getByRole("radio", { name: "Silhouette: skeleton" }));
+    await expect.element(page.getByRole("radio", { name: "Eyes: hollow" })).toBeChecked();
+    await expect.element(page.getByRole("radio", { name: "Mouth: teeth" })).toBeChecked();
+    await userEvent.click(page.getByRole("radio", { name: "Eyes: round" }));
+    await userEvent.click(page.getByRole("radio", { name: "Mouth: grin" }));
+    await userEvent.click(page.getByRole("radio", { name: "Accessory: hat" }));
     await expect
       .element(
         page.getByRole("img", { name: /Preview monster:.*round eyes.*grinning mouth.*witch hat/ }),
@@ -134,8 +135,35 @@ describe("Monster Lab", () => {
 
   it("saves the preview as the player's stable appearance", async () => {
     const services = await openLab();
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Palette" }), "ember");
+    await userEvent.click(page.getByRole("radio", { name: "Palette: ember" }));
     await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
     expect((await services.profile.appearance()).recipe.paletteId).toBe("ember");
+  });
+
+  it("previews expressions, poses, and arena backdrops", async () => {
+    await openLab();
+    await userEvent.click(page.getByRole("radio", { name: "Expression: joyful" }));
+    await userEvent.click(page.getByRole("radio", { name: "Pose: victory" }));
+    await userEvent.click(page.getByRole("radio", { name: "Preview backdrop: Battle" }));
+    await expect
+      .element(page.getByLabelText("Monster preview"))
+      .toHaveAttribute("data-backdrop", "battle");
+    await expect
+      .element(page.getByLabelText("Monster preview"))
+      .toHaveAttribute("data-pose", "victory");
+  });
+
+  it("discards unsaved appearance changes", async () => {
+    await openLab();
+    const initial = page
+      .getByRole("group", { name: "Palette" })
+      .getByRole("radio")
+      .elements()
+      .find((choice) => (choice as HTMLInputElement).checked)
+      ?.getAttribute("aria-label");
+    const changed = initial === "Palette: ember" ? "Palette: bone" : "Palette: ember";
+    await userEvent.click(page.getByRole("radio", { name: changed }));
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+    await expect.element(page.getByRole("radio", { name: initial ?? "missing" })).toBeChecked();
   });
 });

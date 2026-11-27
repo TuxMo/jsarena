@@ -11,6 +11,14 @@ export class SvgPaint {
       `fill="${fill}" stroke="${outline}" stroke-width="${width}" stroke-linejoin="round"`,
     );
   }
+  static translucentFill(fill: string, opacity: number): SvgPaint {
+    return new SvgPaint(`fill="${fill}" opacity="${opacity}"`);
+  }
+  static translucentStroke(color: string, width: number, opacity: number): SvgPaint {
+    return new SvgPaint(
+      `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"`,
+    );
+  }
   text(): string {
     return this.attributes;
   }

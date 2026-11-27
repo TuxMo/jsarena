@@ -726,9 +726,7 @@ main:focus {
 
 .lab-choice {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--edge);
   border-radius: 0.5rem;
@@ -736,9 +734,47 @@ main:focus {
   text-transform: capitalize;
 }
 
-.lab-choice select {
-  min-width: 0;
+.look-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.look-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.2rem;
+  min-height: 4.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.4rem;
+  background: var(--stone);
+  cursor: pointer;
   text-transform: capitalize;
+}
+
+.look-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.look-option:has(input:checked) {
+  border-color: var(--candle);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 209 102 / 24%),
+    0 0 1rem rgb(255 209 102 / 12%);
+}
+
+.look-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.look-option > span:last-child {
+  font-size: 0.75rem;
 }
 
 .monster-card .lab-controls {

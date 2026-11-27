@@ -54,10 +54,15 @@ describe("BoardGeometry.cellCenter", () => {
   });
 });
 describe("BoardGeometry actor perspective", () => {
+  it("keeps actors larger than their rear cell footprint", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    expect(geometry.actorScale({ x: 0, y: 0 })).toBeGreaterThan(1.15);
+  });
+
   it("scales foreground actors larger than rear actors", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
     expect([geometry.actorScale({ x: 0, y: 0 }), geometry.actorScale({ x: 0, y: 7 })]).toEqual([
-      0.82, 1.13,
+      1.17, 1.48,
     ]);
   });
   it("places foreground actors above rear actors in the display list", () => {

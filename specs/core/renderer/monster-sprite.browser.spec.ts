@@ -50,8 +50,9 @@ const GEOMETRY = BoardGeometry.of(
   { width: ARENA_SIZE, height: ARENA_SIZE },
 );
 const CELL = GEOMETRY.cellSize();
-const MARKER_RADIUS = CELL * 0.34;
-const MARKER_Y = CELL * 0.28;
+const ACTOR_SCALE = GEOMETRY.actorScale({ x: 0, y: 0 });
+const MARKER_RADIUS = CELL * 0.34 * ACTOR_SCALE;
+const MARKER_Y = CELL * 0.28 * ACTOR_SCALE;
 
 let parent: HTMLDivElement;
 let renderer: ArenaRenderer;
@@ -149,8 +150,8 @@ describe("MonsterSprite", () => {
       isNear(
         pixelAt(
           parent,
-          Math.round(center(0).x + CELL * 0.25),
-          Math.round(center(0).y + CELL * 0.4),
+          Math.round(center(0).x + CELL * 0.25 * ACTOR_SCALE),
+          Math.round(center(0).y + CELL * 0.4 * ACTOR_SCALE),
         ),
         HEALTH_FILL,
       ),
@@ -163,8 +164,8 @@ describe("MonsterSprite", () => {
       isNear(
         pixelAt(
           parent,
-          Math.round(center(0).x + CELL * 0.25),
-          Math.round(center(0).y + CELL * 0.4),
+          Math.round(center(0).x + CELL * 0.25 * ACTOR_SCALE),
+          Math.round(center(0).y + CELL * 0.4 * ACTOR_SCALE),
         ),
         HEALTH_FILL,
       ),

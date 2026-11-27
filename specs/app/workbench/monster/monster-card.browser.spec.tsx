@@ -31,7 +31,7 @@ describe("MonsterCard", () => {
   it("saves explicit appearance choices to the draft", async () => {
     const controller = specController();
     await render(<MonsterCard controller={controller} onSave={() => undefined} />);
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Palette" }), "ember");
+    await userEvent.click(page.getByRole("radio", { name: "Palette: ember" }));
     await userEvent.click(page.getByRole("button", { name: "Save appearance" }));
     expect(controller.adoptAppearance).toHaveBeenCalledWith(
       expect.objectContaining({ recipe: expect.objectContaining({ paletteId: "ember" }) }),

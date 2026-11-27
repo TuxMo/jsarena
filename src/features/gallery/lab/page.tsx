@@ -3,12 +3,16 @@ import { useServices } from "../../../app/services/services";
 import { LookControls } from "../../../app/workbench/monster/look-controls";
 import type { AppearanceLook } from "../../../core/appearance/customization/look";
 import { Expression, type ExpressionName } from "../../../core/appearance/expression";
+import { Pose, type PoseName } from "../../../core/appearance/reactions";
 import EN from "../../../core/ui/locale/en.json";
 import { PageHeading } from "../../../core/ui/page-header";
 import { ExpressionPicker } from "../expression-picker";
 import { GalleryGrid } from "../gallery-grid";
 import { GallerySeeds } from "../gallery-seeds";
+import { CancelAppearance } from "./cancel";
+import { LabBackdrop } from "./options";
 import { LabPreview } from "./preview";
+import { BackdropChoice, type BackdropChoiceProps, PreviewControls } from "./preview-controls";
 import { useLabLook } from "./use-look";
 import "./styles.css";
 
@@ -29,21 +33,43 @@ export function MonsterLab() {
 }
 export function LoadedLab({ look, onChange }: LookBinding) {
   const [sheet, setSheet] = useState(false);
+  const [expression, setExpression] = useState<ExpressionName>(Expression.NEUTRAL.name);
+  const [pose, setPose] = useState<PoseName>(Pose.STEP.name);
+  const [backdrop, setBackdrop] = useState(LabBackdrop.LEARN);
   return (
     <section className="monster-lab">
       <PageHeading title="Monster Lab" />
       <p className="lede">Build a stable procedural look for your arena monster.</p>
       <div className="lab-workspace">
-        <LabPreview look={look} />
-        <LookControls look={look} onChange={onChange} />
-        <LabSeed look={look} onChange={onChange} onSheet={() => setSheet(!sheet)} />
+        <LabPreview look={look} expression={expression} pose={pose} backdrop={backdrop} />
+        <div className="lab-traits">
+          <LookControls look={look} onChange={onChange} />
+          <PreviewControls
+            expression={expression}
+            pose={pose}
+            backdrop={backdrop}
+            onExpression={setExpression}
+            onPose={setPose}
+            onBackdrop={setBackdrop}
+          />
+        </div>
+        <LabSeed
+          look={look}
+          onChange={onChange}
+          onSheet={() => setSheet(!sheet)}
+          backdrop={backdrop}
+          onBackdrop={setBackdrop}
+        />
       </div>
       <p className="lab-compatible">
         Compatibility: Ready for arena use. This appearance works with Learn and Battle.
       </p>
       <div className="lab-actions">
         <span>Preview changes only until you save them.</span>
-        <SaveAppearance look={look} />
+        <div className="button-row">
+          <CancelAppearance onChange={onChange} />
+          <SaveAppearance look={look} />
+        </div>
       </div>
       {sheet ? <ContactSheet /> : undefined}
       <p className="notice">{EN.gallery.rules}</p>
@@ -54,7 +80,9 @@ export function LabSeed({
   look,
   onChange,
   onSheet,
-}: LookBinding & { readonly onSheet: () => void }) {
+  backdrop,
+  onBackdrop,
+}: LookBinding & BackdropChoiceProps & { readonly onSheet: () => void }) {
   const { entropy } = useServices();
   const identity = look.identity();
   return (
@@ -66,6 +94,7 @@ export function LabSeed({
       <button type="button" className="primary" onClick={() => onChange(look.rerolled(entropy()))}>
         Reroll
       </button>
+      <BackdropChoice backdrop={backdrop} onBackdrop={onBackdrop} />
       <button type="button" onClick={onSheet}>
         Contact sheet
       </button>
@@ -80,7 +109,8 @@ export function SaveAppearance({ look }: { readonly look: AppearanceLook }) {
       className="primary"
       onClick={() => void profile.saveAppearance(look.identity())}
     >
-      Save appearance
+      <span aria-hidden="true">Apply appearance</span>
+      <span className="visually-hidden">Save appearance</span>
     </button>
   );
 }

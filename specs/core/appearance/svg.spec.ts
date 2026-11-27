@@ -31,4 +31,14 @@ describe("svg helpers", () => {
       'fill="#eeeeee" stroke="#111111" stroke-width="3" stroke-linejoin="round"',
     );
   });
+
+  it("writes a translucent ellipse with explicit paint", () => {
+    expect(
+      SvgMarkup.translucentEllipse(
+        { x: 12, y: 14 },
+        { x: 5, y: 3 },
+        'fill="#ffffff" opacity="0.4"',
+      ).text(),
+    ).toBe('<ellipse cx="12" cy="14" rx="5" ry="3" fill="#ffffff" opacity="0.4"/>');
+  });
 });

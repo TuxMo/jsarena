@@ -73,11 +73,19 @@ describe("bodySvg", () => {
     expect(bodySvg(appearance)).toContain(`fill="${palette.body()}"`);
   });
 
-  it("uses the approved bold outline with soft shade and highlight treatments", () => {
+  it("uses the approved bold outline with dimensional shade and highlight treatments", () => {
     const appearance = generateAppearance(AppearanceGenerator.CURRENT.create(42));
     expect(bodySvg(appearance)).toContain('stroke-width="4"');
-    expect(bodySvg(appearance)).toContain('fill="#ffffff" opacity="0.32"');
-    expect(bodySvg(appearance)).toContain('opacity="0.3"');
+    expect(bodySvg(appearance)).toContain(
+      `fill="${Palettes.ALL.find(appearance.paletteId).shade()}"`,
+    );
+    expect(bodySvg(appearance)).toContain('stroke="#ffffff"');
+  });
+
+  it("models the body with silhouette-specific shade and rim contours", () => {
+    const appearance = generateAppearance(AppearanceGenerator.CURRENT.create(42));
+    expect(bodySvg(appearance)).toContain('opacity="0.48"');
+    expect(bodySvg(appearance)).toContain('opacity="0.68"');
   });
 
   it("contains no scripts, text, links, external references, or event handlers", () => {
