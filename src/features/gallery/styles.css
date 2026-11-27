@@ -366,10 +366,11 @@
 
 .bot-page {
   display: grid;
-  grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr);
-  gap: clamp(1rem, 2.5vw, 2rem);
-  min-height: 42rem;
-  padding: clamp(1rem, 2.5vw, 2rem);
+  grid-template-columns: 26rem minmax(0, 1fr);
+  gap: 1.4rem;
+  min-height: 51.25rem;
+  margin: -0.7rem -3.4rem 0;
+  padding: 0;
   background:
     linear-gradient(115deg, rgb(16 10 26 / 96%), rgb(26 15 37 / 92%)),
     url("../../assets/atmosphere/colosseum.jpg") center / cover;
@@ -390,7 +391,8 @@
   justify-items: center;
   align-content: start;
   gap: 0.8rem;
-  padding: clamp(1rem, 3vw, 2rem);
+  min-height: 51.25rem;
+  padding: 2rem;
   border-radius: 0.75rem;
   background:
     linear-gradient(180deg, rgb(24 13 33 / 28%), rgb(19 11 28 / 96%) 72%),
@@ -398,7 +400,7 @@
 }
 
 .bot-identity-card .monster-portrait {
-  margin: 3rem 0 2rem;
+  margin: 5.25rem 0 3.8rem;
   transform: scale(1.65);
   filter: drop-shadow(0 0.75rem 0.75rem rgb(117 242 238 / 28%));
 }
@@ -433,6 +435,9 @@
 }
 
 .bot-description {
+  display: flex;
+  align-items: center;
+  min-height: 4.4rem;
   margin: 0;
   padding: 1.1rem 1.4rem;
   color: var(--ink);
@@ -442,7 +447,23 @@
   clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 50%);
 }
 
+.bot-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.bot-panels {
+  display: grid;
+  grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 24rem;
+  margin-top: -0.3rem;
+}
+
 .bot-history {
+  min-height: 24rem;
   padding: 1rem 1.25rem;
   border-radius: 0.65rem;
 }
@@ -472,8 +493,10 @@
 }
 
 .bot-status-row {
+  position: relative;
   justify-content: space-between;
-  padding: 1rem;
+  min-height: 7.1rem;
+  padding: 0.75rem;
   border-radius: 0.55rem;
 }
 
@@ -492,13 +515,15 @@
 
 .bot-ranked-label {
   grid-column: 1 / -1;
+  line-height: 1;
 }
 
 .bot-competitive-fact {
   display: grid;
   justify-items: center;
   gap: 0.2rem;
-  padding: 0.7rem;
+  min-height: 4.5rem;
+  padding: 0.55rem;
   border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
   border-radius: 0.4rem;
   background: rgb(15 10 24 / 80%);
@@ -518,10 +543,17 @@
 }
 
 .bot-actions button {
+  width: 100%;
   min-height: 3rem;
   padding-inline: 1.2rem;
   font-family: var(--display);
   text-transform: uppercase;
+}
+
+.bot-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: stretch;
 }
 
 .bot-actions button:first-child {
@@ -534,6 +566,7 @@
 
 .bot-source-panel {
   min-width: 0;
+  min-height: 24rem;
   overflow: hidden;
   border-radius: 0.65rem;
 }
@@ -554,7 +587,7 @@
 .bot-source-panel textarea {
   display: block;
   width: 100%;
-  min-height: 15rem;
+  min-height: 20rem;
   max-height: 28rem;
   resize: vertical;
   border-top: 1px solid var(--edge);
@@ -564,6 +597,50 @@
   white-space: pre-wrap;
 }
 
+.bot-overview {
+  min-height: 10.5rem;
+  padding: 0.65rem 1.5rem 1rem;
+  border: 1px solid #744a7c;
+  border-radius: 0.65rem;
+  background: linear-gradient(145deg, rgb(43 26 54 / 96%), rgb(18 13 28 / 98%));
+}
+
+.bot-overview [role="tablist"] {
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+.bot-overview [role="tab"] {
+  min-width: 12rem;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.bot-overview [aria-selected="true"] {
+  border-color: var(--candle);
+  box-shadow: inset 0 -2px var(--candle);
+  color: var(--candle);
+}
+
+.bot-overview [role="tabpanel"] > p {
+  margin: 0;
+  padding: 0.8rem 0;
+  font-size: 1.05rem;
+}
+
+.bot-overview .bot-history,
+.bot-overview .bot-source-panel {
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.bot-overview .bot-source-panel textarea {
+  min-height: 8rem;
+}
+
 .bot-back {
   justify-self: start;
 }
@@ -571,11 +648,14 @@
 @media (max-width: 56rem) {
   .bot-page {
     grid-template-columns: 1fr;
+    margin: -0.7rem -1.6rem 0;
+    padding: 1.6rem;
   }
 
   .bot-identity-card {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
+    min-height: 0;
   }
 
   .bot-identity-card .monster-portrait {
@@ -587,9 +667,17 @@
     grid-column: 2;
     text-align: left;
   }
+
+  .bot-panels {
+    grid-template-columns: minmax(18rem, 0.7fr) minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 34rem) {
+  .bot-page {
+    margin: -0.7rem -1rem 0;
+    padding: 1rem;
+  }
   .bot-identity-card {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -604,11 +692,26 @@
     display: grid;
   }
 
+  .bot-summary,
+  .bot-panels {
+    grid-template-columns: 1fr;
+  }
+
   .bot-competitive-status {
     grid-template-columns: 1fr;
   }
 
   .bot-ranked-label {
     grid-column: 1;
+  }
+
+  .bot-overview [role="tablist"] {
+    gap: 0.35rem;
+  }
+
+  .bot-overview [role="tab"] {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.8rem;
   }
 }

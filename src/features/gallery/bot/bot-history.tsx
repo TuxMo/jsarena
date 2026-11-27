@@ -13,3 +13,13 @@ export function BotHistory({ bot }: { readonly bot: BotPage }) {
     </section>
   );
 }
+
+export function BotStrategy({ bot }: { readonly bot: BotPage }) {
+  const summary = "source" in bot ? EN.published.strategyAvailable : EN.published.strategyWithheld;
+  return (
+    <section className="bot-history bot-strategy">
+      <h2>{EN.published.strategyTitle}</h2>
+      <p>{summary}</p>
+    </section>
+  );
+}

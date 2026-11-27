@@ -36,6 +36,30 @@ async function open(recording: Recording) {
 }
 
 describe("BotPage", () => {
+  it("groups competitive actions and public detail panels into designed regions", async () => {
+    const { container } = await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    expect(container.querySelector(".bot-summary > .bot-status-row")).not.toBeNull();
+    expect(container.querySelector(".bot-summary > .bot-actions")).not.toBeNull();
+    expect(container.querySelector(".bot-panels > .bot-source-panel")).not.toBeNull();
+    expect(container.querySelector(".bot-panels > .bot-strategy")).not.toBeNull();
+  });
+
+  it("switches the overview between description, history, and source", async () => {
+    await open(recordingClient(() => jsonReply(botOf({ ranked: true }))));
+    await expect
+      .element(page.getByRole("tab", { name: "Overview" }))
+      .toHaveAttribute("aria-selected", "true");
+    await userEvent.click(page.getByRole("tab", { name: "Match history" }));
+    await expect
+      .element(page.getByRole("tab", { name: "Match history" }))
+      .toHaveAttribute("aria-selected", "true");
+    await userEvent.click(page.getByRole("tab", { name: "Source" }));
+    await expect
+      .element(page.getByRole("tabpanel").getByRole("textbox"))
+      .toHaveValue(botOf().source);
+  });
+
   it("loads the bot without a session", async () => {
     const recording = recordingClient(() => jsonReply(botOf()), signedOut);
     await open(recording);
@@ -56,6 +80,7 @@ describe("BotPage", () => {
     await expect
       .element(page.getByRole("textbox", { name: "Public source" }))
       .toHaveValue(botOf().source);
+    await userEvent.click(page.getByRole("tab", { name: "Match history" }));
     await expect
       .element(page.getByText("No verified matches are available for this monster yet."))
       .toBeVisible();
@@ -69,6 +94,7 @@ describe("BotPage", () => {
     await expect.element(page.getByText("7", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Matches")).toBeVisible();
     await expect.element(page.getByText("12", { exact: true })).toBeVisible();
+    await userEvent.click(page.getByRole("tab", { name: "Match history" }));
     await expect
       .element(
         page.getByText(

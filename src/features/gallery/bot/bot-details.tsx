@@ -7,10 +7,11 @@ import { MonsterPortrait } from "../../../core/ui/monster-portrait";
 import { PageHeading } from "../../../core/ui/page-header";
 import { PortraitSize } from "../../../core/ui/portrait-size";
 import { BotFacts } from "./bot-facts";
-import { BotHistory } from "./bot-history";
+import { BotStrategy } from "./bot-history";
 import { BotSourcePanel } from "./bot-source-panel";
 import { CompetitiveStatus } from "./competitive-status";
 import { EditButton } from "./edit/edit-button";
+import { BotOverview } from "./overview";
 import { ReportButton } from "./report/button";
 import { StartButton } from "./start/button";
 
@@ -34,18 +35,23 @@ export function BotDetails({ client, bot, onChanged }: BotDetailsProps) {
       </aside>
       <div className="bot-detail-content">
         <p className="bot-description">{bot.description || EN.published.noDescription}</p>
-        <div className="bot-status-row">
-          <CompetitiveStatus bot={bot} />
-          {bot.ownedByRequester ? (
-            <EditButton client={client} bot={bot} onSaved={onChanged} />
-          ) : null}
+        <div className="bot-summary">
+          <div className="bot-status-row">
+            <CompetitiveStatus bot={bot} />
+            {bot.ownedByRequester ? (
+              <EditButton client={client} bot={bot} onSaved={onChanged} />
+            ) : null}
+          </div>
+          <div className="bot-actions">
+            <StartButton bot={bot} />
+            <ReportButton client={client} itemId={bot.id} />
+          </div>
         </div>
-        <div className="bot-actions">
-          <StartButton bot={bot} />
-          <ReportButton client={client} itemId={bot.id} />
+        <div className="bot-panels">
+          <BotStrategy bot={bot} />
+          <BotSourcePanel bot={bot} />
         </div>
-        <BotSourcePanel bot={bot} />
-        <BotHistory bot={bot} />
+        <BotOverview bot={bot} />
         <Link className="bot-back" to={AppRoute.GALLERY.path()}>
           {EN.published.back}
         </Link>
