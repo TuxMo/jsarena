@@ -62,7 +62,7 @@ describe("BoardGeometry actor perspective", () => {
   it("scales foreground actors larger than rear actors", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
     expect([geometry.actorScale({ x: 0, y: 0 }), geometry.actorScale({ x: 0, y: 7 })]).toEqual([
-      1.17, 1.48,
+      1.32, 1.63,
     ]);
   });
   it("places foreground actors above rear actors in the display list", () => {

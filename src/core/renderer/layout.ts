@@ -74,7 +74,7 @@ export class BoardGeometry {
     return this.projection.boundary();
   }
   actorScale(cell: Coordinates): number {
-    return Math.round((1.15 + this.projection.depth(cell.y) * 0.35) * 100) / 100;
+    return Math.round((1.3 + this.projection.depth(cell.y) * 0.35) * 100) / 100;
   }
   actorDepth(cell: Coordinates): number {
     return 10 + cell.y;
