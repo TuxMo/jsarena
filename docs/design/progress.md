@@ -165,7 +165,7 @@ The authoritative remaining-work specification is `docs/design/pixel-parity-plan
 
 ### Pixel-fidelity recovery
 
-- Landing: rebuilt as a full-bleed arena composition with a procedural foreground cast, mockup-shaped journey rail, compact actions, and purpose-designed desktop, tablet, and phone arrangements.
+- Landing: measured against the 1672×941 reference and corrected to align the primary actions and y=773 journey rail. The journey now spans x=138–1534 with 80px inter-card gaps, matching the reference rail. The center and right procedural monsters align to the reference stage footprint; the narrower left character uses a page-specific nonuniform presentation scale to match the concept silhouette without changing its generated recipe. Current promise and account-assurance copy remain intentionally truthful, so their glyph raster cannot match the shorter illustrative promise.
 - Shell: motion preferences moved from the primary header to the footer disclosure, preserving all three modes while matching the approved header hierarchy. Signed-out account treatment remains a truthful difference from the signed-in concept state.
 - Learning catalogue: rebuilt with the approved title rail, procedural track guides, progress hierarchy, card geometry, environmental stage, and responsive compositions. Real content remains three available tracks rather than the six illustrative concept cards.
 - Track detail: rebuilt around the approved summary-and-timeline hierarchy with a procedural track guide and responsive lesson sequence.

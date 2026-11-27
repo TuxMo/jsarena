@@ -314,6 +314,7 @@ button.danger {
   display: grid;
   align-content: center;
   padding: 2rem 0 2rem 10.875rem;
+  transform: translateY(2.75rem);
 }
 
 .landing-arena {
@@ -328,6 +329,7 @@ button.danger {
   justify-content: center;
   gap: clamp(1rem, 2.5vw, 2.75rem);
   height: 100%;
+  transform: translateX(-1.25rem);
 }
 
 .landing-arena .monster-portrait {
@@ -338,22 +340,29 @@ button.danger {
 
 .landing-arena .monster-portrait:first-child {
   order: 2;
-  transform: scale(2.3);
+  transform: scale(2.5, 2.1);
   margin: 0 2rem;
 }
 
 .landing-arena .monster-portrait:nth-child(2) {
+  position: relative;
+  bottom: 1.3rem;
+  left: 2.4rem;
   order: 1;
+  transform: scale(1.25, 1.65);
 }
 
 .landing-arena .monster-portrait:last-child {
+  position: relative;
+  right: 0.5rem;
+  bottom: 1.5rem;
   order: 3;
 }
 
 .landing-actions {
   flex-wrap: nowrap;
   gap: 1.25rem;
-  margin-top: 2.25rem;
+  margin-top: 3.875rem;
 }
 
 .landing-actions .call-to-action {
@@ -381,8 +390,8 @@ button.danger {
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5.5rem;
-  max-width: 87.5rem;
+  gap: 5rem;
+  max-width: 91.25rem;
   margin: 2rem auto 0;
   padding: 0 2rem 3rem;
   position: relative;
@@ -453,15 +462,25 @@ button.danger {
 
   .landing-copy {
     padding: 3rem 0 7rem 3rem;
+    transform: none;
   }
 
   .landing-arena {
     padding-right: 1rem;
   }
 
+  .landing-cast {
+    transform: none;
+  }
+
   .landing-arena .monster-portrait:first-child {
     margin: 0;
     transform: scale(1.7);
+  }
+
+  .landing-arena .monster-portrait:nth-child(2),
+  .landing-arena .monster-portrait:last-child {
+    inset: auto;
   }
 }
 
@@ -478,6 +497,7 @@ button.danger {
     padding-top: 2.5rem;
     padding-bottom: 4.5rem;
     padding-left: clamp(3rem, 8vw, 6rem);
+    transform: none;
   }
 
   .landing-arena {
@@ -510,6 +530,7 @@ button.danger {
   .landing-copy {
     display: contents;
     text-align: center;
+    transform: none;
   }
 
   .landing h1 {
