@@ -74,6 +74,14 @@ describe("BotPage", () => {
     await expect.element(page.getByText("Rating 1234")).toBeVisible();
   });
 
+  it("identifies the procedural appearance in the identity alcove", async () => {
+    await open(recordingClient(() => jsonReply(botOf())));
+    await expect.element(page.getByText("Silhouette ghost")).toBeVisible();
+    await expect.element(page.getByText("Generator 2")).toBeVisible();
+    await expect.element(page.getByText("Palette moonlight")).toBeVisible();
+    await expect.element(page.getByText("Accessory none")).toBeVisible();
+  });
+
   it("shows the truthful unranked state and public source", async () => {
     await open(recordingClient(() => jsonReply(botOf())));
     await expect.element(page.getByText("Unranked")).toBeVisible();

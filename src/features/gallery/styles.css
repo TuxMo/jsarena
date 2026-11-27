@@ -428,6 +428,22 @@
   margin: 0;
 }
 
+.bot-appearance-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+  text-transform: capitalize;
+}
+
+.bot-appearance-facts p {
+  padding: 0.45rem;
+  border: 1px solid var(--edge);
+  background: rgb(18 11 27 / 76%);
+}
+
 .bot-detail-content {
   display: grid;
   align-content: start;
