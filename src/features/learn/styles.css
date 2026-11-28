@@ -1198,7 +1198,7 @@
   .lesson-list {
     grid-template-columns: minmax(0, 1fr);
     margin-inline: -1rem;
-    padding: 4.5rem 0.65rem 2rem;
+    padding: 0 0.65rem 2rem;
   }
 
   .course-header,
@@ -1211,6 +1211,27 @@
     align-items: stretch;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .course-header {
+    height: 11rem;
+    min-height: 11rem;
+    padding: 0.75rem;
+  }
+
+  .course-header .back-to-tracks,
+  .course-header h2,
+  .course-header .lede {
+    display: none;
+  }
+
+  .track-title-rail h1 {
+    font-size: 1.35rem;
+  }
+
+  .track-title-rail p {
+    font-size: 0.8rem;
+    line-height: 1.2;
   }
 
   .track-selector {
@@ -1283,5 +1304,10 @@
     padding-left: 0.75rem;
     border-top: 0;
     border-left: 1px solid #9a5a72;
+  }
+
+  .course-header .track-header-content > .monster-portrait {
+    margin: -1rem;
+    transform: scale(0.75);
   }
 }
