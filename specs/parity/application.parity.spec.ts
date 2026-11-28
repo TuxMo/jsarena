@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { EvidenceReport } from "../../scripts/parity/evidence-report.ts";
 import { ImageComparison } from "../../scripts/parity/image-comparison.ts";
 
@@ -125,9 +125,17 @@ for (const pageCase of PAGES) {
         await seedAppearance(page, seed);
       }
       await seedRoutes(page);
+      if (pageCase.name === "learn-tracks" || pageCase.name === "track-detail") {
+        await seedTrackProgress(page);
+      }
       await page.goto(pageCase.path);
       await page.locator(pageCase.ready).first().waitFor();
       await page.waitForLoadState("networkidle");
+      if (pageCase.name === "track-detail" && viewport.name === "desktop") {
+        const frame = await page.locator(".course-header").boundingBox();
+        expect(frame?.x).toBeGreaterThanOrEqual(30);
+        expect(frame?.y).toBeLessThanOrEqual(225);
+      }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");
       const capture = test.info().outputPath(`${pageCase.name}-${viewport.name}.png`);
@@ -181,6 +189,29 @@ async function seedAppearance(page: import("@playwright/test").Page, seed: numbe
       return array;
     };
   }, seed);
+}
+
+async function seedTrackProgress(page: import("@playwright/test").Page): Promise<void> {
+  await page.goto("/");
+  await page.evaluate(
+    (record) =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open("jsarena", 1);
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction("records", "readwrite");
+          transaction.objectStore("records").put(record, "progress");
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    {
+      schemaVersion: 3,
+      completed: {
+        js: ["wandering-skeleton@1:javascript", "lexical-specter@1:javascript"],
+      },
+    },
+  );
 }
 
 function desktopDimensions(
