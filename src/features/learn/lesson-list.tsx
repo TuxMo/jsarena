@@ -141,7 +141,24 @@ export function LessonListView({
           </li>
         ))}
       </ol>
+      <TrackFooter track={track} next={next} />
     </section>
+  );
+}
+
+export function TrackFooter({
+  track,
+  next,
+}: {
+  readonly track: Track;
+  readonly next: Challenge | undefined;
+}) {
+  const nextLabel = next ? new Template(EN.learn.nextStep).fill({ title: next.title }) : undefined;
+  return (
+    <nav className="track-footer" aria-label={EN.learn.tracks}>
+      <Link to={AppRoute.LEARN.path()}>← {EN.learn.tracks}</Link>
+      {next && <Link to={AppRoute.LEARN.learnLesson(track.id, next.id)}>{nextLabel}</Link>}
+    </nav>
   );
 }
 

@@ -134,7 +134,8 @@ for (const pageCase of PAGES) {
       if (pageCase.name === "track-detail" && viewport.name === "desktop") {
         const frame = await page.locator(".course-header").boundingBox();
         expect(frame?.x).toBeGreaterThanOrEqual(30);
-        expect(frame?.y).toBeLessThanOrEqual(225);
+        expect(frame?.y).toBeGreaterThanOrEqual(220);
+        expect(frame?.y).toBeLessThanOrEqual(230);
       }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");

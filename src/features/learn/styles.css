@@ -1146,11 +1146,39 @@
 
 .course-header,
 .lesson-list > ol {
-  margin-top: -6.5rem;
+  margin-top: 0;
 }
 
 .course-header {
   min-height: 38.5rem;
+}
+
+.track-footer {
+  grid-column: 1 / -1;
+  height: 6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #754479;
+  border-radius: 0.75rem;
+  background: rgb(35 19 43 / 95%);
+}
+
+.lesson-list .track-footer a {
+  padding: 0.75rem 1.25rem;
+  border: 2px solid #bf6793;
+  border-radius: 0.65rem;
+  color: var(--ink);
+  font: 700 1.05rem var(--display);
+  text-decoration: none;
+}
+
+.lesson-list .track-footer a:last-child {
+  border: 0;
+  font-size: 1.35rem;
+  font-style: italic;
 }
 
 @media (max-width: 64rem) and (min-width: 48.01rem) {
@@ -1176,5 +1204,12 @@
   .course-header,
   .lesson-list > ol {
     margin-top: 0;
+  }
+
+  .track-footer {
+    height: auto;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 }

@@ -121,6 +121,13 @@ describe("LessonList", () => {
       .toBeVisible();
   });
 
+  it("keeps track and next-lesson navigation below the timeline", async () => {
+    const { container } = await renderInApp(<LessonList trackId="js" />);
+    const footer = container.querySelector(".track-footer");
+    expect(footer?.textContent).toContain("Tracks");
+    expect(footer?.textContent).toContain(`Next: ${firstLesson.title}`);
+  });
+
   it("offers review for a completed lesson", async () => {
     const services = await specServices();
     await services.progress.markCompleted(firstLesson, "javascript");
