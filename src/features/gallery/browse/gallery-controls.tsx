@@ -1,5 +1,14 @@
-import type { Dispatch, SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useId } from "react";
+import { AppearanceLook } from "../../../core/appearance/customization/look";
+import { AppearanceGenerator } from "../../../core/appearance/generator";
+import {
+  GallerySilhouette,
+  type GallerySilhouetteName,
+  GallerySilhouettes,
+} from "../../../core/gallery/discovery";
 import EN from "../../../core/ui/locale/en.json";
+import { MonsterPortrait } from "../../../core/ui/monster-portrait";
+import { GallerySeeds } from "../gallery-seeds";
 import type { DiscoverySelection } from "./discovery-selection";
 
 export type GalleryControlsProps = {
@@ -79,6 +88,70 @@ export function GalleryControls({ selection, change }: GalleryControlsProps) {
           <option value="played">Most played</option>
         </select>
       </label>
+      <GallerySilhouetteChoices selection={selection} change={change} />
     </fieldset>
   );
+}
+
+export function GallerySilhouetteChoices({ selection, change }: GalleryControlsProps) {
+  const name = useId();
+  const value = selection.silhouette();
+  const previews = new GallerySilhouettePreviews();
+  const choices = previews.names();
+  return (
+    <div
+      className="gallery-silhouettes"
+      role="radiogroup"
+      aria-label={EN.published.visualSilhouettes}
+    >
+      {choices.map((choice) => (
+        <label key={choice}>
+          <input
+            type="radio"
+            name={name}
+            value={choice}
+            checked={choice === value}
+            onChange={() => change((current) => current.showing(choice))}
+            aria-label={choice}
+          />
+          <SilhouettePreview choice={choice} previews={previews} />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function SilhouettePreview({
+  choice,
+  previews,
+}: {
+  readonly choice: GallerySilhouetteName;
+  readonly previews: GallerySilhouettePreviews;
+}) {
+  if (choice === GallerySilhouette.ALL.name) {
+    return <span className="gallery-all-silhouettes" aria-hidden="true" />;
+  }
+  return (
+    <span aria-hidden="true">
+      <MonsterPortrait appearance={previews.appearance(choice)} name={choice} size={40} />
+    </span>
+  );
+}
+
+export class GallerySilhouettePreviews {
+  private readonly look: AppearanceLook;
+  constructor() {
+    const seeds = GallerySeeds.STANDARD;
+    const [seed] = seeds.list();
+    const generator = AppearanceGenerator.CURRENT;
+    this.look = new AppearanceLook(generator.create(seed as number));
+  }
+  names(): GallerySilhouetteName[] {
+    const options = GallerySilhouettes.OPTIONS;
+    return options.names();
+  }
+  appearance(choice: Exclude<GallerySilhouetteName, "all">) {
+    const changed = this.look.withSilhouette(choice);
+    return changed.identity();
+  }
 }

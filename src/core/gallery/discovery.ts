@@ -35,7 +35,28 @@ export class GallerySorts extends Vocabulary<GallerySort<GallerySortName>> {
     GallerySort.PLAYED,
   ]);
 }
-export type GallerySilhouetteName = "all" | "skeleton" | "ghost" | "blob" | "imp";
+export class GallerySilhouette<Name extends string = string> extends VocabularyTerm<Name> {
+  static readonly ALL = new GallerySilhouette("all");
+  static readonly SKELETON = new GallerySilhouette("skeleton");
+  static readonly GHOST = new GallerySilhouette("ghost");
+  static readonly BLOB = new GallerySilhouette("blob");
+  static readonly IMP = new GallerySilhouette("imp");
+}
+export type GallerySilhouetteName =
+  | typeof GallerySilhouette.ALL.name
+  | typeof GallerySilhouette.SKELETON.name
+  | typeof GallerySilhouette.GHOST.name
+  | typeof GallerySilhouette.BLOB.name
+  | typeof GallerySilhouette.IMP.name;
+export class GallerySilhouettes extends Vocabulary<GallerySilhouette<GallerySilhouetteName>> {
+  static readonly OPTIONS = new GallerySilhouettes([
+    GallerySilhouette.ALL,
+    GallerySilhouette.SKELETON,
+    GallerySilhouette.GHOST,
+    GallerySilhouette.BLOB,
+    GallerySilhouette.IMP,
+  ]);
+}
 export type GalleryDiscovery = {
   readonly search: string;
   readonly silhouette: GallerySilhouetteName;

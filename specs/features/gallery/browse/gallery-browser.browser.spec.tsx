@@ -50,7 +50,7 @@ describe("GalleryBrowser", () => {
     const recording = recordingClient(() => pageOf([entryOf()]));
     await open(recording);
     await userEvent.fill(page.getByRole("searchbox", { name: "Search monsters" }), "crypt");
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Silhouette" }), "ghost");
+    await userEvent.click(page.getByRole("radio", { name: "ghost" }));
     await userEvent.selectOptions(
       page.getByRole("combobox", { name: "Competitive status" }),
       "unranked",
@@ -62,6 +62,24 @@ describe("GalleryBrowser", () => {
     expect(path).toContain("ranking=unranked");
     expect(path).toContain("sort=rating");
     expect(path).not.toContain("cursor=");
+  });
+
+  it("filters from the visual silhouette choices", async () => {
+    const recording = recordingClient(() => pageOf([entryOf()]));
+    await open(recording);
+    const choices = page.getByRole("radiogroup", { name: "Visual silhouette filters" });
+    expect(choices.getByRole("radio").elements()).toHaveLength(5);
+    await userEvent.click(choices.getByRole("radio", { name: "ghost" }));
+    expect(recording.requests.at(-1)?.path).toContain("silhouette=ghost");
+  });
+
+  it("keeps the compact silhouette select bound to the same discovery state", async () => {
+    const recording = recordingClient(() => pageOf([entryOf()]));
+    const { container } = await open(recording);
+    const select = container.querySelector(".gallery-controls select") as HTMLSelectElement;
+    select.value = "imp";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await expect.poll(() => recording.requests.at(-1)?.path).toContain("silhouette=imp");
   });
 
   it("shows the owner's handle and the first-published date on each entry", async () => {
@@ -109,7 +127,7 @@ describe("GalleryBrowser", () => {
     await expect.element(page.getByRole("heading", { name: "Gloom" }).first()).toBeVisible();
     const sources = [...container.querySelectorAll("img")].map((image) => image.src);
     expect([sources.length, sources.every((source) => source.startsWith("data:"))]).toEqual([
-      4,
+      12,
       true,
     ]);
   });

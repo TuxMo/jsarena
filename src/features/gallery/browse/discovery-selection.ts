@@ -18,6 +18,9 @@ export class DiscoverySelection {
   discovery(): GalleryDiscovery {
     return this.value;
   }
+  silhouette(): GallerySilhouetteName {
+    return this.value.silhouette;
+  }
   isDefault(): boolean {
     const { search, silhouette, ranking, sort } = this.value;
     return search === "" && silhouette === "all" && ranking === "all" && sort === "newest";
