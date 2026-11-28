@@ -137,6 +137,12 @@ for (const pageCase of PAGES) {
         expect(frame?.y).toBeGreaterThanOrEqual(220);
         expect(frame?.y).toBeLessThanOrEqual(230);
       }
+      if (pageCase.name === "learn-tracks" && viewport.name === "mobile") {
+        const heading = await page.locator(".track-selector-header").boundingBox();
+        const resume = await page.locator(".continue-learning").boundingBox();
+        expect(heading?.y).toBeLessThanOrEqual(65);
+        expect(resume?.height).toBeLessThanOrEqual(220);
+      }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");
       const capture = test.info().outputPath(`${pageCase.name}-${viewport.name}.png`);
