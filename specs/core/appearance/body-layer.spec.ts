@@ -88,6 +88,15 @@ describe("bodySvg", () => {
     expect(bodySvg(appearance)).toContain('opacity="0.68"');
   });
 
+  it("builds the witch hat from a bent crown, dimensional shade, and solid brim", () => {
+    const identity = AppearanceGenerator.CURRENT.create(403);
+    const appearance = generateAppearance(identity);
+    const palette = Palettes.ALL.find(appearance.paletteId);
+    const svg = bodySvg(appearance);
+    expect(svg.match(new RegExp(`fill="${palette.accent()}"`, "g"))?.length).toBe(2);
+    expect(svg).toContain(`fill="${palette.shade()}"`);
+  });
+
   it("contains no scripts, text, links, external references, or event handlers", () => {
     fc.assert(
       fc.property(seedArbitrary, (seed) => {

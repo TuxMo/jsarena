@@ -23,6 +23,7 @@ const MOBILE_WORKBENCH_PANELS = [
 
 const APPEARANCE_SEED = 424_242;
 const LESSON_APPEARANCE_SEED = 23;
+const LAB_APPEARANCE_SEED = 403;
 const VISUAL_APPEARANCE = {
   seed: 424_242,
   generatorVersion: 2,
@@ -114,6 +115,16 @@ async function seedAppearance(
   }, seed);
 }
 
+function appearanceSeed(pageName: string): number {
+  if (pageName === "lesson-workbench") {
+    return LESSON_APPEARANCE_SEED;
+  }
+  if (pageName === "monster-lab") {
+    return LAB_APPEARANCE_SEED;
+  }
+  return APPEARANCE_SEED;
+}
+
 async function seedTrackProgress(page: import("@playwright/test").Page): Promise<void> {
   await page.goto("/");
   await page.evaluate(
@@ -139,7 +150,7 @@ async function seedTrackProgress(page: import("@playwright/test").Page): Promise
 
 for (const pageCase of PAGES) {
   test(`${pageCase.name} matches its approved composition`, async ({ page }) => {
-    const seed = pageCase.name === "lesson-workbench" ? LESSON_APPEARANCE_SEED : APPEARANCE_SEED;
+    const seed = appearanceSeed(pageCase.name);
     await seedAppearance(page, seed);
     if (pageCase.name === "tracks" || pageCase.name === "track-detail") {
       await seedTrackProgress(page);

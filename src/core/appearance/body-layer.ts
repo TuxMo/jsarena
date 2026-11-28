@@ -19,11 +19,13 @@ class Hat implements AccessoryDrawing {
   readonly name = Accessory.HAT.name;
   draw(silhouette: Silhouette, palette: Palette): SvgMarkup {
     const { x, y } = silhouette.crown();
-    const cone = `M${x - 9} ${y + 3} L${x} ${y - 8} L${x + 9} ${y + 3} Z`;
-    const brim = `M${x - 15} ${y + 3} L${x + 15} ${y + 3}`;
+    const cone = `M${x - 15} ${y + 5} C${x - 8} ${y + 2} ${x - 10} ${y - 5} ${x + 5} ${y - 8} C${x + 3} ${y - 3} ${x + 11} ${y + 1} ${x + 14} ${y + 5} Z`;
+    const shade = `M${x + 5} ${y - 8} C${x + 3} ${y - 3} ${x + 11} ${y + 1} ${x + 14} ${y + 5} L${x + 3} ${y + 4} Z`;
+    const brim = `M${x - 17} ${y + 4} C${x - 7} ${y + 2} ${x + 8} ${y + 2} ${x + 17} ${y + 5} C${x + 8} ${y + 9} ${x - 8} ${y + 9} ${x - 17} ${y + 4} Z`;
     return SvgMarkup.sequence([
       SvgMarkup.path(cone, SvgPaint.filled(palette.accent(), palette.outline(), 2)),
-      SvgMarkup.path(brim, SvgPaint.stroked(palette.outline(), 3)),
+      SvgMarkup.path(shade, SvgPaint.translucentFill(palette.shade(), 0.48)),
+      SvgMarkup.path(brim, SvgPaint.filled(palette.accent(), palette.outline(), 2)),
     ]);
   }
 }

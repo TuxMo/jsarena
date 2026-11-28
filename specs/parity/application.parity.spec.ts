@@ -4,7 +4,7 @@ import { EvidenceReport } from "../../scripts/parity/evidence-report.ts";
 import { ImageComparison } from "../../scripts/parity/image-comparison.ts";
 
 const LESSON_APPEARANCE_SEED = 23;
-const LAB_APPEARANCE_SEED = 424_242;
+const LAB_APPEARANCE_SEED = 403;
 
 const APPEARANCE = {
   seed: 424_242,
