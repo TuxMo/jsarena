@@ -84,6 +84,26 @@ test("phone shell respects safe-area insets", async ({ page }) => {
   expect(Number.parseFloat(insets[2] ?? "0")).toBeGreaterThanOrEqual(18);
 });
 
+test("narrow desktop battle tools stay inside the editor", async ({ page }) => {
+  await page.setViewportSize({ width: 1230, height: 812 });
+  await page.goto("/battle");
+  await page.getByRole("button", { name: "Import strategy" }).waitFor();
+  const heading = page.locator(".editor-panel .panel-head");
+  for (const tool of await heading.locator(":scope > *").all()) {
+    await expectContainedBy(heading, tool);
+  }
+});
+
+test("narrow desktop monster traits keep labels inside their choices", async ({ page }) => {
+  await page.setViewportSize({ width: 1230, height: 812 });
+  await page.goto("/monsters");
+  const palette = page.getByRole("group", { name: "Palette" });
+  await palette.waitFor();
+  for (const option of await palette.locator("label").all()) {
+    await expectTextContained(option);
+  }
+});
+
 async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
@@ -105,4 +125,26 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
     viewport: window.innerWidth,
   }));
   expect(widths.document, widths.overflow.join(", ")).toBeLessThanOrEqual(widths.viewport);
+}
+
+async function expectContainedBy(
+  container: ReturnType<Page["locator"]>,
+  child: ReturnType<Page["locator"]>,
+): Promise<void> {
+  const outer = await container.boundingBox();
+  const inner = await child.boundingBox();
+  expect(inner?.x).toBeGreaterThanOrEqual(outer?.x ?? 0);
+  expect((inner?.x ?? 0) + (inner?.width ?? 0)).toBeLessThanOrEqual(
+    (outer?.x ?? 0) + (outer?.width ?? 0),
+  );
+}
+
+async function expectTextContained(option: ReturnType<Page["locator"]>): Promise<void> {
+  const label = await option.boundingBox();
+  const text = await option.locator("span:last-child").boundingBox();
+  expect(text?.x).toBeGreaterThanOrEqual(label?.x ?? 0);
+  expect(text?.height).toBeLessThanOrEqual(12);
+  expect((text?.x ?? 0) + (text?.width ?? 0)).toBeLessThanOrEqual(
+    (label?.x ?? 0) + (label?.width ?? 0),
+  );
 }

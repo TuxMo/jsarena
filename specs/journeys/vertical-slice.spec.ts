@@ -100,7 +100,7 @@ test("every built-in opponent can be fought", async ({ page }) => {
   for (const name of ["The Lantern Patrol", "The Hungry Chaser", "The Wary Survivor"]) {
     await page.getByRole("radio", { name: new RegExp(name) }).check();
     await page.getByRole("button", { name: "Run match" }).click();
-    await expect(page.getByRole("heading", { name: "Result" })).toBeVisible(RUN);
+    await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible(RUN);
     await expect(page.getByRole("button", { name: "Run match" })).toBeEnabled(RUN);
   }
 });

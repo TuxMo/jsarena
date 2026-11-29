@@ -881,6 +881,17 @@
   }
 }
 
+@media (min-width: 76.3125rem) and (max-width: 79.9375rem) {
+  .pit .editor-panel .panel-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .pit .editor-panel .file-picker,
+  .pit .editor-panel .editor-title {
+    grid-column: 1 / -1;
+  }
+}
+
 @layer workspace-base {
   .workspace {
     display: grid;
