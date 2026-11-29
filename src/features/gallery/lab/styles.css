@@ -221,6 +221,38 @@
 .lab-contact {
   display: grid;
   gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: rgb(18 11 28 / 94%);
+}
+.lab-contact .gallery-expression {
+  justify-self: start;
+}
+.lab-contact .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-contact .gallery-grid > li {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  min-height: 7rem;
+  padding: 0.55rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.55rem;
+  background: linear-gradient(145deg, rgb(44 25 53 / 96%), rgb(17 12 26 / 98%));
+  color: var(--muted);
+  text-align: center;
+}
+.lab-contact .gallery-grid > li > span:last-child {
+  font-family: var(--display);
+  font-size: 0.78rem;
 }
 @media (max-width: 80rem) {
   .lab-workspace {

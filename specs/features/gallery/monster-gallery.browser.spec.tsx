@@ -32,6 +32,16 @@ describe("Monster Lab", () => {
     expect(portraits.elements()).toHaveLength(24);
   });
 
+  it("composes the contact sheet as a dense multi-column specimen grid", async () => {
+    await openLab();
+    await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
+    const cells = [...document.querySelectorAll(".lab-contact .gallery-grid > li")];
+    const columns = new Set(cells.map((cell) => cell.getBoundingClientRect().x));
+    const sheet = document.querySelector(".lab-contact .gallery-grid")?.getBoundingClientRect();
+    expect(columns.size).toBeGreaterThanOrEqual(6);
+    expect(sheet?.height).toBeLessThanOrEqual(600);
+  });
+
   it("covers every silhouette and every palette", async () => {
     await openLab();
     await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));
