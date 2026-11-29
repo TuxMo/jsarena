@@ -159,6 +159,14 @@ for (const pageCase of PAGES) {
         expect(preview?.height).toBeLessThanOrEqual(190);
         expect(traits?.y).toBeLessThanOrEqual(420);
       }
+      if (pageCase.name === "published-gallery" && viewport.name === "mobile") {
+        const heading = await page.locator(".gallery-heading").boundingBox();
+        const controls = await page.locator(".gallery-controls").boundingBox();
+        const firstEntry = await page.locator(".gallery-entry").first().boundingBox();
+        expect(heading?.y).toBeLessThanOrEqual(85);
+        expect(controls?.height).toBeLessThanOrEqual(105);
+        expect(firstEntry?.y).toBeLessThanOrEqual(310);
+      }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");
       const capture = test.info().outputPath(`${pageCase.name}-${viewport.name}.png`);
