@@ -151,6 +151,14 @@ for (const pageCase of PAGES) {
         expect(summary?.height).toBeLessThanOrEqual(220);
         expect(timeline?.y).toBeLessThanOrEqual(400);
       }
+      if (pageCase.name === "monster-lab" && viewport.name === "mobile") {
+        const heading = await page.locator(".monster-lab > h1").boundingBox();
+        const preview = await page.locator(".lab-preview").boundingBox();
+        const traits = await page.locator(".lab-traits").boundingBox();
+        expect(heading?.y).toBeLessThanOrEqual(65);
+        expect(preview?.height).toBeLessThanOrEqual(190);
+        expect(traits?.y).toBeLessThanOrEqual(420);
+      }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");
       const capture = test.info().outputPath(`${pageCase.name}-${viewport.name}.png`);

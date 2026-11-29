@@ -150,6 +150,7 @@ describe("Monster Lab", () => {
 
   it("previews expressions, poses, and arena backdrops", async () => {
     await openLab();
+    expect(document.querySelector(".lab-seed .lab-backdrops")).not.toBeNull();
     await userEvent.click(page.getByRole("radio", { name: "Expression: joyful" }));
     await userEvent.click(page.getByRole("radio", { name: "Pose: victory" }));
     await userEvent.click(page.getByRole("radio", { name: "Preview backdrop: Battle" }));
