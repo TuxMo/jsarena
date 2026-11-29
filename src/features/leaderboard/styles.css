@@ -60,6 +60,10 @@
   letter-spacing: 0.035em;
 }
 
+.leaderboard-phone-title {
+  display: none;
+}
+
 .leaderboard-mode-bar {
   display: flex;
   flex-wrap: wrap;
@@ -109,6 +113,52 @@
   border: 1px solid var(--edge-bright);
   border-radius: 0.65rem;
   background: rgb(14 10 21 / 90%);
+}
+
+.leaderboard-vacancy {
+  display: grid;
+  justify-items: center;
+  width: min(42rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding: 1.25rem 3rem 2rem;
+  border: 3px double #9e5cac;
+  border-radius: 1.5rem 1.5rem 1rem;
+  background:
+    radial-gradient(circle at 50% 35%, rgb(100 47 120 / 38%), transparent 42%),
+    linear-gradient(180deg, rgb(31 17 43 / 98%), rgb(20 12 29 / 98%));
+  box-shadow: inset 0 0 2.5rem rgb(207 112 220 / 12%);
+  text-align: center;
+}
+
+.leaderboard-vacancy img {
+  width: min(18rem, 60%);
+  filter: drop-shadow(0 0 1rem rgb(85 246 239 / 28%));
+}
+
+.leaderboard-vacancy h2 {
+  max-width: 31rem;
+  margin: 0.25rem 0 1rem;
+  color: var(--ink);
+  font: 700 clamp(1.6rem, 4vw, 2.25rem) / 1.2 var(--display);
+}
+
+.leaderboard-vacancy p {
+  max-width: 30rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.leaderboard-vacancy .primary-action {
+  border: 2px solid #fff0b0;
+  border-radius: 0.65rem;
+  width: min(24rem, 100%);
+  padding: 0.85rem 1rem;
+  background: linear-gradient(180deg, #ffe083, #edae27);
+  box-shadow: 0 0 1rem rgb(255 198 55 / 28%);
+  color: #2d1705;
+  font: 800 1.05rem var(--display);
+  text-decoration: none;
+  text-transform: uppercase;
 }
 
 .ranking-podium {
@@ -281,18 +331,27 @@
 @media (max-width: 42rem) {
   .leaderboard {
     margin-inline: -1rem;
-    padding-inline: 1rem;
+    padding: 4.75rem 1rem 2rem;
+    background-position: center top;
   }
 
   .leaderboard-heading {
     width: 100%;
-    height: auto;
-    padding-inline: 2.4rem;
+    height: 3.9rem;
+    padding: 0.7rem 2.4rem;
   }
 
   .leaderboard-heading h1 {
-    font-size: clamp(1.6rem, 8.5vw, 2.2rem);
+    font-size: 1.1rem;
     letter-spacing: 0;
+  }
+
+  .leaderboard-wide-title {
+    display: none;
+  }
+
+  .leaderboard-phone-title {
+    display: block;
   }
 
   .leaderboard-heading::before,
@@ -306,6 +365,26 @@
 
   .leaderboard-heading::after {
     right: 0.8rem;
+  }
+
+  .leaderboard-mode-bar:has(+ [role="tabpanel"] .leaderboard-vacancy) {
+    display: none;
+  }
+
+  .leaderboard-vacancy {
+    width: 100%;
+    padding: 0.75rem 1rem 1.4rem;
+    border-radius: 1.25rem 1.25rem 0.8rem;
+  }
+
+  .leaderboard-vacancy img {
+    width: 12rem;
+    margin-top: 0.5rem;
+  }
+
+  .leaderboard-vacancy h2 {
+    margin-top: -0.25rem;
+    font-size: 1.45rem;
   }
 
   .ranking-podium {

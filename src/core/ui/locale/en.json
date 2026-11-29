@@ -447,6 +447,7 @@
   },
   "leaderboard": {
     "title": "Arena Leaderboard",
+    "mobileTitle": "Ranked Leaderboard",
     "verifiedOnly": "Verified matches only.",
     "modesLabel": "Leaderboard views",
     "modes": {
@@ -464,7 +465,9 @@
       "rating": "Rating"
     },
     "loading": "Loading the leaderboard…",
-    "empty": "No bots are ranked yet.",
+    "empty": "Verified rankings will appear when authoritative matches are available.",
+    "emptyDetail": "Local matches are still available to play, but they remain unranked and do not affect the leaderboard.",
+    "emptyAction": "Explore unranked bots",
     "failed": "The leaderboard could not be loaded.",
     "more": "Show more",
     "mineHeading": "Your ranked bots",

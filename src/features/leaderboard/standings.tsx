@@ -1,3 +1,5 @@
+import { AppRoute } from "../../app/routes/app-route";
+import trophy from "../../assets/interface/leaderboard-trophy.png";
 import EN from "../../core/ui/locale/en.json";
 import type { Board } from "./board";
 import { LoadFailure } from "./load-failure";
@@ -16,7 +18,19 @@ export function Standings({ board }: StandingsProps) {
   );
 }
 export function BoardProgress({ board }: StandingsProps) {
-  return board.hasRows() ? <ShowMore board={board} /> : <p>{EN.leaderboard.empty}</p>;
+  return board.hasRows() ? <ShowMore board={board} /> : <EmptyStandings />;
+}
+export function EmptyStandings() {
+  return (
+    <section className="leaderboard-vacancy">
+      <img src={trophy} alt="" />
+      <h2>{EN.leaderboard.empty}</h2>
+      <p>{EN.leaderboard.emptyDetail}</p>
+      <a className="primary-action" href={AppRoute.GALLERY.path()}>
+        {EN.leaderboard.emptyAction}
+      </a>
+    </section>
+  );
 }
 export function ShowMore({ board }: StandingsProps) {
   return board.hasMore() ? (

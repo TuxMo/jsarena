@@ -52,7 +52,9 @@ describe("LeaderboardPage", () => {
   it("says so when no bots are ranked yet", async () => {
     await showPage(false, () => json(200, { entries: [], nextCursor: null, mine: [] }));
 
-    await expect.element(page.getByText("No bots are ranked yet.")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Explore unranked bots" }))
+      .toHaveAttribute("href", "/gallery");
   });
 
   it("shows the rank and rating of the player's own bots even when off the page", async () => {

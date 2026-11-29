@@ -218,8 +218,9 @@ test("bot detail matches its approved composition", async ({ page }) => {
   });
 });
 
-test("leaderboard matches its approved composition", async ({ page }) => {
-  const entries = Array.from({ length: 10 }, (_unused, index) => ({
+test("leaderboard matches its approved composition", async ({ page }, testInfo) => {
+  const count = testInfo.project.name === "mobile" ? 0 : 10;
+  const entries = Array.from({ length: count }, (_unused, index) => ({
     displayName: `Arena Warden ${index + 1}`,
     handle: `player_${index + 1}`,
     rating: 1634 - index * 21,
@@ -227,7 +228,7 @@ test("leaderboard matches its approved composition", async ({ page }) => {
   const response = { entries, nextCursor: null, mine: [] };
   await page.route("**/api/leaderboard", (route) => route.fulfill({ json: response }));
   await page.goto("/leaderboard");
-  await page.locator(".ranking-table").waitFor();
+  await page.locator(".leaderboard-mode-bar").waitFor();
   await expect(page).toHaveScreenshot("leaderboard.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,

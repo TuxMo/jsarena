@@ -33,7 +33,16 @@ describe("Standings", () => {
   });
   it("says so when nothing is ranked", async () => {
     await render(<Standings board={board(arrived([]))} />);
-    await expect.element(page.getByText("No bots are ranked yet.")).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("heading", {
+          name: "Verified rankings will appear when authoritative matches are available.",
+        }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Explore unranked bots" }))
+      .toHaveAttribute("href", "/gallery");
   });
   it("offers more only while another page exists", async () => {
     const loadNext = vi.fn();

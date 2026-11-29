@@ -10,7 +10,10 @@ export function LeaderboardPage({ client, signedIn }: LeaderboardPageProps) {
   return (
     <section className="leaderboard">
       <header className="leaderboard-heading">
-        <PageHeading title={EN.leaderboard.title} />
+        <div className="leaderboard-wide-title">
+          <PageHeading title={EN.leaderboard.title} />
+        </div>
+        <h1 className="leaderboard-phone-title">{EN.leaderboard.mobileTitle}</h1>
       </header>
       <LeaderboardModes board={board} signedIn={signedIn} />
     </section>

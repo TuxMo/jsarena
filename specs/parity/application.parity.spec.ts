@@ -107,7 +107,7 @@ const PAGES = [
     ready: ".bot-source-panel",
     reference: "bot-detail",
   },
-  { name: "leaderboard", path: "/leaderboard", ready: ".ranking-table", reference: "leaderboard" },
+  { name: "leaderboard", path: "/leaderboard", ready: ".leaderboard", reference: "leaderboard" },
 ] as const;
 const VIEWPORTS = [
   { name: "desktop", width: 1672, height: 941 },
@@ -124,7 +124,8 @@ for (const pageCase of PAGES) {
         const seed = pageCase.name === "monster-lab" ? LAB_APPEARANCE_SEED : LESSON_APPEARANCE_SEED;
         await seedAppearance(page, seed);
       }
-      await seedRoutes(page);
+      const emptyLeaderboard = pageCase.name === "leaderboard" && viewport.name === "mobile";
+      await seedRoutes(page, emptyLeaderboard);
       if (pageCase.name === "learn-tracks" || pageCase.name === "track-detail") {
         await seedTrackProgress(page);
       }
@@ -267,7 +268,10 @@ function desktopDimensions(
   return { width: viewport.width, height: viewport.height };
 }
 
-async function seedRoutes(page: import("@playwright/test").Page): Promise<void> {
+async function seedRoutes(
+  page: import("@playwright/test").Page,
+  emptyLeaderboard: boolean,
+): Promise<void> {
   const entries = Array.from({ length: 9 }, (_unused, index) => ({
     ...GALLERY_ENTRY,
     id: `parity-bot-${index}`,
@@ -278,7 +282,9 @@ async function seedRoutes(page: import("@playwright/test").Page): Promise<void> 
     route.fulfill({ json: { items: entries, nextCursor: null } }),
   );
   await page.route("**/api/published/parity-bot", (route) => route.fulfill({ json: botDetail() }));
-  await page.route("**/api/leaderboard", (route) => route.fulfill({ json: leaderboard() }));
+  await page.route("**/api/leaderboard", (route) =>
+    route.fulfill({ json: leaderboard(emptyLeaderboard) }),
+  );
 }
 
 function botDetail(): object {
@@ -291,7 +297,10 @@ function botDetail(): object {
   };
 }
 
-function leaderboard(): object {
+function leaderboard(empty: boolean): object {
+  if (empty) {
+    return { entries: [], nextCursor: null, mine: [] };
+  }
   const entries = Array.from({ length: 8 }, (_unused, index) => ({
     displayName: `Arena Warden ${index + 1}`,
     handle: `player_${index + 1}`,
