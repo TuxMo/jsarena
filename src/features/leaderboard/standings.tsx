@@ -23,13 +23,26 @@ export function BoardProgress({ board }: StandingsProps) {
 export function EmptyStandings() {
   return (
     <section className="leaderboard-vacancy">
+      <p className="leaderboard-vacancy-title">{EN.leaderboard.mobileTitle}</p>
       <img src={trophy} alt="" />
       <h2>{EN.leaderboard.empty}</h2>
       <p>{EN.leaderboard.emptyDetail}</p>
+      <VacancyColumns />
       <a className="primary-action" href={AppRoute.GALLERY.path()}>
         {EN.leaderboard.emptyAction}
       </a>
     </section>
+  );
+}
+export function VacancyColumns() {
+  const { columns } = EN.leaderboard;
+  return (
+    <fieldset className="leaderboard-vacancy-columns" aria-label={EN.leaderboard.emptyColumnsLabel}>
+      <span>{columns.rank}</span>
+      <span>{columns.bot}</span>
+      <span>{columns.owner}</span>
+      <span>{columns.rating}</span>
+    </fieldset>
   );
 }
 export function ShowMore({ board }: StandingsProps) {

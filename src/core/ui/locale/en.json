@@ -447,6 +447,7 @@
   },
   "leaderboard": {
     "title": "Arena Leaderboard",
+    "tabletTitle": "Hall of Champions",
     "mobileTitle": "Ranked Leaderboard",
     "verifiedOnly": "Verified matches only.",
     "modesLabel": "Leaderboard views",
@@ -468,6 +469,7 @@
     "empty": "Verified rankings will appear when authoritative matches are available.",
     "emptyDetail": "Local matches are still available to play, but they remain unranked and do not affect the leaderboard.",
     "emptyAction": "Explore unranked bots",
+    "emptyColumnsLabel": "Unavailable ranking columns",
     "failed": "The leaderboard could not be loaded.",
     "more": "Show more",
     "mineHeading": "Your ranked bots",

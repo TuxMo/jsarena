@@ -124,7 +124,7 @@ for (const pageCase of PAGES) {
         const seed = pageCase.name === "monster-lab" ? LAB_APPEARANCE_SEED : LESSON_APPEARANCE_SEED;
         await seedAppearance(page, seed);
       }
-      const emptyLeaderboard = pageCase.name === "leaderboard" && viewport.name === "mobile";
+      const emptyLeaderboard = pageCase.name === "leaderboard" && viewport.name !== "desktop";
       await seedRoutes(page, emptyLeaderboard);
       if (pageCase.name === "learn-tracks" || pageCase.name === "track-detail") {
         await seedTrackProgress(page);

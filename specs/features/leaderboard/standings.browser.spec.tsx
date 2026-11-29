@@ -43,6 +43,9 @@ describe("Standings", () => {
     await expect
       .element(page.getByRole("link", { name: "Explore unranked bots" }))
       .toHaveAttribute("href", "/gallery");
+    await expect
+      .element(page.getByRole("group", { name: "Unavailable ranking columns" }))
+      .toHaveTextContent("RankBotOwnerRating");
   });
   it("offers more only while another page exists", async () => {
     const loadNext = vi.fn();

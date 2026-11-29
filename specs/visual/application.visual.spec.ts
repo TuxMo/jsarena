@@ -219,7 +219,7 @@ test("bot detail matches its approved composition", async ({ page }) => {
 });
 
 test("leaderboard matches its approved composition", async ({ page }, testInfo) => {
-  const count = testInfo.project.name === "mobile" ? 0 : 10;
+  const count = testInfo.project.name === "desktop" ? 10 : 0;
   const entries = Array.from({ length: count }, (_unused, index) => ({
     displayName: `Arena Warden ${index + 1}`,
     handle: `player_${index + 1}`,
