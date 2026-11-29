@@ -501,12 +501,14 @@
 @media (max-width: 48rem) {
   .track-selector {
     gap: 0.75rem;
+    min-width: 0;
     margin-inline: -1rem;
     padding: 3.5rem 0.75rem 2rem;
     background-size: auto 13rem;
   }
 
   .track-selector-header {
+    min-width: 0;
     margin-inline: 0;
     padding: 0.45rem 2.5rem;
     flex-direction: column;
@@ -516,7 +518,7 @@
   .track-selector-header h1 {
     font-size: 1.35rem;
     text-align: center;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .track-selector-header > .lede {
@@ -528,6 +530,29 @@
 
   .track-list {
     grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .track-list > li,
+  .track-card {
+    min-width: 0;
+  }
+
+  .track-card {
+    grid-template-columns: minmax(4rem, 25%) minmax(0, 1fr);
+  }
+
+  .track-info,
+  .track-progress {
+    min-width: 0;
+  }
+
+  .track-info {
+    overflow-wrap: anywhere;
+  }
+
+  .track-meta {
+    flex-wrap: wrap;
   }
 
   .learning-resume {

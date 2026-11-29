@@ -228,7 +228,7 @@ test("leaderboard matches its approved composition", async ({ page }, testInfo) 
   const response = { entries, nextCursor: null, mine: [] };
   await page.route("**/api/leaderboard", (route) => route.fulfill({ json: response }));
   await page.goto("/leaderboard");
-  await page.locator(".leaderboard-mode-bar").waitFor();
+  await page.locator(".leaderboard-vacancy, .ranking-table").waitFor();
   await expect(page).toHaveScreenshot("leaderboard.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,

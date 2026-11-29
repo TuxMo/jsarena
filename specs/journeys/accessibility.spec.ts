@@ -326,7 +326,11 @@ test.describe("automated accessibility scan", () => {
       await expect(player.page.getByRole("heading", { name })).toBeVisible();
       await scan(player.page, "own bot page");
       await player.page.goto("/leaderboard");
-      await expect(player.page.getByText("No bots are ranked yet.")).toBeVisible(RUN);
+      await expect(
+        player.page.getByRole("heading", {
+          name: "Verified rankings will appear when authoritative matches are available.",
+        }),
+      ).toBeVisible(RUN);
       await scan(player.page, "leaderboard before verification");
       await player.page.goto("/battle");
       const tab = player.page.getByRole("button", { name: "Ranked", exact: true });

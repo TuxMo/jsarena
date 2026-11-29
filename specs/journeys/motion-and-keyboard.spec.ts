@@ -115,7 +115,7 @@ test("a keyboard user can skip straight to the page content", async ({ page }) =
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: /Tracks/ })).toBeFocused();
+  await expect(page.locator(".back-to-tracks")).toBeFocused();
 });
 
 test("focus is always visible", async ({ page }) => {
