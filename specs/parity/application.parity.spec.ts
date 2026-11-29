@@ -167,6 +167,12 @@ for (const pageCase of PAGES) {
         expect(controls?.height).toBeLessThanOrEqual(105);
         expect(firstEntry?.y).toBeLessThanOrEqual(310);
       }
+      if (pageCase.name === "bot-detail" && viewport.name === "mobile") {
+        const heading = await page.locator(".bot-title-rail").boundingBox();
+        const identity = await page.locator(".bot-identity-card").boundingBox();
+        expect(heading?.y).toBeLessThanOrEqual(85);
+        expect(identity?.height).toBeLessThanOrEqual(300);
+      }
       const fontsReady = await page.evaluate(async () => Boolean(await document.fonts.ready));
       const folder = join("artifacts/parity", pageCase.name, viewport.name, "signed-out");
       const capture = test.info().outputPath(`${pageCase.name}-${viewport.name}.png`);

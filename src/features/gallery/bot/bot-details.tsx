@@ -24,6 +24,7 @@ export type BotDetailsProps = {
 export function BotDetails({ client, bot, onChanged }: BotDetailsProps) {
   return (
     <article className="bot-page">
+      <header className="bot-title-rail">{EN.published.botTitle}</header>
       <aside className="bot-identity-card">
         <MonsterPortrait
           appearance={bot.appearance}

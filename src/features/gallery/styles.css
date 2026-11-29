@@ -453,6 +453,20 @@
     url("../../assets/atmosphere/colosseum.jpg") center / cover;
 }
 
+.bot-title-rail {
+  grid-column: 1 / -1;
+  display: none;
+  place-items: center;
+  height: 3.5rem;
+  margin-bottom: -0.4rem;
+  border: 1px solid color-mix(in srgb, var(--candle) 55%, var(--edge));
+  background: linear-gradient(90deg, rgb(38 22 48 / 96%), rgb(20 14 31 / 96%));
+  color: var(--ink);
+  font: 700 2rem var(--display);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
 .bot-identity-card,
 .bot-source-panel,
 .bot-history,
@@ -772,17 +786,52 @@
     padding: 1rem;
   }
   .bot-identity-card {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.9rem;
+  }
+
+  .bot-title-rail {
+    display: grid;
+    height: 3.25rem;
+    margin-bottom: 0;
+    font-size: 1.35rem;
+  }
+
+  .bot-identity-card .monster-portrait {
+    grid-row: 1 / 3;
+    margin: -1rem;
+    transform: scale(0.7);
+  }
+
+  .bot-identity-card h1 {
+    align-self: end;
+    font-size: 1.4rem;
+    text-align: left;
   }
 
   .bot-identity-card .bot-facts {
-    grid-column: 1;
-    text-align: center;
+    grid-column: 2;
+    gap: 0.35rem;
+    padding-top: 0.35rem;
+    font-size: 0.8rem;
+    text-align: left;
+  }
+
+  .bot-appearance-facts {
+    gap: 0.25rem;
+    font-size: 0.72rem;
+  }
+
+  .bot-appearance-facts p {
+    padding: 0.25rem;
   }
 
   .bot-actions {
     display: grid;
+    order: -1;
   }
 
   .bot-summary,

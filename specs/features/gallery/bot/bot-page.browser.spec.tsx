@@ -39,6 +39,7 @@ describe("BotPage", () => {
   it("groups competitive actions and public detail panels into designed regions", async () => {
     const { container } = await open(recordingClient(() => jsonReply(botOf())));
     await expect.element(page.getByRole("heading", { name: "Gloom" })).toBeVisible();
+    expect(container.querySelector(".bot-title-rail")?.textContent).toContain("Published monster");
     expect(container.querySelector(".bot-summary > .bot-status-row")).not.toBeNull();
     expect(container.querySelector(".bot-summary > .bot-actions")).not.toBeNull();
     expect(container.querySelector(".bot-panels > .bot-source-panel")).not.toBeNull();
