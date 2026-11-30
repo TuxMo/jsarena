@@ -374,6 +374,20 @@ button.danger {
   margin-top: 3.875rem;
 }
 
+.landing-actions .call-to-action,
+.landing-journey li {
+  clip-path: polygon(
+    1rem 0,
+    calc(100% - 1rem) 0,
+    100% 1rem,
+    100% calc(100% - 1rem),
+    calc(100% - 1rem) 100%,
+    1rem 100%,
+    0 calc(100% - 1rem),
+    0 1rem
+  );
+}
+
 .landing-actions .call-to-action {
   min-width: 20.625rem;
   min-height: 4.75rem;
@@ -416,16 +430,6 @@ button.danger {
   min-height: 6.25rem;
   padding: 1rem 1.5rem;
   border: 2px solid var(--edge-bright);
-  clip-path: polygon(
-    1rem 0,
-    calc(100% - 1rem) 0,
-    100% 1rem,
-    100% calc(100% - 1rem),
-    calc(100% - 1rem) 100%,
-    1rem 100%,
-    0 calc(100% - 1rem),
-    0 1rem
-  );
   background: linear-gradient(145deg, rgb(31 23 43 / 98%), rgb(20 15 29 / 98%));
   font: 700 clamp(1rem, 1.8vw, 1.35rem) var(--display);
   box-shadow: 0 1rem 2rem var(--shadow);
@@ -860,9 +864,5 @@ dialog.sheet::backdrop {
 
   main {
     padding: 1rem;
-  }
-
-  .landing .call-to-action {
-    text-align: center;
   }
 }

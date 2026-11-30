@@ -117,6 +117,27 @@ test("phone learning seals stay behind their procedural guides", async ({ page }
   await expectSealAbove(page, ".track-card", ".next-up");
 });
 
+test("landing routes use chamfered arena plaques", async ({ page }) => {
+  await page.goto("/");
+  const actions = page.locator(".landing-actions .call-to-action");
+  await expect(actions).toHaveCount(2);
+  await expect(actions.first()).not.toHaveCSS("clip-path", "none");
+});
+
+test("track summary centers its guide and preserves authored title case", async ({ page }) => {
+  await page.goto("/learn/js");
+  const header = page.locator(".course-header");
+  const offset = await header.evaluate((element) => {
+    const headerBox = element.getBoundingClientRect();
+    const guideBox = element.querySelector(".monster-portrait")?.getBoundingClientRect();
+    return Math.abs(
+      headerBox.x + headerBox.width / 2 - (guideBox?.x ?? 0) - (guideBox?.width ?? 0) / 2,
+    );
+  });
+  expect(offset).toBeLessThanOrEqual(2);
+  await expect(header.locator("h2")).toHaveCSS("text-transform", "none");
+});
+
 async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
