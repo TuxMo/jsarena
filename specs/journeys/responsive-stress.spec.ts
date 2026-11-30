@@ -111,6 +111,12 @@ test("phone lesson guides leave a readable text column", async ({ page }) => {
   expect(copy?.width).toBeGreaterThanOrEqual(150);
 });
 
+test("phone learning seals stay behind their procedural guides", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn");
+  await expectSealAbove(page, ".track-card", ".next-up");
+});
+
 async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
@@ -154,4 +160,20 @@ async function expectTextContained(option: ReturnType<Page["locator"]>): Promise
   expect((text?.x ?? 0) + (text?.width ?? 0)).toBeLessThanOrEqual(
     (label?.x ?? 0) + (label?.width ?? 0),
   );
+}
+
+async function expectSealAbove(
+  page: Page,
+  cardSelector: string,
+  textSelector: string,
+): Promise<void> {
+  const positions = await page
+    .locator(cardSelector)
+    .first()
+    .evaluate((card, selector) => {
+      const top = Number.parseFloat(getComputedStyle(card, "::before").top);
+      const text = card.querySelector(selector as string)?.getBoundingClientRect();
+      return { seal: card.getBoundingClientRect().top + top, text: text?.top ?? 0 };
+    }, textSelector);
+  expect(positions.seal).toBeLessThanOrEqual(positions.text - 15);
 }

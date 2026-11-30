@@ -34,6 +34,19 @@ describe("TrackSelector", () => {
     await expect.element(page.getByRole("img", { name: /^Bot Building:/ })).toBeVisible();
   });
 
+  it("grounds every track guide on an illuminated arena seal", async () => {
+    const { container } = await renderInApp(<TrackSelector />);
+    const cards = [...container.querySelectorAll(".track-card")];
+    expect(cards.every((card) => getComputedStyle(card, "::before").content !== "none")).toBe(true);
+    expect(
+      cards.every(
+        (card) =>
+          card.querySelector(".monster-portrait") instanceof HTMLElement &&
+          getComputedStyle(card.querySelector(".monster-portrait") as HTMLElement).zIndex === "1",
+      ),
+    ).toBe(true);
+  });
+
   it("recommends resuming the first incomplete lesson", async () => {
     const services = await specServices();
     const first = Challenges.createAll().all()[0];

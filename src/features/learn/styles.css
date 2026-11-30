@@ -226,6 +226,9 @@
 }
 
 .track-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   box-sizing: border-box;
   height: 12.75rem;
   min-height: 0;
@@ -237,7 +240,23 @@
   background: linear-gradient(145deg, rgb(41 22 47 / 96%), rgb(20 13 28 / 97%));
 }
 
+.track-card::before,
+.continue-learning::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0.8rem;
+  top: 6.8rem;
+  width: 6.75rem;
+  height: 1.2rem;
+  border: 0.15rem solid rgb(255 185 61 / 78%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(83 36 83 / 88%) 35%, rgb(24 12 31 / 95%) 72%);
+  box-shadow: 0 0 0.8rem rgb(255 175 50 / 32%);
+}
+
 .track-card > .monster-portrait {
+  z-index: 1;
   grid-row: 1 / 4;
   align-self: center;
   transform: scale(1.16);
@@ -284,6 +303,9 @@
 }
 
 .continue-learning {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   height: 10.75rem;
   display: grid;
   grid-template-columns: 9.6rem minmax(0, 1.35fr) minmax(12rem, 0.8fr) auto;
@@ -294,6 +316,12 @@
   border-color: var(--candle);
   background: linear-gradient(120deg, rgb(64 29 66 / 96%), rgb(21 13 29 / 98%));
   font-size: 1rem;
+}
+
+.continue-learning::before {
+  left: 1rem;
+  top: 7.65rem;
+  width: 8rem;
 }
 
 .learning-resume {
@@ -310,6 +338,7 @@
 }
 
 .continue-learning > .monster-portrait {
+  z-index: 1;
   grid-column: 1;
   grid-row: 1 / 4;
   align-self: center;
@@ -594,6 +623,20 @@
     grid-template-columns: 5rem minmax(0, 1fr);
     min-height: 12rem;
     padding: 0.75rem;
+  }
+
+  .track-card::before {
+    left: 0.65rem;
+    top: 5.4rem;
+    width: 5.5rem;
+    height: 0.85rem;
+  }
+
+  .continue-learning::before {
+    left: 0.8rem;
+    top: 5.55rem;
+    width: 7rem;
+    height: 1rem;
   }
 
   .track-card > .monster-portrait {
