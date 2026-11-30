@@ -11,11 +11,22 @@ interface CellPainter {
 class FloorPainter implements CellPainter {
   private static readonly COLOR = 0x14223a;
   private static readonly LIGHT = 0x182b49;
+  private static readonly SHADE = 0x0d1728;
   readonly kind = CellKind.FLOOR.name;
   paint(graphics: Graphics, square: ProjectedCell): void {
     square.fill(graphics, FloorPainter.LIGHT, 0.78);
     const center = square.inset(2);
     center.fill(graphics, FloorPainter.COLOR);
+    this.shade(graphics, center);
+  }
+  private shade(graphics: Graphics, square: ProjectedCell): void {
+    const face = new ProjectedCell([
+      square.at(0, 0.62),
+      square.at(1, 0.62),
+      square.at(1, 1),
+      square.at(0, 1),
+    ]);
+    face.fill(graphics, FloorPainter.SHADE);
   }
 }
 class WallPainter implements CellPainter {

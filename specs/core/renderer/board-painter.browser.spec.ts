@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const BOARD_COLORS = {
   floor: 0x14223a,
+  floorFront: 0x0d1728,
   wallTop: 0x6b5b83,
   wallFront: 0x332a49,
   trap: 0x3d1f2e,
@@ -50,6 +51,10 @@ function sample(column: number, fractionX: number, fractionY: number): readonly 
 describe("BoardPainter.paintBoard", () => {
   it("paints floor cells in the floor color", () => {
     expect(isNear(sample(0, 0.5, 0.5), BOARD_COLORS.floor, 4)).toBe(true);
+  });
+
+  it("shades a lower face into every projected floor slab", () => {
+    expect(isNear(sample(0, 0.5, 0.9), BOARD_COLORS.floorFront, 4)).toBe(true);
   });
 
   it("paints walls with a raised top face", () => {

@@ -20,7 +20,7 @@ class ProjectedPlane {
     );
   }
   point(column: number, row: number): Coordinates {
-    const depth = row / this.board.rows;
+    const depth = this.project(row / this.board.rows);
     const left = this.edge(ProjectedPlane.REAR.left, ProjectedPlane.FRONT.left, depth);
     const right = this.edge(ProjectedPlane.REAR.right, ProjectedPlane.FRONT.right, depth);
     return {
@@ -29,7 +29,7 @@ class ProjectedPlane {
     };
   }
   depth(row: number): number {
-    return (row + 0.5) / this.board.rows;
+    return this.project((row + 0.5) / this.board.rows);
   }
   boundary(): ProjectedCell {
     return new ProjectedCell([
@@ -41,6 +41,9 @@ class ProjectedPlane {
   }
   private edge(rear: number, front: number, depth: number): number {
     return rear + (front - rear) * depth;
+  }
+  private project(depth: number): number {
+    return depth * (0.75 + depth * 0.25);
   }
 }
 export class BoardGeometry {

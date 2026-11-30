@@ -44,13 +44,20 @@ describe("BoardGeometry.of", () => {
 describe("BoardGeometry.cellCenter", () => {
   it("projects rear cells toward the horizon", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
-    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 172, y: 175 });
+    expect(geometry.cellCenter({ x: 2, y: 1 })).toEqual({ x: 172, y: 162 });
   });
   it("widens cells toward the foreground", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
     expect([geometry.cell({ x: 0, y: 0 }).width(), geometry.cell({ x: 0, y: 7 }).width()]).toEqual([
       45, 49,
     ]);
+  });
+
+  it("compresses rear rows and expands foreground rows", () => {
+    const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
+    const rear = geometry.cell({ x: 0, y: 0 });
+    const front = geometry.cell({ x: 0, y: 7 });
+    expect(front.at(0, 1).y - front.at(0, 0).y).toBeGreaterThan(rear.at(0, 1).y - rear.at(0, 0).y);
   });
 });
 describe("BoardGeometry actor perspective", () => {
@@ -62,7 +69,7 @@ describe("BoardGeometry actor perspective", () => {
   it("scales foreground actors larger than rear actors", () => {
     const geometry = BoardGeometry.of({ columns: 8, rows: 8 }, CANVAS);
     expect([geometry.actorScale({ x: 0, y: 0 }), geometry.actorScale({ x: 0, y: 7 })]).toEqual([
-      1.32, 1.63,
+      1.32, 1.62,
     ]);
   });
   it("places foreground actors above rear actors in the display list", () => {
