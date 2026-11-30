@@ -212,6 +212,11 @@ test("bot detail matches its approved composition", async ({ page }) => {
   await page.route("**/api/published/visual-bot", (route) => route.fulfill({ json: bot }));
   await page.goto("/gallery/visual-bot");
   await page.locator(".bot-source-panel").waitFor();
+  const identity = page.locator(".bot-identity-card");
+  await expect(identity).toHaveCSS("background-position", "0% 0%, 16% 50%");
+  expect(
+    await identity.evaluate((element) => getComputedStyle(element, "::before").content),
+  ).not.toBe("none");
   await expect(page).toHaveScreenshot("bot-detail.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,

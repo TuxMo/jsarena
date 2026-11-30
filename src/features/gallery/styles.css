@@ -478,19 +478,36 @@
 }
 
 .bot-identity-card {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 0.8rem;
   min-height: 51.25rem;
+  overflow: hidden;
   padding: 2rem;
   border-radius: 0.75rem;
   background:
     linear-gradient(180deg, rgb(24 13 33 / 28%), rgb(19 11 28 / 96%) 72%),
-    url("../../assets/atmosphere/laboratory.jpg") center / cover;
+    url("../../assets/atmosphere/laboratory.jpg") 16% center / cover;
+}
+
+.bot-identity-card::before {
+  position: absolute;
+  top: 18.5rem;
+  left: 18%;
+  width: 64%;
+  height: 1.25rem;
+  border: 0.15rem solid rgb(255 185 61 / 78%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(83 36 83 / 88%) 35%, rgb(24 12 31 / 95%) 72%);
+  box-shadow: 0 0 1rem rgb(255 175 50 / 36%);
+  content: "";
 }
 
 .bot-identity-card .monster-portrait {
+  position: relative;
+  z-index: 1;
   margin: 5.25rem 0 3.8rem;
   transform: scale(1.65);
   filter: drop-shadow(0 0.75rem 0.75rem rgb(117 242 238 / 28%));
