@@ -182,7 +182,7 @@ for (const panelCase of MOBILE_WORKBENCH_PANELS) {
   });
 }
 
-test("gallery matches its approved composition", async ({ page }) => {
+test("gallery matches its approved composition", async ({ page }, testInfo) => {
   const entries = Array.from({ length: 9 }, (_unused, index) => ({
     ...GALLERY_ENTRY,
     id: `visual-bot-${index}`,
@@ -194,6 +194,9 @@ test("gallery matches its approved composition", async ({ page }) => {
   );
   await page.goto("/gallery");
   await page.locator(".gallery-entry").first().waitFor();
+  if (testInfo.project.name === "mobile") {
+    await expect(page.locator(".gallery-entry").first()).toHaveCSS("height", "128px");
+  }
   await expect(page).toHaveScreenshot("gallery.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.001,
