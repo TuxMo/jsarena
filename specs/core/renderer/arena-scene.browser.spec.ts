@@ -149,6 +149,14 @@ describe("ArenaScene.stage", () => {
     expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x514363);
   });
 
+  it("shades an offset face beneath every foreground stone", async () => {
+    await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
+    const graphics = scene.children.list.filter(
+      (object) => object instanceof Phaser.GameObjects.Graphics,
+    );
+    expect((graphics[3] as Phaser.GameObjects.Graphics).commandBuffer).toContain(0x211a30);
+  });
+
   it("bevels playable floor cells with a lighter edge", async () => {
     await scene.stage({ board: { rows: [".."] }, combatants: [hero] });
     const graphics = scene.children.list.filter(

@@ -11,7 +11,7 @@ export class ArenaMasonry {
 
   paint(): void {
     this.fill();
-    new MasonryHighlights(this.graphics).paint();
+    new MasonryStones(this.graphics).paint();
     this.stroke();
   }
 
@@ -30,8 +30,9 @@ export class ArenaMasonry {
   }
 }
 
-class MasonryHighlights {
-  private static readonly COLOR = 0x514363;
+class MasonryStones {
+  private static readonly HIGHLIGHT = 0x514363;
+  private static readonly SHADOW = 0x211a30;
   private static readonly STONES = [
     [50, 102, 62, 112, 59, 175, 44, 161],
     [43, 166, 59, 180, 55, 248, 33, 233],
@@ -50,15 +51,19 @@ class MasonryHighlights {
   ] as const;
   constructor(private readonly graphics: Phaser.GameObjects.Graphics) {}
   paint(): void {
-    this.graphics.fillStyle(MasonryHighlights.COLOR, 0.9);
-    for (const stone of MasonryHighlights.STONES) {
-      this.graphics.fillPoints(this.points(stone), true);
+    this.paintColor(MasonryStones.SHADOW, 6);
+    this.paintColor(MasonryStones.HIGHLIGHT, 0);
+  }
+  private paintColor(color: number, offset: number): void {
+    this.graphics.fillStyle(color, 0.9);
+    for (const stone of MasonryStones.STONES) {
+      this.graphics.fillPoints(this.points(stone, offset), true);
     }
   }
-  private points(stone: readonly number[]): Phaser.Math.Vector2[] {
+  private points(stone: readonly number[], offset: number): Phaser.Math.Vector2[] {
     return [0, 2, 4, 6].map((index) => ({
       x: stone[index],
-      y: stone[index + 1],
+      y: (stone[index + 1] as number) + offset,
     })) as Phaser.Math.Vector2[];
   }
 }
