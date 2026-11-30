@@ -104,6 +104,18 @@ describe("LessonList", () => {
     await expect.element(page.getByRole("img", { name: /^JavaScript:/ })).toBeVisible();
   });
 
+  it("gives every lesson a deterministic procedural guide", async () => {
+    const { container } = await renderInApp(<LessonList trackId="js" />);
+    const guides = container.querySelectorAll(".lesson-card .monster-portrait");
+    expect(guides).toHaveLength(jsLessons.length);
+    const firstGuide = guides[0]?.querySelector("img")?.getBoundingClientRect();
+    const firstCopy = container.querySelector(".lesson-copy")?.getBoundingClientRect();
+    expect(firstGuide?.right).toBeLessThanOrEqual(firstCopy?.left ?? 0);
+    await expect
+      .element(page.getByRole("img", { name: new RegExp(`^${firstLesson.title} guide:`) }))
+      .toBeVisible();
+  });
+
   it("marks the lesson to continue with as next up", async () => {
     await renderInApp(<LessonList trackId="js" />);
     await expect

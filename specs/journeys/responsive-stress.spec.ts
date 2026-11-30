@@ -104,6 +104,13 @@ test("narrow desktop monster traits keep labels inside their choices", async ({ 
   }
 });
 
+test("phone lesson guides leave a readable text column", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn/js");
+  const copy = await page.locator(".lesson-copy").first().boundingBox();
+  expect(copy?.width).toBeGreaterThanOrEqual(150);
+});
+
 async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,

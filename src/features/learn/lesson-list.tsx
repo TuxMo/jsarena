@@ -124,6 +124,7 @@ export function LessonListView({
 }) {
   const next = progress.next();
   const lessons = challenges.all();
+  const metadata = track.meta;
   return (
     <section className="lesson-list">
       <TrackTitleRail track={track} />
@@ -133,6 +134,7 @@ export function LessonListView({
           <li key={challenge.id}>
             <LessonTile
               trackId={track.id}
+              trackSeed={metadata.appearanceSeed}
               challenge={challenge}
               position={index + 1}
               done={progress.isDone(challenge)}
@@ -220,11 +222,12 @@ export function TrackGuide({ track }: { readonly track: Track }) {
 
 export function LessonTile({
   trackId,
+  trackSeed,
   challenge,
   position,
   done,
   next,
-}: TileProps & { readonly trackId: string }) {
+}: TileProps & { readonly trackId: string; readonly trackSeed: number }) {
   const label = challenge.title;
   const className = next ? "lesson-card next" : "lesson-card";
   const path = AppRoute.LEARN.learnLesson(trackId, challenge.id);
@@ -232,6 +235,7 @@ export function LessonTile({
   return (
     <Link className={className} to={path}>
       <span className="lesson-position">{position}</span>
+      <LessonGuide challenge={challenge} seed={trackSeed + position} />
       <span className="lesson-copy">
         <strong>{label}</strong>
         <span>{challenge.concept}</span>
@@ -240,5 +244,20 @@ export function LessonTile({
       </span>
       <span className="lesson-action">{action.label()}</span>
     </Link>
+  );
+}
+
+export function LessonGuide({
+  challenge,
+  seed,
+}: {
+  readonly challenge: Challenge;
+  readonly seed: number;
+}) {
+  const appearance = AppearanceGenerator.CURRENT.create(seed);
+  return (
+    <span className="lesson-guide">
+      <MonsterPortrait name={`${challenge.title} guide`} appearance={appearance} />
+    </span>
   );
 }

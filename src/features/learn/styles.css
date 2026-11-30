@@ -975,13 +975,26 @@
 }
 
 .lesson-card {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto 4.5rem minmax(0, 1fr) auto;
+  column-gap: 1rem;
   align-items: center;
   align-content: center;
   min-height: 5.75rem;
   padding: 0.85rem 1rem;
   border-color: var(--edge-bright);
   box-shadow: none;
+}
+
+.lesson-guide {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  filter: drop-shadow(0 0.35rem 0.25rem rgb(255 209 102 / 24%));
+}
+
+.lesson-guide > .monster-portrait {
+  transform: scale(0.7);
 }
 
 .lesson-position {
@@ -1150,15 +1163,25 @@
   }
 
   .lesson-card {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto 3rem minmax(0, 1fr);
+    column-gap: 0.5rem;
     min-height: 4.7rem;
     padding: 0.5rem;
   }
 
+  .lesson-guide {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .lesson-guide > .monster-portrait {
+    transform: scale(0.46);
+  }
+
   .lesson-action {
-    grid-column: auto;
+    grid-column: 2 / -1;
     min-width: 5.75rem;
-    width: auto;
+    width: 100%;
   }
 }
 
