@@ -24,6 +24,15 @@ async function openLab() {
 }
 
 describe("Monster Lab", () => {
+  it("stages the preview monster above an illuminated plinth", async () => {
+    await openLab();
+    const preview = document.querySelector(".lab-preview");
+    const plinth = preview ? getComputedStyle(preview, "::after") : undefined;
+    const portrait = document.querySelector(".lab-preview > .monster-portrait");
+    expect(plinth?.content).not.toBe("none");
+    expect(getComputedStyle(portrait ?? document.body).zIndex).toBe("1");
+  });
+
   it("shows a contact sheet of 24 generated monsters", async () => {
     await openLab();
     await userEvent.click(page.getByRole("button", { name: "Contact sheet" }));

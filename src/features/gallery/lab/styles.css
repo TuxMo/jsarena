@@ -54,15 +54,35 @@
   gap: 1rem;
 }
 .lab-preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 33rem;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 1rem;
   background:
-    radial-gradient(circle at 50% 18%, rgb(255 204 92 / 34%), transparent 32%),
-    linear-gradient(rgb(25 17 38 / 22%), rgb(10 8 17 / 75%)),
+    radial-gradient(circle at 50% 18%, rgb(255 204 92 / 42%), transparent 34%),
+    linear-gradient(rgb(25 17 38 / 12%), rgb(10 8 17 / 62%)),
     url("../../../assets/atmosphere/laboratory.jpg") center / cover;
+}
+.lab-preview::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 4.75rem;
+  width: 58%;
+  aspect-ratio: 4 / 1;
+  transform: translateX(-50%);
+  border: 0.2rem solid rgb(255 185 61 / 78%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(75 34 81 / 88%) 38%, rgb(22 11 31 / 96%) 72%);
+  box-shadow:
+    0 0 1.5rem rgb(255 175 50 / 38%),
+    inset 0 0 1rem rgb(255 209 102 / 28%),
+    0 1.1rem 0 -0.35rem rgb(40 20 48 / 96%);
 }
 .lab-preview[data-backdrop="battle"] {
   background-image:
@@ -80,9 +100,14 @@
   filter: contrast(1.45) saturate(0.75);
 }
 .lab-preview > .monster-portrait {
+  z-index: 1;
   transition:
     transform 180ms ease,
     opacity 180ms ease;
+}
+.lab-preview-label,
+.lab-gameplay-size {
+  z-index: 1;
 }
 .lab-preview[data-pose="lunge"] > .monster-portrait {
   transform: rotate(7deg) translateX(1rem) scaleX(1.04);
@@ -299,6 +324,9 @@
     min-height: 9rem;
     overflow: hidden;
     grid-column: 1 / -1;
+  }
+  .lab-preview::after {
+    bottom: 0.75rem;
   }
   .lab-preview-label {
     position: absolute;
