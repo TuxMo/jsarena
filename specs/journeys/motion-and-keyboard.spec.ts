@@ -198,6 +198,17 @@ test("the wide battle strategy header keeps transfer controls in one compact row
   expect(header?.height).toBeLessThanOrEqual(120);
 });
 
+test("a completed run reveals its replay controls without a nested scroll", async ({ page }) => {
+  await page.goto("/learn/js/wandering-skeleton");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible();
+  const stage = await page.getByRole("region", { name: "Lesson arena" }).boundingBox();
+  const controls = await page.getByRole("group", { name: "Replay controls" }).boundingBox();
+  expect((controls?.y ?? 1) + (controls?.height ?? 1)).toBeLessThanOrEqual(
+    (stage?.y ?? 0) + (stage?.height ?? 0),
+  );
+});
+
 test("a tablet puts the arena beside the code and keeps the controls below", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/learn/js/wandering-skeleton");

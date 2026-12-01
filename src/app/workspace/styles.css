@@ -677,6 +677,10 @@
     height: calc(var(--workbench-surface-height) - 0.2rem);
   }
 
+  .stage-editor .replay .arena-canvas canvas {
+    height: max(10rem, calc(var(--workbench-surface-height) - 12rem));
+  }
+
   .stage-editor .stage {
     padding: 0.1rem;
     overflow: auto;
@@ -865,6 +869,10 @@
 
   .stage-editor .arena-canvas canvas {
     height: calc(var(--workbench-tablet-height) - 2.5rem);
+  }
+
+  .stage-editor .replay .arena-canvas canvas {
+    height: max(10rem, calc(var(--workbench-tablet-height) - 12rem));
   }
 
   .workspace .tablet-stage-heading {
