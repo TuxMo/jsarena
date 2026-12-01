@@ -33,10 +33,20 @@ describe("EditorPanel", () => {
       .toBeVisible();
   });
 
-  it("shows the strategy's code and names its language", async () => {
+  it("shows the strategy's code without repeating its language", async () => {
     await render(<EditorPanel controller={specController()} diagnostic={undefined} />);
     await expectText(page.getByRole("textbox", { name: "Strategy code" }), /function decide/);
-    await expect.element(page.getByText("Written in JavaScript")).toBeVisible();
+    await expect.element(page.getByText("Written in JavaScript")).not.toBeInTheDocument();
+  });
+
+  it("identifies an imported strategy in another language", async () => {
+    const draft = LocalDraft.fresh(
+      { language: "cobol", source: "STOP RUN." },
+      specController().draft().appearance,
+      1,
+    ).record();
+    await render(<EditorPanel controller={specController({ draft })} diagnostic={undefined} />);
+    await expect.element(page.getByText("Written in cobol")).toBeVisible();
   });
 
   it("marks the line of a problem", async () => {

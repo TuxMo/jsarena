@@ -1,28 +1,21 @@
 import type { DraftControls } from "../../app/draft/draft-controls";
 import { PublishAction } from "../../app/online-actions/publish-action";
 import { RunControls } from "../../app/workbench/run-controls";
-import { LessonActions } from "./lesson-actions";
+import { LessonBattleAction } from "./lesson-actions";
 import type { LessonRun } from "./run/lesson-run";
 export type LessonControlsProps = {
   readonly controller: DraftControls;
   readonly run: LessonRun;
-  readonly runnable: boolean;
   readonly onBattle: () => void;
 };
-export function LessonControls({ controller, run, runnable, onBattle }: LessonControlsProps) {
+export function LessonControls({ controller, run, onBattle }: LessonControlsProps) {
   return (
     <RunControls
       controller={controller}
       status={run.status()}
       actions={
         <>
-          <LessonActions
-            running={run.isRunning()}
-            runnable={runnable}
-            onRun={() => run.start()}
-            onStop={() => run.stop()}
-            onBattle={onBattle}
-          />
+          <LessonBattleAction onBattle={onBattle} />
           <PublishAction draft={controller.draft()} />
         </>
       }

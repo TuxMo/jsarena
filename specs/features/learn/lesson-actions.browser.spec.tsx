@@ -1,39 +1,36 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import {
-  LessonActions,
-  type LessonActionsProps,
+  LessonBattleAction,
   LessonResetAction,
+  LessonRunAction,
+  type LessonRunActionProps,
 } from "@src/features/learn/lesson-actions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 afterEach(unmountAll);
 
-function props(overrides: Partial<LessonActionsProps> = {}): LessonActionsProps {
+function props(overrides: Partial<LessonRunActionProps> = {}): LessonRunActionProps {
   return {
     running: false,
     runnable: true,
     onRun: vi.fn(),
     onStop: vi.fn(),
-    onBattle: vi.fn(),
     ...overrides,
   };
 }
 
-describe("LessonActions", () => {
-  it.each([
-    ["Run", "onRun"],
-    ["Try in Battle", "onBattle"],
-  ] as const)("%s calls %s", async (name, handler) => {
+describe("LessonRunAction", () => {
+  it("runs the strategy", async () => {
     const actions = props();
-    await render(<LessonActions {...actions} />);
-    await userEvent.click(page.getByRole("button", { name }));
-    expect(actions[handler]).toHaveBeenCalledTimes(1);
+    await render(<LessonRunAction {...actions} />);
+    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    expect(actions.onRun).toHaveBeenCalledTimes(1);
   });
 
   it("offers Stop while running", async () => {
     const actions = props({ running: true });
-    await render(<LessonActions {...actions} />);
+    await render(<LessonRunAction {...actions} />);
     await userEvent.click(page.getByRole("button", { name: "Stop" }));
     expect(actions.onStop).toHaveBeenCalledTimes(1);
   });
@@ -53,7 +50,16 @@ describe("LessonActions", () => {
   });
 
   it("will not run a strategy the arena cannot run", async () => {
-    await render(<LessonActions {...props({ runnable: false })} />);
+    await render(<LessonRunAction {...props({ runnable: false })} />);
     await expect.element(page.getByRole("button", { name: "Run" })).toBeDisabled();
+  });
+});
+
+describe("LessonBattleAction", () => {
+  it("opens Battle", async () => {
+    const onBattle = vi.fn();
+    await render(<LessonBattleAction onBattle={onBattle} />);
+    await userEvent.click(page.getByRole("button", { name: "Try in Battle" }));
+    expect(onBattle).toHaveBeenCalledTimes(1);
   });
 });

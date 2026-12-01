@@ -47,6 +47,24 @@ export function ReplayControls({ playback, dispatch }: ReplayControlsProps) {
   );
 }
 
+export function StandbyReplayControls() {
+  return (
+    <fieldset className="replay-controls" disabled>
+      <legend className="visually-hidden">{EN.replay.controls}</legend>
+      <button type="button">{EN.replay.restart}</button>
+      <button type="button">{EN.replay.previous}</button>
+      <button type="button">{EN.replay.play}</button>
+      <button type="button">{EN.replay.next}</button>
+      <label>
+        {EN.replay.speed}
+        <select defaultValue="1">
+          <option value="1">{new Template(EN.replay.speedOption).fill({ speed: 1 })}</option>
+        </select>
+      </label>
+    </fieldset>
+  );
+}
+
 export function StepButton({ label, available, onStep }: StepButtonProps) {
   return (
     <button type="button" aria-disabled={!available} onClick={available ? onStep : undefined}>

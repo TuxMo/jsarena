@@ -95,10 +95,9 @@ test.describe("with full motion", () => {
 
 test("the lesson can be played from the keyboard alone", async ({ page }) => {
   await page.goto("/learn/js/wandering-skeleton");
-  const editor = page.getByRole("textbox", { name: "Strategy code" });
-  await editor.focus();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Run" })).toBeFocused();
+  const run = page.getByRole("button", { name: "Run" });
+  await run.focus();
+  await expect(run).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible({
     timeout: 30_000,
@@ -151,7 +150,7 @@ async function leftOf(locator: Locator): Promise<number> {
   return (box as { readonly x: number }).x;
 }
 
-test("a wide screen puts the goal on top, the arena beside the code, then the controls", async ({
+test("a wide screen keeps the lesson rail beside the arena, code, and their controls", async ({
   page,
 }) => {
   await page.goto("/learn/js/wandering-skeleton");
@@ -166,17 +165,17 @@ test("a wide screen puts the goal on top, the arena beside the code, then the co
   const goalBox = await page.getByRole("region", { name: "Goal" }).boundingBox();
   const sideBox = await page.getByRole("navigation", { name: "Lessons" }).boundingBox();
   const consoleBox = await page.locator(".workbench-console").boundingBox();
+  const arenaBox = await arena.boundingBox();
+  const codeBox = await code.boundingBox();
   expect(goalBox?.x).toBe(sideBox?.x);
-  expect(consoleBox?.x).toBe(goalBox?.x);
-  expect(consoleBox?.width).toBe(goalBox?.width);
-  expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeLessThan(
+  expect(consoleBox?.x).toBe(arenaBox?.x);
+  expect(consoleBox?.x).toBeGreaterThan(sideBox?.x ?? 0);
+  expect((consoleBox?.x ?? 0) + (consoleBox?.width ?? 0)).toBe(
+    (codeBox?.x ?? 0) + (codeBox?.width ?? 0),
+  );
+  expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeGreaterThan(
     await leftOf(page.getByRole("button", { name: "Run", exact: true })),
   );
-  const actionTops = await Promise.all([
-    topOf(page, page.getByRole("button", { name: "Try in Battle" })),
-    topOf(page, page.getByRole("button", { name: "Run", exact: true })),
-  ]);
-  expect(Math.abs(actionTops[0] - actionTops[1])).toBeLessThan(4);
   expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
 

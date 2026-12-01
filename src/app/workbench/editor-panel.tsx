@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Diagnostic } from "../../core/contracts/decision";
+import { Language, type LanguageId } from "../../core/contracts/strategy";
 import { CodeEditor } from "../../core/ui/code-editor";
 import EN from "../../core/ui/locale/en.json";
 import { LanguageText } from "../../core/ui/text/languages";
@@ -28,11 +29,7 @@ export function EditorPanel({ controller, diagnostic, transfer, action }: Editor
     <section className="card editor-panel" aria-label={EN.workbench.yourStrategy}>
       <div className="panel-head">
         <MonsterAvatar controller={controller} />
-        <span className="language-tag">
-          {new Template(EN.workbench.language).fill({
-            language: new LanguageText(strategy.language).name(),
-          })}
-        </span>
+        <StrategyLanguage language={strategy.language} />
         {transfer}
         {action}
         <h2 className="editor-title">{EN.workbench.yourStrategy}</h2>
@@ -50,5 +47,17 @@ export function EditorPanel({ controller, diagnostic, transfer, action }: Editor
         {limited.isRaised() ? SourceLimit.DEFAULT.warning() : ""}
       </p>
     </section>
+  );
+}
+
+export function StrategyLanguage({ language }: { readonly language: LanguageId }) {
+  if (language === Language.JAVASCRIPT.name) {
+    return;
+  }
+  const name = new LanguageText(language).name();
+  return (
+    <span className="language-tag">
+      {new Template(EN.workbench.language).fill({ language: name })}
+    </span>
   );
 }

@@ -8,7 +8,7 @@ import EN from "../../core/ui/locale/en.json";
 import type { ReplacementChoice } from "./draft/replacement";
 import { LessonDrawer } from "./drawer/lesson-drawer";
 import { FixtureStage } from "./fixtures/fixture-stage";
-import { LessonResetAction } from "./lesson-actions";
+import { LessonResetAction, LessonRunAction } from "./lesson-actions";
 import { LessonControls } from "./lesson-controls";
 import { LessonGoal } from "./lesson-goal";
 import { LessonSidebar } from "./navigation/lesson-sidebar";
@@ -49,6 +49,16 @@ export function LessonScreen({
           selected={run.selected()}
           onSelect={(fixtureId) => run.select(fixtureId)}
           attempt={{ challenge: lesson.challenge, ...draft }}
+          action={
+            <div className="lesson-run-action">
+              <LessonRunAction
+                running={run.isRunning()}
+                runnable={diagnosis.isRunnable()}
+                onRun={() => run.start()}
+                onStop={() => run.stop()}
+              />
+            </div>
+          }
         />
       }
       stageToolbar={<MonsterAvatar controller={controller} />}
@@ -67,14 +77,7 @@ export function LessonScreen({
         </nav>
       }
       guidance={<LessonGuidance lesson={lesson} />}
-      controls={
-        <LessonControls
-          controller={controller}
-          run={run}
-          runnable={diagnosis.isRunnable()}
-          onBattle={onBattle}
-        />
-      }
+      controls={<LessonControls controller={controller} run={run} onBattle={onBattle} />}
       drawer={
         <LessonDrawer
           lesson={lesson}

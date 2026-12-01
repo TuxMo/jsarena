@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useMotion } from "../../../app/motion/use-motion";
 import type { FixtureResult } from "../../../core/challenges/evaluate";
 import { ReplayPlayer } from "../../../core/ui/replay/replay-player";
 import { FixtureLabels } from "./fixture-labels";
 import { FixtureOutcome } from "./fixture-outcome";
-export type FixtureReplayProps = { readonly result: FixtureResult };
-export function FixtureReplay({ result }: FixtureReplayProps) {
+export type FixtureReplayProps = { readonly result: FixtureResult; readonly action: ReactNode };
+export function FixtureReplay({ result, action }: FixtureReplayProps) {
   const reduced = useMotion().isReduced();
   const labels = useMemo(() => new FixtureLabels(result).map(), [result]);
   const outcome = useMemo(() => new FixtureOutcome(result).value(), [result]);
@@ -15,6 +15,7 @@ export function FixtureReplay({ result }: FixtureReplayProps) {
       labels={labels}
       reducedMotion={reduced}
       outcome={outcome}
+      action={action}
     />
   );
 }

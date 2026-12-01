@@ -115,9 +115,9 @@ describe("lesson layout", () => {
     );
   });
 
-  it("names the language the strategy is written in", async () => {
+  it("keeps redundant language copy out of the strategy header", async () => {
     await openLesson("wandering-skeleton");
-    await expect.element(page.getByText("Written in JavaScript")).toBeVisible();
+    await expect.element(page.getByText("Written in JavaScript")).not.toBeInTheDocument();
   });
 
   it("explains an unknown lesson", async () => {

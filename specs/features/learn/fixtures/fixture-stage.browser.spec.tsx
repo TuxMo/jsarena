@@ -28,10 +28,13 @@ describe("FixtureStage", () => {
         selected={undefined}
         onSelect={vi.fn()}
         attempt={attempt}
+        action={<button type="button">Run</button>}
       />,
     );
     await expect.element(page.getByRole("figure", { name: "Arena, round 0" })).toBeVisible();
     await expect.element(page.getByText(/You at column/)).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Run" })).toBeVisible();
+    await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
   });
 
   it("names its area in the player's words", async () => {
@@ -41,6 +44,7 @@ describe("FixtureStage", () => {
         selected={undefined}
         onSelect={vi.fn()}
         attempt={attempt}
+        action={<button type="button">Run</button>}
       />,
     );
     await expect.element(page.getByRole("region", { name: "Lesson arena" })).toBeVisible();
@@ -52,6 +56,7 @@ describe("FixtureStage", () => {
         selected={run.results[1]}
         onSelect={vi.fn()}
         attempt={attempt}
+        action={<button type="button">Run</button>}
       />,
     );
     await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();

@@ -16,7 +16,12 @@ afterEach(async () => {
 
 describe("FixtureReplay", () => {
   it("replays the fixture and ends with its verdict", async () => {
-    await renderInApp(<FixtureReplay result={specFixtureResult(FAILED_EDGE)} />);
+    await renderInApp(
+      <FixtureReplay
+        result={specFixtureResult(FAILED_EDGE)}
+        action={<button type="button">Run</button>}
+      />,
+    );
     await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
     await expect.element(page.getByText("The edge of the map: Stepped on a trap.")).toBeVisible();
   });
@@ -54,11 +59,18 @@ describe("FixtureReplay", () => {
       ],
       match: { initial, turns: [], final: initial, verdict: base.verdict },
     }).build();
-    await renderInApp(<FixtureReplay result={{ ...base, replay }} />);
+    await renderInApp(
+      <FixtureReplay result={{ ...base, replay }} action={<button type="button">Run</button>} />,
+    );
     await expect.element(page.getByText(/^Bat at column 2, row 0/)).toBeInTheDocument();
   });
   it("calls the hero You on the board", async () => {
-    await renderInApp(<FixtureReplay result={specFixtureResult(PASSED_CRYPT)} />);
+    await renderInApp(
+      <FixtureReplay
+        result={specFixtureResult(PASSED_CRYPT)}
+        action={<button type="button">Run</button>}
+      />,
+    );
     await expect.element(page.getByText(/^You at column 0, row 0/)).toBeInTheDocument();
   });
 });
