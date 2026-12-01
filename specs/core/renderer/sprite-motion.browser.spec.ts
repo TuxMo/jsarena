@@ -87,8 +87,16 @@ describe("moveSprite without animation", () => {
 describe("moveSprite with animation", () => {
   const motion = { animate: true, durationMilliseconds: 300 };
 
-  it("glides to the cell", () => {
-    new SpriteMotion(movable).move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
+  it("places the first frame immediately before animation can be suspended", () => {
+    const sprite = new SpriteMotion(movable);
+    sprite.move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
+    expect([movable.container.x, movable.container.y]).toEqual([50, 60]);
+  });
+
+  it("glides between later cells", () => {
+    const sprite = new SpriteMotion(movable);
+    sprite.move(actor, { target: { x: 20, y: 30 }, scale: 0.8, depth: 4, motion });
+    sprite.move(actor, { target: TARGET, scale: 0.8, depth: 4, motion });
     expect(tweenedKeys(movable.container)).toEqual(["x", "y", "alpha", "scaleX", "scaleY"]);
   });
 
