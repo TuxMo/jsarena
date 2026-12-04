@@ -21,10 +21,8 @@ function getValidMoves(cells, x, y) {
   return moves;
 }
 
-function evaluate(state) {
+function evaluate(state, exit) {
   const { x, y } = state.self;
-  const cells = state.map.cells;
-  const exit = findExit(cells);
   if (!exit) return 0;
   const dist = Math.abs(x - exit.x) + Math.abs(y - exit.y);
   return -dist;
@@ -39,17 +37,17 @@ function findExit(cells) {
   return null;
 }
 
-function expectimax(state, depth, isMaximizing) {
-  if (depth === 0) return evaluate(state);
-  
+function expectimax(state, depth, isMaximizing, exit) {
+  if (depth === 0) return evaluate(state, exit);
+
   const moves = getValidMoves(state.map.cells, state.self.x, state.self.y);
-  if (moves.length === 0) return evaluate(state);
-  
+  if (moves.length === 0) return evaluate(state, exit);
+
   if (isMaximizing) {
     let best = -Infinity;
     for (const move of moves) {
       const nextState = simulateMove(state, move);
-      const val = expectimax(nextState, depth - 1, false);
+      const val = expectimax(nextState, depth - 1, false, exit);
       best = Math.max(best, val);
     }
     return best;
@@ -57,7 +55,7 @@ function expectimax(state, depth, isMaximizing) {
     let sum = 0;
     for (const move of moves) {
       const nextState = simulateMove(state, move);
-      const val = expectimax(nextState, depth - 1, true);
+      const val = expectimax(nextState, depth - 1, true, exit);
       sum += val;
     }
     return sum / moves.length;
@@ -76,18 +74,19 @@ let bestMove = null;
 function decide(state) {
   const moves = getValidMoves(state.map.cells, state.self.x, state.self.y);
   if (moves.length === 0) return { type: "wait" };
-  
+
+  const exit = findExit(state.map.cells);
   let bestVal = -Infinity;
   bestMove = moves[0];
-  
+
   for (const move of moves) {
     const nextState = simulateMove(state, move);
-    const val = expectimax(nextState, 4, false);
+    const val = expectimax(nextState, 4, false, exit);
     if (val > bestVal) {
       bestVal = val;
       bestMove = move;
     }
   }
-  
+
   return { type: "move", direction: bestMove.dir };
 }
