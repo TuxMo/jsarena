@@ -180,19 +180,29 @@ describe("importing what is saved in this browser", () => {
       false,
     ]);
   });
-  it("sends a draft saved after sign-in without being asked again", async () => {
-    const { services, cloud } = await launch({ hinted: true });
-    await visit("/", services);
+  async function startSignedInSync() {
+    const launched = await launch({ hinted: true });
+    await visit("/", launched.services);
+    await expect.element(page.getByText("Handle: ada")).toBeVisible();
+    await vi.waitFor(
+      () =>
+        expect(
+          launched.cloud.requests.some((request) => request.startsWith("GET /api/sync/progress")),
+        ).toBe(true),
+      { timeout: 5 * SECOND },
+    );
     await expect.element(page.getByText("Synced")).toBeVisible();
+    return launched;
+  }
+  it("sends a draft saved after sign-in without being asked again", async () => {
+    const { services, cloud } = await startSignedInSync();
     await services.drafts.saveBattleDraft("two", draftOf("edited"));
     await vi.waitFor(() => expect(cloud.drafts.has("battle:two")).toBe(true), {
       timeout: 5 * SECOND,
     });
   });
   it("sends a lesson completed after sign-in", async () => {
-    const { services, cloud } = await launch({ hinted: true });
-    await visit("/", services);
-    await expect.element(page.getByText("Synced")).toBeVisible();
+    const { services, cloud } = await startSignedInSync();
     await services.progress.markCompleted({ id: "wandering-skeleton", version: 1 }, "javascript");
     await vi.waitFor(() => expect(cloud.progress.size).toBe(1), { timeout: 5 * SECOND });
   });
