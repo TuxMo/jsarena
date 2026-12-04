@@ -8,6 +8,9 @@ export class OpponentControls {
   selected(): Opponent {
     return this.opponent;
   }
+  selectedId(): string {
+    return this.opponent.id;
+  }
   picker(disabled: boolean): OpponentPickerProps {
     const selectedId = this.opponent.id;
     return { selectedId, onChoose: (id) => this.change(Opponents.ROSTER.picked(id)), disabled };

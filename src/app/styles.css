@@ -139,6 +139,79 @@ a {
   color: var(--muted);
 }
 
+.select-menu {
+  position: relative;
+  min-width: 5rem;
+}
+
+.select-menu[open] {
+  z-index: 100;
+}
+
+.select-menu summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--edge-bright);
+  border-radius: var(--radius-small);
+  background: var(--stone);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+
+.select-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.select-menu-chevron {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+
+.select-menu[open] .select-menu-chevron {
+  transform: translateY(0.15rem) rotate(225deg);
+}
+
+.select-menu[data-disabled] {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.select-menu-options {
+  position: absolute;
+  z-index: 50;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  width: max-content;
+  min-width: 100%;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--edge-bright);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  box-shadow: 0 0.75rem 2rem var(--shadow);
+}
+
+.replay-controls .select-menu-options {
+  top: auto;
+  bottom: calc(100% + 0.35rem);
+}
+
+.preferences-panel .select-menu-options {
+  top: auto;
+  bottom: calc(100% + 0.35rem);
+}
+
 .mobile-menu {
   margin-left: auto;
   position: relative;
@@ -214,6 +287,12 @@ main {
   margin-left: auto;
 }
 
+.app-footer .preferences-panel {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  z-index: 20;
+}
+
 button,
 select,
 .call-to-action,
@@ -259,6 +338,19 @@ button.danger {
   border-color: var(--blood);
 }
 
+.select-menu-options button {
+  width: 100%;
+  min-height: 2.5rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.select-menu-options button[aria-selected="true"] {
+  color: var(--candle);
+  background: var(--crypt);
+}
+
 .call-to-action {
   display: inline-block;
   text-decoration: none;
@@ -285,7 +377,7 @@ button.danger {
 
 .landing {
   width: 100vw;
-  min-height: calc(100vh - 4rem);
+  min-height: 0;
   margin: -2rem calc(50% - 50vw) 0;
 }
 
@@ -310,7 +402,7 @@ button.danger {
   position: relative;
   display: grid;
   grid-template-columns: minmax(46rem, 48%) 1fr;
-  height: 42.25rem;
+  min-height: 0;
   overflow: hidden;
   background:
     linear-gradient(90deg, rgb(11 7 18 / 97%) 0%, rgb(17 9 28 / 82%) 31%, transparent 58%),
@@ -322,8 +414,7 @@ button.danger {
   z-index: 1;
   display: grid;
   align-content: center;
-  padding: 2rem 0 2rem 10.875rem;
-  transform: translateY(2.75rem);
+  padding: clamp(1rem, 3svh, 2rem) 0 clamp(1rem, 3svh, 2rem) clamp(3rem, 7.5vw, 10.875rem);
 }
 
 .landing-arena {
@@ -371,11 +462,12 @@ button.danger {
 .landing-actions {
   flex-wrap: nowrap;
   gap: 1.25rem;
-  margin-top: 3.875rem;
+  margin-top: clamp(1rem, 3svh, 2rem);
 }
 
 .landing-actions .call-to-action,
 .landing-journey li {
+  border-radius: 0;
   clip-path: polygon(
     1rem 0,
     calc(100% - 1rem) 0,
@@ -389,22 +481,53 @@ button.danger {
 }
 
 .landing-actions .call-to-action {
+  --chamfer-edge: #fff0bd;
+  --chamfer-fill: linear-gradient(180deg, #ffe08a, var(--candle));
+
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
   min-width: 20.625rem;
-  min-height: 4.75rem;
-  padding: 1.25rem 1.75rem;
-  border-width: 2px;
+  min-height: 4rem;
+  padding: 0.8rem 1.75rem;
+  border: 0;
+  background: var(--chamfer-edge);
   text-align: center;
   font-family: var(--display);
   font-size: 1.1875rem;
   letter-spacing: 0.035em;
 }
 
+.landing-actions .call-to-action::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: var(--chamfer-fill);
+  clip-path: polygon(
+    calc(1rem - 2px) 0,
+    calc(100% - 1rem + 2px) 0,
+    100% calc(1rem - 2px),
+    100% calc(100% - 1rem + 2px),
+    calc(100% - 1rem + 2px) 100%,
+    calc(1rem - 2px) 100%,
+    0 calc(100% - 1rem + 2px),
+    0 calc(1rem - 2px)
+  );
+}
+
 .landing-actions .call-to-action.secondary {
+  --chamfer-edge: #4caaa9;
+  --chamfer-fill: linear-gradient(180deg, #18343d, #12262f);
+
   min-width: 18.875rem;
 }
 
 .landing-assurance {
-  margin: 1rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -421,6 +544,91 @@ button.danger {
   list-style: none;
 }
 
+@media (min-width: 64.01rem) and (min-height: 45rem) {
+  html:has(
+    .app
+      > main
+      :is(
+        .landing,
+        .track-selector,
+        .lesson-list,
+        .lesson,
+        .pit,
+        .monster-lab,
+        .gallery,
+        .bot-page,
+        .leaderboard
+      )
+  ),
+  body:has(
+    .app
+      > main
+      :is(
+        .landing,
+        .track-selector,
+        .lesson-list,
+        .lesson,
+        .pit,
+        .monster-lab,
+        .gallery,
+        .bot-page,
+        .leaderboard
+      )
+  ) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app:has(.landing) {
+    display: grid;
+    grid-template-rows: 4rem minmax(0, 1fr) auto;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .app:has(.landing) > main {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .landing {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+}
+
+@media (min-width: 64.01rem) and (min-height: 45rem) {
+  .app:has(:is(.track-selector, .lesson-list, .monster-lab, .gallery, .bot-page, .leaderboard)) {
+    display: grid;
+    grid-template-rows: 4rem minmax(0, 1fr) auto;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .app:has(:is(.track-selector, .lesson-list, .monster-lab, .gallery, .bot-page, .leaderboard))
+    > main {
+    min-height: 0;
+    padding: 1rem 2rem;
+    overflow: hidden;
+  }
+
+  :is(.track-selector, .lesson-list, .gallery, .leaderboard) {
+    height: 100%;
+    min-height: 0;
+  }
+
+  :is(.monster-lab, .bot-page) {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 .landing-journey li {
   position: relative;
   display: flex;
@@ -429,10 +637,29 @@ button.danger {
   gap: 1.1rem;
   min-height: 6.25rem;
   padding: 1rem 1.5rem;
-  border: 2px solid var(--edge-bright);
-  background: linear-gradient(145deg, rgb(31 23 43 / 98%), rgb(20 15 29 / 98%));
+  isolation: isolate;
+  border: 0;
+  background: var(--edge-bright);
   font: 700 clamp(1rem, 1.8vw, 1.35rem) var(--display);
   box-shadow: 0 1rem 2rem var(--shadow);
+}
+
+.landing-journey li::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: linear-gradient(145deg, rgb(31 23 43 / 98%), rgb(20 15 29 / 98%));
+  clip-path: polygon(
+    calc(1rem - 2px) 0,
+    calc(100% - 1rem + 2px) 0,
+    100% calc(1rem - 2px),
+    100% calc(100% - 1rem + 2px),
+    calc(100% - 1rem + 2px) 100%,
+    calc(1rem - 2px) 100%,
+    0 calc(100% - 1rem + 2px),
+    0 calc(1rem - 2px)
+  );
 }
 
 .landing-journey li::before {
@@ -454,12 +681,14 @@ button.danger {
   content: "⚔";
 }
 
-.landing-journey li:not(:last-child)::after {
+.landing-journey li:not(:last-child) strong::after {
   position: absolute;
   left: calc(100% + 1.4rem);
+  top: 50%;
   content: "›";
   color: var(--candle);
   font: 700 3rem var(--display);
+  transform: translateY(-50%);
 }
 
 .landing-journey span {
@@ -607,7 +836,7 @@ button.danger {
     padding: 0 1rem 2rem;
   }
 
-  .landing-journey li:not(:last-child)::after {
+  .landing-journey li:not(:last-child) strong::after {
     content: none;
   }
 
@@ -821,7 +1050,26 @@ dialog.sheet::backdrop {
 }
 
 .import-offer {
-  margin: 0.75rem 1.5rem;
+  position: fixed;
+  z-index: 30;
+  top: 4.75rem;
+  width: min(36rem, calc(100vw - 3rem));
+  left: 1.5rem;
+  max-height: calc(100svh - 6.25rem);
+  margin: 0;
+  overflow-y: auto;
+}
+
+.sync-status {
+  position: fixed;
+  z-index: 20;
+  top: 4.75rem;
+  right: 1.5rem;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-small);
+  background: var(--panel);
 }
 
 .app-header .account-controls button {

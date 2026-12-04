@@ -78,12 +78,12 @@ describe("Shell", () => {
     const header = page.getByRole("banner");
     const footer = page.getByRole("contentinfo");
     await expect.element(header.getByText("Preferences")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("combobox", { name: "Motion" })).not.toBeInTheDocument();
+    await expect.element(page.getByLabelText(/^Motion:/)).not.toBeVisible();
     await userEvent.click(footer.getByText("Preferences"));
     await expect
       .element(page.getByText("Choose how much interface animation you want to see."))
       .toBeVisible();
-    await expect.element(page.getByRole("combobox", { name: "Motion" })).toBeVisible();
+    await expect.element(page.getByLabelText(/^Motion:/)).toBeVisible();
   });
 
   it("keeps navigation inside the closed mobile menu and preferences in the footer", async () => {

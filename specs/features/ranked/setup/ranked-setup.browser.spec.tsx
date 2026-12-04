@@ -61,24 +61,27 @@ async function open(answers: Answers = {}, handle: string | undefined = "ada"): 
   return recording;
 }
 
-const own = () => page.getByRole("combobox", { name: "Your monster" });
-const rival = () => page.getByRole("combobox", { name: "Opponent" });
+const own = () => page.getByLabelText(/^Your monster:/);
+const rival = () => page.getByLabelText(/^Opponent:/);
+const choose = (menu: ReturnType<typeof own>, name: string) => {
+  const options = [...(menu.element().closest("details")?.querySelectorAll("button") ?? [])];
+  const option = options.find((candidate) =>
+    candidate.textContent?.startsWith(name),
+  ) as HTMLElement;
+  option.click();
+};
 
 describe("RankedSetup choices", () => {
   it("offers the player's own published monsters by name and rating", async () => {
     await open();
     await expect.element(own()).toBeVisible();
-    await expect
-      .element(own().getByRole("option", { name: "Mine (rating 1250)" }))
-      .toBeInTheDocument();
+    await expect.element(own()).toHaveTextContent("Mine (rating 1250)");
   });
   it("offers other players' monsters as opponents and leaves the player's own out", async () => {
     await open();
     await expect.element(rival()).toBeVisible();
-    await expect
-      .element(rival().getByRole("option", { name: "Fang by grace (rating 1180)" }))
-      .toBeInTheDocument();
-    expect(rival().getByRole("option", { name: /Mine/ }).query()).toBeNull();
+    await expect.element(rival()).toHaveTextContent("Fang by grace (rating 1180)");
+    await expect.element(rival()).not.toHaveTextContent("Mine");
   });
   it("tells a player with no published monster to publish one first", async () => {
     await open({ own: () => jsonReply({ items: [] }) });
@@ -126,7 +129,8 @@ describe("RankedSetup own monster choice", () => {
     const { requests } = await open({
       own: () => jsonReply({ items: [MINE, second] }),
     });
-    await userEvent.selectOptions(own(), "own-2");
+    await expect.element(own()).toBeVisible();
+    choose(own(), second.displayName);
     await expect.element(page.getByRole("button", { name: "Start challenge" })).toBeVisible();
     expect(requests.map((request) => request.path)).toContain("/api/published/own-2");
   });
@@ -144,7 +148,8 @@ describe("RankedSetup challenge", () => {
   });
   it("challenges the chosen opponent and shows the submitted result", async () => {
     const { requests } = await open();
-    await userEvent.selectOptions(rival(), "rival-2");
+    await expect.element(rival()).toBeVisible();
+    choose(rival(), "Howl by linus (rating 1100)");
     await userEvent.click(page.getByRole("button", { name: "Start challenge" }));
     await expect
       .element(page.getByText("Submitted. Accepted but not re-checked by the server."), {
@@ -167,7 +172,7 @@ describe("RankedSetup challenge", () => {
     await expect
       .element(page.getByRole("button", { name: "Try again" }), { timeout: 30_000 })
       .toBeVisible();
-    await userEvent.selectOptions(rival(), "rival-2");
+    choose(rival(), "Howl by linus (rating 1100)");
     await expect.element(page.getByRole("button", { name: "Start challenge" })).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import { AppRoute } from "../../routes/app-route";
 import { MediaQuery } from "../media/media-query";
 import { useMediaQuery } from "../media/use-media-query";
 import { MotionPicker } from "../motion-picker";
+import { OnlineNavigation } from "./online-navigation";
 
 export function AppHeader() {
   const narrow = useMediaQuery(MediaQuery.NARROW);
@@ -19,13 +20,23 @@ export function AppHeader() {
 }
 
 export function HeaderNavigation() {
+  const { MODE: mode, VITE_ONLINE_NAVIGATION: setting } = import.meta.env;
+  const online = OnlineNavigation.from(mode, setting);
   return (
     <nav aria-label={EN.app.navigation}>
       <NavLink to={AppRoute.LEARN.path()}>{EN.app.learn}</NavLink>
       <NavLink to={AppRoute.BATTLE.path()}>{EN.app.battle}</NavLink>
+      {online.isVisible() && <OnlineNavigationLinks />}
+    </nav>
+  );
+}
+
+export function OnlineNavigationLinks() {
+  return (
+    <>
       <NavLink to={AppRoute.GALLERY.path()}>{EN.app.published}</NavLink>
       <NavLink to={AppRoute.LEADERBOARD.path()}>{EN.app.leaderboard}</NavLink>
-    </nav>
+    </>
   );
 }
 

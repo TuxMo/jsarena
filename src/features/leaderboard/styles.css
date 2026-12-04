@@ -2,7 +2,7 @@
   display: grid;
   gap: 1.25rem;
   min-height: 38rem;
-  margin-inline: -2.25rem;
+  margin-inline: 0;
   padding: 1rem 0 2rem;
   background:
     linear-gradient(105deg, rgb(12 9 18 / 96%), rgb(37 20 46 / 82%)),
@@ -328,7 +328,7 @@
 @media (min-width: 42.01rem) and (max-width: 64rem) {
   .leaderboard {
     gap: 0.3rem;
-    margin-inline: -1.6rem;
+    margin-inline: 0;
     padding: 0.5rem 0 1rem;
   }
 
@@ -413,7 +413,7 @@
 
 @media (max-width: 42rem) {
   .leaderboard {
-    margin-inline: -1rem;
+    margin-inline: 0;
     padding: 4.75rem 1rem 2rem;
     background-position: center top;
   }
@@ -537,5 +537,12 @@
     content: attr(data-label);
     font-size: 0.75rem;
     text-transform: uppercase;
+  }
+}
+
+@media (min-width: 64.01rem) and (min-height: 45rem) {
+  .leaderboard {
+    height: 100%;
+    min-height: 0;
   }
 }

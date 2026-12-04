@@ -4,6 +4,10 @@ import type { OpeningRecord } from "../../../core/replay/opening-record";
 import EN from "../../../core/ui/locale/en.json";
 export class FixtureLabels {
   constructor(private readonly result: FixtureResult) {}
+  nameOf(actorId: string): string {
+    const labels = this.map();
+    return labels.get(actorId) ?? actorId;
+  }
   map(): ReadonlyMap<string, string> {
     const { combatants } = this.result.replay;
     const named = combatants.map(({ actorId, name }) => [actorId, name ?? actorId] as const);

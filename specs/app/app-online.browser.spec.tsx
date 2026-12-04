@@ -64,16 +64,12 @@ describe("anonymous play", () => {
       .element(page.getByRole("banner").getByRole("button", { name: "Sign in with Google" }))
       .toBeVisible();
   });
-  it("links to the gallery and the leaderboard from every page", async () => {
+  it("keeps unfinished online pages out of the navigation outside development", async () => {
     const { services } = await launch();
     await visit("/nowhere", services);
     const navigation = page.getByRole("navigation", { name: "Main" });
-    await expect
-      .element(navigation.getByRole("link", { name: "Gallery" }))
-      .toHaveAttribute("href", "/gallery");
-    await expect
-      .element(navigation.getByRole("link", { name: "Leaderboard" }))
-      .toHaveAttribute("href", "/leaderboard");
+    expect(navigation.getByRole("link", { name: "Gallery" }).query()).toBeNull();
+    expect(navigation.getByRole("link", { name: "Leaderboard" }).query()).toBeNull();
   });
 });
 

@@ -39,6 +39,6 @@ describe("RankedSection", () => {
   it("lets a signed-in player with a handle choose a monster", async () => {
     const routes = { "GET /api/me/published": () => jsonReply({ items: [MINE] }) };
     await open({ hinted: true, routes });
-    await expect.element(page.getByRole("combobox", { name: "Your monster" })).toBeVisible();
+    await expect.element(page.getByLabelText(/^Your monster:/)).toBeVisible();
   });
 });

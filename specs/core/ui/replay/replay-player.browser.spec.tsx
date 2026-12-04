@@ -59,7 +59,9 @@ const replay = new ReplayBuilder({
 
 const labels = new Map([["hero", "You"]]);
 function buttonNames(container: HTMLElement): string[] {
-  return [...container.querySelectorAll("button")].map((button) => button.textContent ?? "");
+  return [...container.querySelectorAll("button")].map(
+    (button) => button.getAttribute("aria-label") ?? button.textContent ?? "",
+  );
 }
 
 function player(autoPlay = false) {
@@ -129,7 +131,8 @@ describe("ReplayPlayer", () => {
 
   it("plays to the end and shows the outcome", async () => {
     await render(player(true));
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Speed" }), "4");
+    await userEvent.click(page.getByLabelText(/^Speed:/).element());
+    await userEvent.click(page.getByRole("option", { name: "4×" }));
     await expect.element(page.getByText("Turn 3 of 3"), { timeout: 5_000 }).toBeVisible();
     await expect.element(page.getByText("You reached the end.")).toBeVisible();
   });

@@ -13,16 +13,18 @@ const OPTIONS = [
 describe("BotSelect", () => {
   it("names the field and lists each option", async () => {
     await render(<BotSelect label="Opponent" options={OPTIONS} value="a" onChange={vi.fn()} />);
-    const field = page.getByRole("combobox", { name: "Opponent" });
+    const field = page.getByLabelText(/^Opponent:/);
+    await userEvent.click(field);
     await expect
-      .element(field.getByRole("option", { name: "Beta (rating 1300)" }))
+      .element(page.getByRole("option", { name: "Beta (rating 1300)" }))
       .toBeInTheDocument();
-    await expect.element(field).toHaveValue("a");
+    await expect.element(field).toHaveTextContent("Alpha (rating 1200)");
   });
   it("reports the chosen option's identifier", async () => {
     const onChange = vi.fn();
     await render(<BotSelect label="Opponent" options={OPTIONS} value="a" onChange={onChange} />);
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Opponent" }), "b");
+    await userEvent.click(page.getByLabelText(/^Opponent:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Beta (rating 1300)" }));
     expect(onChange).toHaveBeenCalledExactlyOnceWith("b");
   });
 });

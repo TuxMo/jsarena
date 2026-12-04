@@ -67,6 +67,7 @@ export async function claimHandle(player: Player): Promise<void> {
 
 export async function publishCurrentDraft(player: Player, name: string): Promise<string> {
   const { page } = player;
+  await page.getByRole("button", { name: "Ranked", exact: true }).click();
   await page.getByRole("button", { name: "Publish monster" }).click();
   if (await page.getByRole("dialog", { name: "Choose your handle" }).isVisible()) {
     await claimHandle(player);

@@ -23,6 +23,13 @@ describe("LessonGoal", () => {
     await expect.element(page.getByText(/^Lesson 1 of \d+$/)).toBeVisible();
   });
 
+  it("links directly to the next lesson", async () => {
+    await renderInApp(<LessonGoal lesson={lesson} listOpen={false} onToggleList={vi.fn()} />);
+    await expect
+      .element(page.getByText("Next lesson →"))
+      .toHaveAttribute("href", "/learn/js/lexical-specter");
+  });
+
   it("offers to hide the lesson list while it is shown", async () => {
     await renderInApp(<LessonGoal lesson={lesson} listOpen onToggleList={vi.fn()} />);
     await expect

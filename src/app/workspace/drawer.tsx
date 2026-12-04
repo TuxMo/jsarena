@@ -38,6 +38,7 @@ export function Drawer({ tabs, problem, results }: DrawerProps) {
           className="drawer-pane"
           id={`${prefix}${tab.id}`}
           hidden={tab.id !== drawer.active()}
+          tabIndex={tab.id === drawer.active() ? 0 : undefined}
         >
           <h2 className="visually-hidden">{tab.label}</h2>
           {tab.content}

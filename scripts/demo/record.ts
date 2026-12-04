@@ -1,6 +1,6 @@
 import { chromium, type Page } from "@playwright/test";
 
-const BASE_URL = process.env["BASE_URL"] ?? "http://localhost:4173";
+const BASE_URL = process.env.BASE_URL ?? "http://localhost:4173";
 
 const BEAT = 800;
 const PAUSE = 1_800;
@@ -100,16 +100,20 @@ async function caption(
   state: "idle" | "running" | "done" = "idle",
 ): Promise<void> {
   const colors: Record<typeof state, string> = {
-    idle:    "#c8a84b",
+    idle: "#c8a84b",
     running: "#d97c2a",
-    done:    "#4a9e6e",
+    done: "#4a9e6e",
   };
   await page.evaluate(
     ([msg, color]) => {
       const el = document.getElementById("_demo_text");
       const dot = document.getElementById("_demo_dot");
-      if (el) el.textContent = msg as string;
-      if (dot) (dot as HTMLElement).style.background = color as string;
+      if (el) {
+        el.textContent = msg as string;
+      }
+      if (dot) {
+        (dot as HTMLElement).style.background = color as string;
+      }
     },
     [line, colors[state]],
   );
@@ -139,10 +143,7 @@ async function waitForRunEnd(page: Page): Promise<void> {
 }
 
 async function mainNav(page: Page, name: string): Promise<void> {
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name })
-    .click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -156,7 +157,6 @@ async function run(): Promise<void> {
 
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
-    storageState: undefined,
   });
 
   const page = await context.newPage();
@@ -169,7 +169,11 @@ async function run(): Promise<void> {
     await installOverlay(page);
     await caption(page, "JS Arena — a browser game where your code runs the monster.");
     await wait(BREATHE);
-    await caption(page, "Two modes: fix broken strategies in Learn, then take them into Battle.", "running");
+    await caption(
+      page,
+      "Two modes: fix broken strategies in Learn, then take them into Battle.",
+      "running",
+    );
     await wait(PAUSE);
     await page.getByRole("link", { name: "Start learning" }).click();
     await page.waitForSelector("h1");
@@ -183,7 +187,11 @@ async function run(): Promise<void> {
     await caption(page, "Running…", "running");
     await play(page);
     await waitForRunEnd(page);
-    await caption(page, "It walked straight onto a trap. The turn log shows exactly what happened.", "done");
+    await caption(
+      page,
+      "It walked straight onto a trap. The turn log shows exactly what happened.",
+      "done",
+    );
     await wait(PAUSE);
     await page.locator('button[aria-label="Previous turn"]').click();
     await wait(BEAT);
@@ -212,7 +220,11 @@ async function run(): Promise<void> {
     await wait(PAUSE);
     await play(page);
     await page.waitForSelector("text=Lesson complete", { timeout: 20_000 });
-    await caption(page, "Done. The fix was one line: list the cells you want, not the one you feared.", "done");
+    await caption(
+      page,
+      "Done. The fix was one line: list the cells you want, not the one you feared.",
+      "done",
+    );
     await wait(BREATHE);
   });
 
@@ -225,27 +237,44 @@ async function run(): Promise<void> {
     await page.getByRole("link", { name: "Start Algorithms" }).click();
     await page.waitForSelector("h1");
     await installOverlay(page);
-    await page.getByRole("link", { name: /The Endless Patrol/ }).first().click();
+    await page
+      .getByRole("link", { name: /The Endless Patrol/ })
+      .first()
+      .click();
     await page.waitForSelector("h1");
     await installOverlay(page);
     await wait(PAUSE);
-    await caption(page, "Run it. The loop checks the same direction forever and never returns.", "running");
+    await caption(
+      page,
+      "Run it. The loop checks the same direction forever and never returns.",
+      "running",
+    );
     await play(page);
     await waitForRunEnd(page);
-    await caption(page, "Only the monster froze. It runs in QuickJS inside a Web Worker — the page kept working.", "done");
+    await caption(
+      page,
+      "Only the monster froze. It runs in QuickJS inside a Web Worker — the page kept working.",
+      "done",
+    );
     await wait(BREATHE);
   });
 
   // ── 5: Try in Battle ────────────────────────────────────────────────────────
   await segment("Try in Battle", async () => {
-    await caption(page, "Take the fixed strategy into the arena. Same monster, same seed, same look.");
+    await caption(
+      page,
+      "Take the fixed strategy into the arena. Same monster, same seed, same look.",
+    );
     await mainNav(page, "Learn");
     await page.waitForSelector("h1");
     await installOverlay(page);
     await page.getByRole("link", { name: "Continue JavaScript" }).click();
     await page.waitForSelector("h1:has-text('JavaScript')", { timeout: 15_000 });
     await installOverlay(page);
-    await page.getByRole("link", { name: /The Wandering Skeleton/ }).first().click();
+    await page
+      .getByRole("link", { name: /The Wandering Skeleton/ })
+      .first()
+      .click();
     await page.waitForSelector("h1:has-text('The Wandering Skeleton')", { timeout: 15_000 });
     await installOverlay(page);
     await wait(PAUSE);
@@ -276,23 +305,26 @@ async function run(): Promise<void> {
     }
     await wait(PAUSE);
     await caption(page, "Speed up and play through to the end.", "running");
-    await page.getByRole("combobox", { name: "Speed" }).selectOption("4");
+    await page.locator("summary[aria-label^='Speed:']").click();
+    await page.getByRole("option", { name: "4×" }).click();
     await play(page);
     await page.locator('button[aria-label="Pause"]').waitFor({ timeout: 5_000 });
     await wait(READ);
     await page.locator('button[aria-label="Pause"]').click();
-    await caption(page, "44 lessons across three tracks. No account needed to learn or fight.", "done");
+    await caption(
+      page,
+      "44 lessons across three tracks. No account needed to learn or fight.",
+      "done",
+    );
     await wait(BREATHE);
   });
 
-  process.stdout.write(
-    "\n✅  Recording run complete. Close the browser window when ready.\n",
-  );
+  process.stdout.write("\n✅  Recording run complete. Close the browser window when ready.\n");
 
   await new Promise(() => {});
 }
 
 run().catch((error: unknown) => {
-  console.error(error);
+  process.stderr.write(`${String(error)}\n`);
   process.exit(1);
 });

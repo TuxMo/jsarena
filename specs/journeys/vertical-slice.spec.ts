@@ -34,7 +34,7 @@ test.describe
     });
 
     test("runs the broken strategy and watches it fail", async () => {
-      await page.getByRole("button", { name: "Run" }).click();
+      await page.getByRole("button", { name: "Play", exact: true }).click();
       await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible(RUN);
       await expect(page.locator("canvas")).toHaveCount(1);
       await page.getByRole("button", { name: "Next turn" }).click();
@@ -49,7 +49,7 @@ test.describe
       }
       await page.getByRole("button", { name: "Reveal the solution" }).click();
       await page.getByRole("button", { name: "Replace my code" }).click();
-      await page.getByRole("button", { name: "Run" }).click();
+      await page.getByRole("button", { name: "Play", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible(RUN);
     });
 
@@ -73,11 +73,12 @@ test.describe
       await expect(page.getByText("Local result. Not verified by a server.")).toBeVisible();
       await expect(page.getByText(/^Rounds played: \d+$/)).toBeVisible();
       await page.getByRole("button", { name: "Restart" }).click();
-      await expect(page.getByText(/^Turn 0 of \d+$/)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Previous turn" })).toBeDisabled();
       await page.getByRole("button", { name: "Next turn" }).click();
-      await expect(page.getByText(/^Turn 1 of \d+$/)).toBeVisible();
-      await page.getByRole("combobox", { name: "Speed" }).selectOption("4");
-      await page.getByRole("button", { name: "Play" }).click();
+      await expect(page.getByRole("button", { name: "Previous turn" })).toBeEnabled();
+      await page.locator("summary[aria-label^='Speed:']").click();
+      await page.getByRole("option", { name: "4×" }).click();
+      await page.getByRole("button", { name: "Play", exact: true }).click();
       await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
     });
 
@@ -101,6 +102,6 @@ test("every built-in opponent can be fought", async ({ page }) => {
     await page.getByRole("radio", { name: new RegExp(name) }).check();
     await page.getByRole("button", { name: "Run match" }).click();
     await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible(RUN);
-    await expect(page.getByRole("button", { name: "Run match" })).toBeEnabled(RUN);
+    await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled(RUN);
   }
 });

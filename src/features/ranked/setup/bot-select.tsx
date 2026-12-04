@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { SelectMenu } from "../../../core/ui/select/select-menu";
 
 export type BotOption = { readonly id: string; readonly label: string };
 
@@ -10,17 +10,11 @@ export type BotSelectProps = {
 };
 
 export function BotSelect({ label, options, value, onChange }: BotSelectProps) {
-  const fieldId = useId();
+  const choices = options.map((option) => ({ value: option.id, label: option.label }));
   return (
     <div className="field">
-      <label htmlFor={fieldId}>{label}</label>
-      <select id={fieldId} value={value} onChange={({ target }) => onChange(target.value)}>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <span>{label}</span>
+      <SelectMenu label={label} value={value} options={choices} onChange={onChange} />
     </div>
   );
 }

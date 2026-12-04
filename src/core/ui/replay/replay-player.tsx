@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
 import type { Stage } from "../../renderer/arena-scene";
 import type { Presentation } from "../../renderer/presentation";
 import type { Replay } from "../../replay/record";
@@ -7,7 +7,7 @@ import EN from "../locale/en.json";
 import { Template } from "../text/template";
 import { ArenaCanvas } from "./arena-canvas";
 import type { Film, Playback } from "./playback";
-import { ReplayControls } from "./replay-controls";
+import { ReplayControls, type ReplayLaunch } from "./replay-controls";
 import { usePlayback } from "./use-playback";
 
 export type ReplayOutcome = { readonly winnerId: string | undefined; readonly text: string };
@@ -18,7 +18,7 @@ export type ReplayPlayerProps = {
   readonly reducedMotion: boolean;
   readonly outcome: ReplayOutcome;
   readonly autoPlay?: boolean;
-  readonly action?: ReactNode;
+  readonly launch?: ReplayLaunch;
 };
 
 export type PlaybackLabels = {
@@ -37,8 +37,7 @@ export function ReplayPlayer(props: ReplayPlayerProps) {
         reducedMotion={reducedMotion}
         outcome={outcome}
       />
-      {props.action}
-      <ReplayControls playback={playback} dispatch={dispatch} />
+      <ReplayControls playback={playback} dispatch={dispatch} launch={props.launch} />
       <ReplayPosition playback={playback} outcome={outcome} />
       <ReplayLog playback={playback} labels={labels} />
     </section>

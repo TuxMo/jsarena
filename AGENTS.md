@@ -138,6 +138,7 @@ src/core/sandbox/          # Language-neutral runtime registry, checked sandbox,
 src/core/sandbox/worker/   # Worker transport: client, timing, run slot, worker link, connection, host
 src/core/sandbox/quickjs/  # The JavaScript runtime (QuickJS); one folder per language runtime
 src/core/ui/replay/        # Replay player, Playback state object and its actions, controls, arena canvas and drawing
+src/core/ui/select/        # Shared custom select menu used by replay and application features
 src/core/ui/text/          # Template, event, diagnostic, verdict, look and board describers, language text
 src/core/ui/locale/        # en.json (route-loaded game copy), frame.en.json (eager shell/account/problem copy), and copy.ts (game-copy types)
 src/features/              # learn, battle, gallery, leaderboard, ranked pages; learn/entry and battle/entry own route-loaded styles (features never import each other; Learn and Battle reach the gallery and ranked features through src/app/online-actions/)

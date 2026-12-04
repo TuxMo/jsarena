@@ -2,14 +2,11 @@ import { LessonListVisibility } from "@src/features/learn/navigation/lesson-list
 import { describe, expect, it } from "vitest";
 
 describe("LessonListVisibility", () => {
-  it("starts open on a wide screen and closed on a narrow one", () => {
-    expect([
-      LessonListVisibility.initially(false).isOpen(),
-      LessonListVisibility.initially(true).isOpen(),
-    ]).toEqual([true, false]);
+  it("starts closed", () => {
+    expect(LessonListVisibility.initially().isOpen()).toBe(false);
   });
   it("flips between open and closed", () => {
-    const open = LessonListVisibility.initially(false);
-    expect([open.toggled().isOpen(), open.toggled().toggled().isOpen()]).toEqual([false, true]);
+    const closed = LessonListVisibility.initially();
+    expect([closed.toggled().isOpen(), closed.toggled().toggled().isOpen()]).toEqual([true, false]);
   });
 });

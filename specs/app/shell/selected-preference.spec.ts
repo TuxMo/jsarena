@@ -1,9 +1,7 @@
 import { SelectedPreference } from "@src/app/shell/selected-preference";
-import type { ChangeEvent } from "react";
 import { describe, expect, it } from "vitest";
 
-const choosing = (value: string) =>
-  new SelectedPreference({ target: { value } } as ChangeEvent<HTMLSelectElement>);
+const choosing = (value: string) => new SelectedPreference(value);
 describe("SelectedPreference", () => {
   it("names a motion preference the page offers", () => {
     expect(choosing("reduced").name()).toBe("reduced");

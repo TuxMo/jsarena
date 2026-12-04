@@ -26,6 +26,7 @@ test("a signed-in player picks a handle and keeps the session through a reload",
 }) => {
   const player = await openPlayer(browser);
   await signInAt(player, "/battle");
+  await player.page.getByRole("button", { name: "Ranked", exact: true }).click();
   await player.page.getByRole("button", { name: "Publish monster" }).click();
   await claimHandle(player);
   await player.page.reload();

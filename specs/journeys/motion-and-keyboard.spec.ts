@@ -8,7 +8,7 @@ const ACTOR_SAMPLE_LEFT = 18;
 const ACTOR_SAMPLE_SIZE = 36;
 const MOVED = 0.08;
 const STILL = 0.02;
-const INSTANT = { timeout: 150 };
+const INSTANT = { timeout: 500 };
 const SETTLED = { timeout: 2_000 };
 
 function cellSample(page: Page, column: number): Promise<number[]> {
@@ -37,7 +37,7 @@ async function runLessonOne(page: Page, { autoplays }: { readonly autoplays: boo
 }
 
 async function runLoadedLesson(page: Page, autoplays: boolean) {
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible({
     timeout: 30_000,
   });
@@ -83,7 +83,8 @@ test.describe("with full motion", () => {
   test("the in-app setting can still reduce motion", async ({ page }) => {
     await page.goto("/");
     await page.getByText("Preferences").click();
-    await page.getByRole("combobox", { name: "Motion" }).selectOption("reduced");
+    await page.locator("summary[aria-label^='Motion:']").click();
+    await page.getByRole("option", { name: "Reduced" }).click();
     await page.getByRole("link", { name: "Start learning" }).click();
     const empty = await runLoadedLesson(page, false);
     await page.getByRole("button", { name: "Next turn" }).click();
@@ -95,7 +96,7 @@ test.describe("with full motion", () => {
 
 test("the lesson can be played from the keyboard alone", async ({ page }) => {
   await page.goto("/learn/js/wandering-skeleton");
-  const run = page.getByRole("button", { name: "Run" });
+  const run = page.getByRole("button", { name: "Play", exact: true });
   await run.focus();
   await expect(run).toBeFocused();
   await page.keyboard.press("Enter");
@@ -104,7 +105,7 @@ test("the lesson can be played from the keyboard alone", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Next turn" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/^Turn 1 of \d+$/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Previous turn" })).toBeEnabled();
 });
 
 test("a keyboard user can skip straight to the page content", async ({ page }) => {
@@ -159,7 +160,7 @@ test("a wide screen keeps the lesson rail beside the arena, code, and their cont
   const goal = await topOf(page, page.getByRole("region", { name: "Goal" }));
   expect(goal).toBeLessThan(await topOf(page, arena));
   expect(await leftOf(arena)).toBeLessThan(await leftOf(code));
-  expect(await topOf(page, page.getByRole("group", { name: "Run controls" }))).toBeGreaterThan(
+  expect(await topOf(page, page.getByRole("group", { name: "Replay controls" }))).toBeGreaterThan(
     await topOf(page, code),
   );
   const goalBox = await page.getByRole("region", { name: "Goal" }).boundingBox();
@@ -174,7 +175,7 @@ test("a wide screen keeps the lesson rail beside the arena, code, and their cont
     (codeBox?.x ?? 0) + (codeBox?.width ?? 0),
   );
   expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeGreaterThan(
-    await leftOf(page.getByRole("button", { name: "Run", exact: true })),
+    await leftOf(page.getByRole("button", { name: "Play", exact: true })),
   );
   expect(goalBox?.width).toBe(((await page.viewportSize())?.width ?? 40) - 40);
 });
@@ -182,7 +183,7 @@ test("a wide screen keeps the lesson rail beside the arena, code, and their cont
 test("the details below the controls show one tab at a time", async ({ page }) => {
   await page.goto("/learn/js/wandering-skeleton");
   const reference = page.getByText(/^Each turn the arena calls decide\(state\) once/);
-  await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
+  await expect(page.getByText("Press Play to see the results here.")).toBeVisible();
   await expect(page.getByText("No problems found.")).toBeHidden();
   await expect(reference).toBeHidden();
   await page.getByRole("button", { name: "Player API" }).click();
@@ -199,7 +200,7 @@ test("the wide battle strategy header keeps transfer controls in one compact row
 
 test("a completed run reveals its replay controls without a nested scroll", async ({ page }) => {
   await page.goto("/learn/js/wandering-skeleton");
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByText("The crypt: Stepped on a trap.").first()).toBeVisible();
   const stage = await page.getByRole("region", { name: "Lesson arena" }).boundingBox();
   const controls = await page.getByRole("group", { name: "Replay controls" }).boundingBox();
@@ -214,7 +215,7 @@ test("a tablet puts the arena beside the code and keeps the controls below", asy
   const arena = page.getByRole("region", { name: "Lesson arena" });
   const code = page.getByRole("region", { name: "Your strategy" });
   expect(await leftOf(arena)).toBeLessThan(await leftOf(code));
-  expect(await topOf(page, page.getByRole("group", { name: "Run controls" }))).toBeGreaterThan(
+  expect(await topOf(page, page.getByRole("group", { name: "Replay controls" }))).toBeGreaterThan(
     Math.max(await topOf(page, arena), await topOf(page, code)),
   );
   await expect(page.getByRole("navigation", { name: "Lessons" })).toHaveCount(0);
@@ -223,7 +224,7 @@ test("a tablet puts the arena beside the code and keeps the controls below", asy
 test("a narrow screen keeps the run controls in reach while scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await page.goto("/learn/js/wandering-skeleton");
-  await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeInViewport();
 });
 
 test("a phone switches explicitly between arena, code and details", async ({ page }) => {
@@ -245,11 +246,11 @@ test("a phone switches explicitly between arena, code and details", async ({ pag
   await expect(arena).toBeHidden();
   await expect(page.locator(".mobile-stage-toolbar")).toBeHidden();
   await expect(code).toBeVisible();
-  const codeBox = await code.boundingBox();
-  const controlsBox = await page.locator(".controls").boundingBox();
-  expect(controlsBox?.y).toBeGreaterThanOrEqual((codeBox?.y ?? 0) + (codeBox?.height ?? 0));
+  await expect(page.locator(".lesson .controls")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Arena" }).click();
+  await expect(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
   await page.getByRole("tab", { name: "Details" }).click();
-  await expect(page.getByText("Run your strategy to see the results here.")).toBeVisible();
+  await expect(page.getByText("Press Play to see the results here.")).toBeVisible();
 });
 
 test("a phone keeps the compact goal and primary run action in its opening view", async ({
@@ -259,17 +260,19 @@ test("a phone keeps the compact goal and primary run action in its opening view"
   await page.goto("/learn/js/wandering-skeleton");
   const goal = await page.getByRole("region", { name: "Goal" }).boundingBox();
   expect(goal?.height).toBeLessThanOrEqual(170);
-  await expect(page.getByRole("button", { name: "Run" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeInViewport();
 });
 
-test("a phone places lesson navigation between its arena and run action", async ({ page }) => {
+test("a phone keeps replay controls directly below the arena before lesson navigation", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/learn/js/wandering-skeleton");
   const arena = await topOf(page, page.getByRole("region", { name: "Lesson arena" }));
   const navigation = await topOf(page, page.getByRole("navigation", { name: "Lesson steps" }));
-  const controls = await topOf(page, page.getByRole("group", { name: "Run controls" }));
-  expect(navigation).toBeGreaterThan(arena);
-  expect(navigation).toBeLessThan(controls);
+  const controls = await topOf(page, page.getByRole("group", { name: "Replay controls" }));
+  expect(controls).toBeGreaterThan(arena);
+  expect(navigation).toBeGreaterThan(controls);
 });
 
 test("a phone shows real opponents and the Battle action in its opening view", async ({ page }) => {

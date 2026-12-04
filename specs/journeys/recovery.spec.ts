@@ -4,7 +4,7 @@ test("an endless loop freezes only the monster, explains itself, and the page ke
   page,
 }) => {
   await page.goto("/learn/algo/endless-patrol");
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
 
   const alert = page.getByRole("alert");
   await expect(alert).toContainText("The strategy ran out of time", { timeout: 30_000 });
@@ -45,7 +45,7 @@ test("a top-level endless loop is reported as a timeout, then a fixed strategy r
 }) => {
   await page.goto("/battle");
   const editor = page.getByRole("textbox", { name: "Strategy code" });
-  await editor.locator(".cm-line").first().click();
+  await editor.focus();
   await page.keyboard.press("Home");
   await page.keyboard.type("while (true) {}\n");
   await page.getByRole("button", { name: "Run match" }).click();
@@ -53,7 +53,7 @@ test("a top-level endless loop is reported as a timeout, then a fixed strategy r
     timeout: 30_000,
   });
 
-  await editor.locator(".cm-line").first().click();
+  await editor.focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("Shift+End");
   await page.keyboard.press("Delete");

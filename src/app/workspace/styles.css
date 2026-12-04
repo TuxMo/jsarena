@@ -12,21 +12,40 @@
 
 .confirm {
   border: 1px solid var(--edge);
-  padding: 1rem;
+  border-radius: var(--radius);
+  padding: 1.5rem;
   display: grid;
-  gap: 0.75rem;
+  gap: 1.25rem;
+  background-color: var(--crypt);
+  background-image: linear-gradient(145deg, #1d1028, var(--crypt));
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 55%);
 }
 
 .confirm-question {
-  margin: 0;
+  max-width: 30rem;
+  margin: 0 auto;
   font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.confirm .button-row {
+  justify-content: center;
+  gap: 1rem;
 }
 
 .replay-controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 2.75rem) minmax(4.5rem, auto);
   gap: 0.5rem;
   align-items: center;
+}
+
+.replay-controls button {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.4rem;
+  font-size: 1.1rem;
 }
 
 .replay-controls label {
@@ -69,6 +88,8 @@
 }
 
 .event-log-empty {
+  max-height: none;
+  overflow: hidden;
   color: var(--muted);
 }
 
@@ -111,6 +132,10 @@
 }
 
 .phone-lesson-stepper {
+  display: none;
+}
+
+.lesson-goal-actions {
   display: none;
 }
 
@@ -179,6 +204,15 @@
     position: static;
     border-radius: var(--radius-small);
     box-shadow: none;
+  }
+
+  .workspace .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace .drawer-tabs button {
+    min-width: 0;
   }
 }
 
@@ -249,7 +283,7 @@
 
 .workspace .stage {
   padding: 0.75rem;
-  border-top: 2px solid var(--ecto);
+  border-top: 0;
 }
 
 .arena-canvas canvas {
@@ -457,7 +491,7 @@
 @media (max-width: 48rem) {
   .lesson .workspace,
   .pit .workspace {
-    margin-inline: -0.5rem;
+    margin-inline: 0;
     padding-top: 3.1875rem;
   }
 
@@ -601,7 +635,6 @@
     padding: 0.35rem 0.7rem 0.7rem;
     background: var(--panel);
     border: 1px solid var(--edge);
-    border-top: 2px solid var(--ecto);
   }
 
   .workspace .controls button.primary {
@@ -746,40 +779,13 @@
     align-content: center;
   }
 
-  .lesson-run-action {
-    display: grid;
-  }
-
-  .lesson .stage .lesson-run-action .primary,
-  .lesson .stage .lesson-run-action .danger {
-    min-height: 3.35rem;
-    font-size: 1.05rem;
-  }
-
-  .lesson .stage .lesson-run-action .primary {
-    color: var(--night);
-    background: linear-gradient(180deg, #ffe08c, var(--candle));
-    border-color: #fff0b8;
-    box-shadow:
-      inset 0 0 0 2px rgb(111 67 8 / 42%),
-      0 0 1.2rem rgb(255 209 102 / 28%);
-  }
-
   .lesson .stage-editor .replay-controls {
-    display: grid;
-    grid-template-columns: auto auto auto auto minmax(4.5rem, 1fr);
     gap: 0.25rem;
   }
 
-  .lesson .stage-editor .replay-controls button,
-  .lesson .stage-editor .replay-controls select {
+  .lesson .stage-editor .replay-controls .select-menu summary {
     min-height: 2.65rem;
     padding: 0.4rem 0.55rem;
-    font-size: 0.78rem;
-  }
-
-  .lesson .stage-editor .replay-controls label {
-    gap: 0.25rem;
     font-size: 0.78rem;
   }
 
@@ -803,7 +809,7 @@
 @media (min-width: 48.0625rem) and (max-width: 64rem) {
   .lesson .workspace,
   .pit .workspace {
-    margin-inline: -0.6rem;
+    margin-inline: 0;
     padding-top: 0.45rem;
   }
 
@@ -1209,4 +1215,327 @@
   .diagnostic-recovery {
     font-weight: 700;
   }
+}
+
+@media (min-width: 76.3125rem) and (min-height: 45rem) {
+  .lesson > .confirm {
+    position: fixed;
+    z-index: 40;
+    top: 50%;
+    left: 50%;
+    width: min(34rem, calc(100vw - 3rem));
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    box-shadow:
+      0 0 0 100vmax rgb(0 0 0 / 65%),
+      0 1.5rem 4rem rgb(0 0 0 / 65%);
+  }
+
+  .app:has(:is(.lesson, .pit)) {
+    display: grid;
+    grid-template-rows: 4rem minmax(0, 1fr) auto;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .app:has(:is(.lesson, .pit)) > main {
+    min-height: 0;
+    padding: 1rem 1.25rem;
+    overflow: hidden;
+  }
+
+  .app:has(.pit) > main {
+    padding-block: 0.75rem;
+  }
+
+  :is(.lesson, .pit),
+  :is(.lesson, .pit) .workspace,
+  :is(.lesson, .pit) .workspace-main,
+  :is(.lesson, .pit) .stage-editor {
+    height: 100%;
+    min-height: 0;
+  }
+
+  :is(.lesson, .pit) .workspace {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    transform: none;
+  }
+
+  :is(.lesson, .pit) .workspace-main {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  :is(.lesson, .pit) .stage-editor {
+    --workbench-surface-height: 100%;
+  }
+
+  :is(.lesson, .pit) .stage-editor .stage {
+    overflow: hidden;
+  }
+
+  :is(.lesson, .pit) .stage-editor .replay {
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lesson .stage-editor .replay > :is(.replay-position, .replay-outcome, .event-log) {
+    display: none;
+  }
+
+  :is(.lesson, .pit) .stage-editor .arena,
+  :is(.lesson, .pit) .stage-editor .arena-canvas {
+    height: 100%;
+    min-height: 0;
+  }
+
+  :is(.lesson, .pit) .stage-editor .arena-canvas canvas,
+  :is(.lesson, .pit) .stage-editor .replay .arena-canvas canvas {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    aspect-ratio: 1;
+  }
+
+  :is(.lesson, .pit) .editor-panel {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  :is(.lesson, .pit) .code-editor,
+  :is(.lesson, .pit) .code-editor .cm-editor {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .lesson .workspace-main {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .lesson .stage-editor {
+    grid-row: 1;
+    grid-template-columns: minmax(20rem, 36rem) minmax(24rem, 1fr) 13rem;
+  }
+
+  .lesson #workbench-arena,
+  .lesson .stage-editor .stage {
+    width: fit-content;
+    justify-self: start;
+  }
+
+  .lesson #workbench-details {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .lesson .workspace-guidance {
+    display: none;
+  }
+
+  .lesson .drawer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lesson .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    min-height: 0;
+    align-content: normal;
+    padding: 0.25rem 0.25rem 0;
+  }
+
+  .lesson .drawer-tabs button {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.35rem 0.4rem;
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  .lesson .drawer-pane {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .lesson .hints {
+    align-content: start;
+  }
+
+  .lesson .hint-action {
+    width: auto;
+    min-height: 2.75rem;
+    align-self: start;
+    justify-self: center;
+  }
+
+  .lesson-goal-actions {
+    display: flex;
+    margin-left: auto;
+    align-items: center;
+  }
+
+  .lesson-goal-actions > .step-link {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--edge-bright);
+    border-radius: var(--radius-small);
+    background: var(--stone);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pit .workspace-main {
+    grid-template-columns: minmax(20rem, 36rem) minmax(24rem, 1fr) 13rem;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .pit .goal-bar {
+    padding-block: 0.6rem;
+  }
+
+  .pit .stage-editor,
+  .pit .workbench-console {
+    display: contents;
+  }
+
+  .pit .stage-editor .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: fit-content;
+  }
+
+  .pit .stage > .arena,
+  .pit .stage > .replay > .arena {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .pit .stage > .replay {
+    display: contents;
+  }
+
+  .pit .replay-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    contain: inline-size;
+  }
+
+  .pit .stage > .replay > :is(.replay-position, .replay-outcome, .event-log) {
+    display: none;
+  }
+
+  .pit #workbench-arena {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    min-width: 0;
+    width: fit-content;
+  }
+
+  .pit #workbench-arena > .stage {
+    height: 100%;
+  }
+
+  .pit #workbench-code > .editor-panel {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+  }
+
+  .pit #workbench-details {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 0;
+    overflow: hidden;
+    contain: inline-size;
+  }
+
+  .pit .workspace-guidance {
+    display: none;
+  }
+
+  .pit .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: normal;
+    gap: 0.25rem;
+    min-height: 0;
+    padding: 0.25rem 0.25rem 0;
+  }
+
+  .pit .drawer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    height: 100%;
+  }
+
+  .pit .drawer-tabs button {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.35rem 0.55rem;
+    white-space: nowrap;
+    font-size: 0.75rem;
+  }
+
+  .pit .drawer-pane {
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.5rem 0.75rem 0.65rem;
+    overflow-y: auto;
+  }
+
+  .pit .replay-controls {
+    width: 100%;
+    height: 2.5rem;
+    grid-template-columns: 2.5rem 2.5rem minmax(0, 1fr) 2.5rem 3rem;
+    gap: 0.35rem;
+  }
+
+  .pit .replay-controls button {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .pit .replay-controls button[aria-label="Run match"] {
+    width: auto;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .pit .replay-controls .select-menu {
+    min-width: 0;
+  }
+
+  .pit .replay-controls .select-menu summary {
+    gap: 0.25rem;
+    padding-inline: 0.45rem;
+  }
+}
+
+.drawer-pane .event-log {
+  max-height: none;
+  overflow: visible;
 }

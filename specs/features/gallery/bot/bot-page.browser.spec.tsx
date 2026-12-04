@@ -255,7 +255,8 @@ describe("BotPage", () => {
     );
     await open(recording);
     await userEvent.click(page.getByRole("button", { name: "Report this bot" }));
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Reason" }), "copied");
+    await userEvent.click(page.getByLabelText(/^Reason:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Copied from someone else" }));
     await userEvent.click(page.getByRole("button", { name: "Send report" }));
     await expect.element(page.getByText(/Report sent/)).toBeVisible();
     expect(recording.requests.at(-1)).toEqual({

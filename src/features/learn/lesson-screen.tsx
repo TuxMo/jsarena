@@ -2,14 +2,14 @@ import type { DraftControls } from "../../app/draft/draft-controls";
 import { useDiagnosis } from "../../app/workbench/diagnostic/use-diagnosis";
 import { EditorPanel } from "../../app/workbench/editor-panel";
 import { MonsterAvatar } from "../../app/workbench/monster/monster-avatar";
+import { RestoreButton } from "../../app/workbench/restore/restore-button";
 import { WorkspaceLayout } from "../../app/workspace/workspace-layout";
 import type { TrackLesson } from "../../core/challenges/track-catalog";
 import EN from "../../core/ui/locale/en.json";
 import type { ReplacementChoice } from "./draft/replacement";
 import { LessonDrawer } from "./drawer/lesson-drawer";
 import { FixtureStage } from "./fixtures/fixture-stage";
-import { LessonResetAction, LessonRunAction } from "./lesson-actions";
-import { LessonControls } from "./lesson-controls";
+import { LessonBattleAction, LessonResetAction } from "./lesson-actions";
 import { LessonGoal } from "./lesson-goal";
 import { LessonSidebar } from "./navigation/lesson-sidebar";
 import { LessonStepper } from "./navigation/lesson-stepper";
@@ -38,56 +38,60 @@ export function LessonScreen({
   const diagnostic = diagnosis.diagnostic();
   const draft = controller.draft();
   return (
-    <WorkspaceLayout
-      goal={
-        <LessonGoal lesson={lesson} listOpen={list.isOpen()} onToggleList={() => list.toggle()} />
-      }
-      side={list.isOpen() ? <LessonNav lesson={lesson} run={run} /> : undefined}
-      stage={
-        <FixtureStage
-          finished={run.finished()}
-          selected={run.selected()}
-          onSelect={(fixtureId) => run.select(fixtureId)}
-          attempt={{ challenge: lesson.challenge, ...draft }}
-          action={
-            <div className="lesson-run-action">
-              <LessonRunAction
-                running={run.isRunning()}
-                runnable={diagnosis.isRunnable()}
-                onRun={() => run.start()}
-                onStop={() => run.stop()}
-              />
-            </div>
-          }
-        />
-      }
-      stageToolbar={<MonsterAvatar controller={controller} />}
-      editor={
-        <EditorPanel
-          controller={controller}
-          diagnostic={diagnostic}
-          action={
-            <LessonResetAction running={run.isRunning()} onReset={() => replacement.askReset()} />
-          }
-        />
-      }
-      navigation={
-        <nav className="phone-lesson-stepper" aria-label={EN.learn.lessonSteps}>
-          <LessonStepper lesson={lesson} />
-        </nav>
-      }
-      guidance={<LessonGuidance lesson={lesson} />}
-      controls={<LessonControls controller={controller} run={run} onBattle={onBattle} />}
-      drawer={
-        <LessonDrawer
-          lesson={lesson}
-          run={run}
-          diagnostic={diagnostic}
-          onBattle={onBattle}
-          onReveal={() => replacement.askSolution()}
-        />
-      }
-    />
+    <>
+      <p className="visually-hidden" role="status">
+        {run.status()}
+      </p>
+      <WorkspaceLayout
+        goal={
+          <LessonGoal lesson={lesson} listOpen={list.isOpen()} onToggleList={() => list.toggle()} />
+        }
+        side={list.isOpen() ? <LessonNav lesson={lesson} run={run} /> : undefined}
+        stage={
+          <FixtureStage
+            selected={run.selected()}
+            attempt={{ challenge: lesson.challenge, ...draft }}
+            running={run.isRunning()}
+            runnable={diagnosis.isRunnable()}
+            stale={run.isStale()}
+            onPlay={() => run.start()}
+            onStop={() => run.stop()}
+          />
+        }
+        stageToolbar={<MonsterAvatar controller={controller} />}
+        editor={
+          <EditorPanel
+            controller={controller}
+            diagnostic={diagnostic}
+            action={
+              <>
+                <LessonBattleAction onBattle={onBattle} />
+                <RestoreButton draft={controller.draft()} onRestore={() => controller.restore()} />
+                <LessonResetAction
+                  running={run.isRunning()}
+                  onReset={() => replacement.askReset()}
+                />
+              </>
+            }
+          />
+        }
+        navigation={
+          <nav className="phone-lesson-stepper" aria-label={EN.learn.lessonSteps}>
+            <LessonStepper lesson={lesson} />
+          </nav>
+        }
+        guidance={<LessonGuidance lesson={lesson} />}
+        drawer={
+          <LessonDrawer
+            lesson={lesson}
+            run={run}
+            diagnostic={diagnostic}
+            onBattle={onBattle}
+            onReveal={() => replacement.askSolution()}
+          />
+        }
+      />
+    </>
   );
 }
 

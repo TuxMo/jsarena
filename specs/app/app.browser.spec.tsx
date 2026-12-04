@@ -92,7 +92,8 @@ describe("motion setting", () => {
     const services = await specServices();
     await visit("/", services);
     await userEvent.click(page.getByText("Preferences"));
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Motion" }), "reduced");
+    await userEvent.click(page.getByLabelText(/^Motion:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Reduced" }));
     await expect.poll(() => services.settings.load()).toEqual({ motion: "reduced" });
   });
 
@@ -101,7 +102,7 @@ describe("motion setting", () => {
     await services.settings.save({ motion: "full" });
     await visit("/", services);
     await userEvent.click(page.getByText("Preferences"));
-    await expect.element(page.getByRole("combobox", { name: "Motion" })).toHaveValue("full");
+    await expect.element(page.getByLabelText(/^Motion:/)).toHaveTextContent("Full");
   });
 });
 
@@ -122,7 +123,7 @@ describe("without local storage", () => {
       page.getByRole("textbox", { name: "Strategy code" }),
       /return cell !== "wall";/,
     );
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByText("The crypt: Stepped on a trap."), { timeout: 15_000 })
       .toBeVisible();

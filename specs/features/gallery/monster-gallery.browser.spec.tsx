@@ -81,7 +81,8 @@ describe("Monster Lab", () => {
         (image) => image.getAttribute("src"),
       );
     const neutral = faces();
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Expression" }), "stunned");
+    await userEvent.click(page.getByLabelText("Expression: Neutral", { exact: true }).element());
+    await userEvent.click(page.getByRole("option", { name: "Stunned" }));
     const stunned = faces();
     expect([stunned.length, stunned.every((face, index) => face !== neutral[index])]).toEqual([
       24,

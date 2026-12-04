@@ -2,7 +2,7 @@
   display: grid;
   gap: 1.375rem;
   min-height: 38rem;
-  margin-inline: -3.4rem;
+  margin-inline: 0;
   padding: 2.5rem 0 2rem;
   background:
     linear-gradient(180deg, rgb(15 8 25 / 90%), rgb(10 7 18 / 98%) 38%),
@@ -65,6 +65,8 @@
 }
 
 .gallery-controls {
+  position: relative;
+  z-index: 10;
   display: grid;
   grid-template-columns: minmax(14rem, 2fr) repeat(2, minmax(9rem, 1fr)) minmax(18rem, 1.4fr);
   gap: 1rem;
@@ -75,6 +77,21 @@
   border: 1px solid color-mix(in srgb, var(--violet) 70%, white 15%);
   border-radius: 0.65rem;
   background: linear-gradient(90deg, rgb(37 22 48 / 96%), rgb(18 12 29 / 97%));
+}
+
+.gallery-controls > .field {
+  min-width: 0;
+  color: transparent;
+  font-size: 0;
+}
+
+.gallery-controls > .field .select-menu {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.gallery-controls > .field:nth-of-type(1) {
+  display: none;
 }
 
 .gallery-controls legend {
@@ -352,7 +369,7 @@
 @media (max-width: 42rem) {
   .gallery {
     gap: 0.75rem;
-    margin-inline: -1rem;
+    margin-inline: 0;
     padding: 1rem;
   }
   .gallery-heading {
@@ -404,6 +421,10 @@
     display: block;
   }
 
+  .gallery-controls > .field:nth-of-type(1) {
+    display: block;
+  }
+
   .gallery-silhouettes {
     display: none;
   }
@@ -441,13 +462,16 @@
 
 @media (min-width: 42.01rem) and (max-width: 64rem) {
   .gallery {
-    margin-inline: -1.6rem;
+    margin-inline: 0;
   }
   .gallery-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     height: auto;
   }
   .gallery-controls > label:nth-of-type(2) {
+    display: block;
+  }
+  .gallery-controls > .field:nth-of-type(1) {
     display: block;
   }
   .gallery-silhouettes {
@@ -460,7 +484,7 @@
   grid-template-columns: 26rem minmax(0, 1fr);
   gap: 1.4rem;
   min-height: 51.25rem;
-  margin: -0.7rem -3.4rem 0;
+  margin: 0;
   padding: 0;
   background:
     linear-gradient(115deg, rgb(16 10 26 / 96%), rgb(26 15 37 / 92%)),
@@ -886,5 +910,17 @@
     min-width: 0;
     padding-inline: 0.35rem;
     font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 64.01rem) and (min-height: 45rem) {
+  .gallery,
+  .bot-page {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .bot-page {
+    overflow-y: auto;
   }
 }

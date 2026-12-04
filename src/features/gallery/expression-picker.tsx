@@ -7,20 +7,22 @@ export type ExpressionPickerProps = {
 };
 
 export function ExpressionPicker({ expression, onChoose }: ExpressionPickerProps) {
-  const options = Expressions.ALL.names();
+  const names = Expressions.ALL.names();
+  const options = names.map((value) => ({
+    value,
+    label: EN.gallery.expressionOptions[value],
+  }));
   return (
-    <label className="gallery-expression">
-      {EN.gallery.expression}
-      <select
+    <div className="gallery-expression">
+      <span>{EN.gallery.expression}</span>
+      <SelectMenu
+        label={EN.gallery.expression}
         value={expression}
-        onChange={({ target }) => onChoose(Expressions.ALL.named(target.value))}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {EN.gallery.expressionOptions[option]}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options}
+        onChange={(value) => onChoose(Expressions.ALL.named(value))}
+      />
+    </div>
   );
 }
+
+import { SelectMenu } from "../../core/ui/select/select-menu";

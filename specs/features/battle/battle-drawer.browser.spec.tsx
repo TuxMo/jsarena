@@ -23,6 +23,7 @@ describe("BattleDrawer", () => {
     await renderInApp(<BattleDrawer replay={replay} opponent={chaser} diagnostic={undefined} />);
     await expect.element(page.getByRole("heading", { name: "Result" })).toBeVisible();
     await expect.element(page.getByText("Chaser wins as the last monster standing.")).toBeVisible();
+    await expect.element(page.getByRole("list", { name: "Turn log" })).toBeVisible();
   });
 
   it("offers the player API on its own tab", async () => {

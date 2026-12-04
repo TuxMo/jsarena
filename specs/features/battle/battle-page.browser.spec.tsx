@@ -15,6 +15,7 @@ afterEach(async () => {
   await unmountAll();
   disposeServices();
   disposeLaunched();
+  await page.viewport(1470, 900);
 });
 
 const RUN_TIMEOUT = { timeout: 30_000 };
@@ -523,13 +524,21 @@ describe("appearance", () => {
 });
 
 describe("Monster Pit online actions", () => {
-  it("offers sign-in in place of publishing while signed out", async () => {
+  it("keeps publishing out of the player and offers it from the ranked tab", async () => {
     await openPit();
+    const controls = page.getByRole("group", { name: "Replay controls" });
+    expect(controls.getByText("Sign in to publish your monster.").query()).toBeNull();
+    await userEvent.click(page.getByRole("button", { name: "Ranked", exact: true }));
     await expect.element(page.getByText("Sign in to publish your monster.")).toBeVisible();
   });
-  it("offers publishing to a signed-in player", async () => {
+  it("offers publishing to a signed-in player from the ranked tab", async () => {
     const { services } = await launch({ hinted: true });
     await openPit("/battle", services);
+    const controls = page.getByRole("group", { name: "Replay controls" });
+    expect(
+      controls.getByRole("button", { name: "Publish monster", exact: true }).query(),
+    ).toBeNull();
+    await userEvent.click(page.getByRole("button", { name: "Ranked", exact: true }));
     await expect
       .element(page.getByRole("button", { name: "Publish monster", exact: true }))
       .toBeVisible();

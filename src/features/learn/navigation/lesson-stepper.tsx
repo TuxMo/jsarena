@@ -57,3 +57,16 @@ export function LessonStepper({ lesson }: LessonStepperProps) {
     </div>
   );
 }
+
+export function LessonNextLink({ lesson }: LessonStepperProps) {
+  const steps = new LessonSteps(lesson);
+  const { track } = lesson;
+  return (
+    <StepLink
+      target={steps.after()}
+      trackId={track.id}
+      label={EN.learn.nextStep}
+      arrow={`${EN.learn.nextLessonButton} ${EN.learn.nextArrow}`}
+    />
+  );
+}

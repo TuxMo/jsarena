@@ -1,38 +1,33 @@
-import type { ReactNode } from "react";
 import { useMotion } from "../../../app/motion/use-motion";
 import {
   type ChallengeAttempt,
   ChallengeOpening,
-  type ChallengeRun,
   type FixtureResult,
 } from "../../../core/challenges/evaluate";
 import type { OpeningRecord } from "../../../core/replay/opening-record";
 import EN from "../../../core/ui/locale/en.json";
 import { OpeningPreview } from "../../../core/ui/replay/opening/preview";
-import { StandbyReplayControls } from "../../../core/ui/replay/replay-controls";
+import { type ReplayLaunch, StandbyReplayControls } from "../../../core/ui/replay/replay-controls";
 import { FixtureOpeningLabels } from "./fixture-labels";
 import { FixtureReplay } from "./fixture-replay";
-import { FixtureResults } from "./fixture-results";
 
-export type FixtureStageProps = {
-  readonly finished: ChallengeRun | undefined;
+export type FixtureStageProps = Omit<ReplayLaunch, "required" | "available"> & {
   readonly selected: FixtureResult | undefined;
-  readonly onSelect: (fixtureId: string) => void;
   readonly attempt: ChallengeAttempt;
-  readonly action: ReactNode;
+  readonly runnable: boolean;
+  readonly stale: boolean;
 };
 
-export function FixtureStage({ finished, selected, onSelect, attempt, action }: FixtureStageProps) {
+export function FixtureStage(props: FixtureStageProps) {
+  const { selected, attempt } = props;
   const opening = new ChallengeOpening(attempt).record();
+  const launch = new FixtureLaunch(props).value();
   return (
     <section className="stage" aria-label={EN.learn.stage}>
       {selected === undefined ? (
-        <FixtureOpeningPreview opening={opening} action={action} />
+        <FixtureOpeningPreview opening={opening} launch={launch} />
       ) : (
-        <FixtureReplay result={selected} action={action} />
-      )}
-      {finished !== undefined && (
-        <FixtureResults run={finished} selectedId={selected?.fixtureId} onSelect={onSelect} />
+        <FixtureReplay result={selected} launch={launch} />
       )}
     </section>
   );
@@ -40,18 +35,25 @@ export function FixtureStage({ finished, selected, onSelect, attempt, action }: 
 
 export function FixtureOpeningPreview({
   opening,
-  action,
+  launch,
 }: {
   readonly opening: OpeningRecord;
-  readonly action: ReactNode;
+  readonly launch: ReplayLaunch;
 }) {
   const reduced = useMotion().isReduced();
   const labels = new FixtureOpeningLabels(opening).map();
   return (
     <section className="replay">
       <OpeningPreview opening={opening} labels={labels} reducedMotion={reduced} />
-      {action}
-      <StandbyReplayControls />
+      <StandbyReplayControls {...launch} />
     </section>
   );
+}
+
+export class FixtureLaunch {
+  constructor(private readonly props: FixtureStageProps) {}
+  value(): ReplayLaunch {
+    const { running, runnable, stale, onPlay, onStop } = this.props;
+    return { required: stale, running, available: runnable, onPlay, onStop };
+  }
 }

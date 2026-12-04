@@ -13,7 +13,9 @@ afterEach(async () => {
 describe("MotionPicker", () => {
   it("names each preference in words", async () => {
     await renderInApp(<MotionPicker />);
-    const options = [...document.querySelectorAll("option")].map((option) => option.textContent);
+    const options = [...document.querySelectorAll('[role="option"]')].map(
+      (option) => option.textContent,
+    );
     expect(options).toHaveLength(3);
     expect(options.every((text) => text !== null && text.length > 0)).toBe(true);
   });
@@ -21,7 +23,8 @@ describe("MotionPicker", () => {
   it("saves the chosen preference", async () => {
     const services = await specServices();
     await renderInApp(<MotionPicker />, { services });
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Motion" }), "reduced");
+    await userEvent.click(page.getByLabelText(/^Motion:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Reduced" }));
     await expect.poll(async () => (await services.settings.load()).motion).toBe("reduced");
   });
 });

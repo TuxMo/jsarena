@@ -1,7 +1,7 @@
 import { GoalBar } from "../../app/workspace/goal-bar";
 import type { TrackLesson } from "../../core/challenges/track-catalog";
 import EN from "../../core/ui/locale/en.json";
-import { LessonStepper } from "./navigation/lesson-stepper";
+import { LessonNextLink, LessonStepper } from "./navigation/lesson-stepper";
 
 export type LessonGoalProps = {
   readonly lesson: TrackLesson;
@@ -22,8 +22,11 @@ export function LessonGoal({ lesson, listOpen, onToggleList }: LessonGoalProps) 
       goal={challenge.goal}
       leading={toggle}
       trailing={
-        <div className="wide-lesson-stepper">
-          <LessonStepper lesson={lesson} />
+        <div className="lesson-goal-actions">
+          <div className="wide-lesson-stepper">
+            <LessonStepper lesson={lesson} />
+          </div>
+          <LessonNextLink lesson={lesson} />
         </div>
       }
     />

@@ -7,20 +7,22 @@ export type ReasonSelectProps = {
 };
 
 export function ReasonSelect({ reason, onChoose }: ReasonSelectProps) {
-  const options = ReportReasons.ALL.names();
+  const names = ReportReasons.ALL.names();
+  const options = names.map((value) => ({
+    value,
+    label: EN.published.reportReasons[value],
+  }));
   return (
-    <label>
-      {EN.published.reportReason}
-      <select
+    <div className="field">
+      <span>{EN.published.reportReason}</span>
+      <SelectMenu
+        label={EN.published.reportReason}
         value={reason}
-        onChange={({ target }) => onChoose(ReportReasons.ALL.require(target.value))}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {EN.published.reportReasons[option]}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options}
+        onChange={(value) => onChoose(ReportReasons.ALL.require(value))}
+      />
+    </div>
   );
 }
+
+import { SelectMenu } from "../../../../core/ui/select/select-menu";

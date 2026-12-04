@@ -10,7 +10,11 @@ export function Hints({ variant, onReveal }: HintsProps) {
   return (
     <section className="hints" aria-label={EN.learn.hints}>
       <ShownHints hints={reveal.visible(hints)} />
-      <button type="button" onClick={exhausted ? onReveal : () => change(reveal.next())}>
+      <button
+        type="button"
+        className="hint-action"
+        onClick={exhausted ? onReveal : () => change(reveal.next())}
+      >
         {exhausted ? EN.learn.revealSolution : EN.learn.hint}
       </button>
     </section>

@@ -1,4 +1,3 @@
-import type { ChangeEvent } from "react";
 import {
   MotionPreference,
   type MotionPreferenceName,
@@ -6,9 +5,8 @@ import {
 } from "../../core/storage/settings";
 
 export class SelectedPreference {
-  constructor(private readonly event: ChangeEvent<HTMLSelectElement>) {}
+  constructor(private readonly value: string) {}
   name(): MotionPreferenceName {
-    const { value } = this.event.target;
-    return MotionPreferences.ALL.find(value) ?? MotionPreference.SYSTEM.name;
+    return MotionPreferences.ALL.find(this.value) ?? MotionPreference.SYSTEM.name;
   }
 }

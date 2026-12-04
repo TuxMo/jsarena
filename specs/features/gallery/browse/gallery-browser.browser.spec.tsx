@@ -51,11 +51,10 @@ describe("GalleryBrowser", () => {
     await open(recording);
     await userEvent.fill(page.getByRole("searchbox", { name: "Search monsters" }), "crypt");
     await userEvent.click(page.getByRole("radio", { name: "ghost" }));
-    await userEvent.selectOptions(
-      page.getByRole("combobox", { name: "Competitive status" }),
-      "unranked",
-    );
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Sort by" }), "rating");
+    await userEvent.click(page.getByLabelText(/^Competitive status:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Unranked" }));
+    await userEvent.click(page.getByLabelText(/^Sort by:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Highest rated" }));
     const path = recording.requests.at(-1)?.path ?? "";
     expect(path).toContain("search=crypt");
     expect(path).toContain("silhouette=ghost");
@@ -75,10 +74,10 @@ describe("GalleryBrowser", () => {
 
   it("keeps the compact silhouette select bound to the same discovery state", async () => {
     const recording = recordingClient(() => pageOf([entryOf()]));
-    const { container } = await open(recording);
-    const select = container.querySelector(".gallery-controls select") as HTMLSelectElement;
-    select.value = "imp";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await page.viewport(800, 600);
+    await open(recording);
+    await userEvent.click(page.getByLabelText(/^Silhouette:/).element());
+    await userEvent.click(page.getByRole("option", { name: "Imp" }));
     await expect.poll(() => recording.requests.at(-1)?.path).toContain("silhouette=imp");
   });
 

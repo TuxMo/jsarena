@@ -56,6 +56,12 @@ describe("Drawer", () => {
       .toBeInTheDocument();
   });
 
+  it("lets keyboard users focus the open scrollable panel", async () => {
+    const { container } = await render(<Drawer tabs={tabs} problem={false} results={undefined} />);
+    expect(container.querySelector(".drawer-pane:not([hidden])")).toHaveAttribute("tabindex", "0");
+    expect(container.querySelector(".drawer-pane[hidden]")).not.toHaveAttribute("tabindex");
+  });
+
   it("names the area it fills", async () => {
     await render(<Drawer tabs={tabs} problem={false} results={undefined} />);
     await expect.element(page.getByRole("region", { name: EN.drawer.label })).toBeVisible();

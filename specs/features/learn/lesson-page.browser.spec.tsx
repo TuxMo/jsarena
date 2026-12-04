@@ -1,4 +1,4 @@
-import { disposeLaunched, launch } from "@specs/app/online";
+import { disposeLaunched } from "@specs/app/online";
 import { javascriptVariant } from "@specs/helpers/game/lessons";
 import { specView } from "@specs/helpers/game/view";
 import { javascript } from "@specs/helpers/platform/sandbox";
@@ -25,6 +25,7 @@ afterEach(async () => {
   await unmountAll();
   disposeServices();
   disposeLaunched();
+  await page.viewport(1470, 900);
 });
 
 const RUN_TIMEOUT = { timeout: 15_000 };
@@ -65,8 +66,10 @@ async function revealSolution() {
 }
 
 describe("lesson layout", () => {
-  it("lists the lessons beside the workspace and marks this one", async () => {
+  it("starts with the lesson list collapsed and marks the lesson when opened", async () => {
     await openLesson("endless-patrol");
+    await expect.element(page.getByRole("navigation", { name: "Lessons" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Lessons", exact: true }));
     await expect
       .element(
         page
@@ -76,16 +79,17 @@ describe("lesson layout", () => {
       .toHaveAttribute("aria-current", "page");
   });
 
-  it("hides the lesson list on request", async () => {
+  it("shows the lesson list on request", async () => {
     await openLesson("endless-patrol");
     await userEvent.click(page.getByRole("button", { name: "Lessons", exact: true }));
-    await expect.element(page.getByRole("navigation", { name: "Lessons" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("navigation", { name: "Lessons" })).toBeVisible();
   });
 
   it("marks the lesson completed in the list as soon as it passes", async () => {
     await openLesson("wandering-skeleton");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
+    await userEvent.click(page.getByRole("button", { name: "Lessons", exact: true }));
     await expect
       .element(page.getByRole("link", { name: /The Wandering Skeleton.*Completed/ }), RUN_TIMEOUT)
       .toBeVisible();
@@ -93,7 +97,7 @@ describe("lesson layout", () => {
 
   it("shows the problems by themselves when the code fails", async () => {
     await openLesson("endless-patrol");
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expectText(page.getByRole("alert"), /The strategy ran out of time/, RUN_TIMEOUT.timeout);
     await expect
       .element(page.getByRole("button", { name: /^Problems/ }))
@@ -118,6 +122,12 @@ describe("lesson layout", () => {
   it("keeps redundant language copy out of the strategy header", async () => {
     await openLesson("wandering-skeleton");
     await expect.element(page.getByText("Written in JavaScript")).not.toBeInTheDocument();
+  });
+
+  it("keeps lesson actions in the editor header without a separate action card", async () => {
+    await openLesson("wandering-skeleton");
+    await expect.element(page.getByRole("button", { name: "Try in Battle" })).toBeVisible();
+    await expect.element(page.getByRole("group", { name: "Run controls" })).not.toBeInTheDocument();
   });
 
   it("explains an unknown lesson", async () => {
@@ -162,7 +172,7 @@ describe("lesson layout", () => {
 describe("observing and fixing the bug", () => {
   it("runs the starter code and shows why the displayed fixture failed", async () => {
     await openLesson("wandering-skeleton");
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByText("The crypt: Stepped on a trap."), RUN_TIMEOUT)
       .toBeVisible();
@@ -197,7 +207,7 @@ describe("observing and fixing the bug", () => {
   it("completes the lesson with fixed code and explains the bug", async () => {
     const services = await openLesson("wandering-skeleton");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }), RUN_TIMEOUT)
       .toBeVisible();
@@ -212,14 +222,14 @@ describe("observing and fixing the bug", () => {
   it("withdraws the completion and explains when the code changes after passing", async () => {
     await openLesson("wandering-skeleton");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }), RUN_TIMEOUT)
       .toBeVisible();
     await userEvent.click(page.getByRole("textbox", { name: "Strategy code" }));
     await userEvent.keyboard("{Control>}{End}{/Control}// edited");
     await expect
-      .element(page.getByText("Your code changed since this run. Run it again to check it."))
+      .element(page.getByText("Your code changed since playback. Press Play again to check it."))
       .toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }))
@@ -321,11 +331,11 @@ describe("drafts", () => {
 describe("timeouts and stopping", () => {
   it("recovers from an endless loop with a responsive warning and a repair hint", async () => {
     await openLesson("endless-patrol");
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expectText(page.getByRole("alert"), /The strategy ran out of time/, RUN_TIMEOUT.timeout);
     await openHints();
     await expect.element(page.getByRole("button", { name: "Show a hint" })).toBeEnabled();
-    await expect.element(page.getByRole("button", { name: "Run" })).toBeEnabled();
+    await expect.element(page.getByRole("button", { name: "Play" })).toBeEnabled();
   });
 
   it("stops a run on request and leaves the code unchanged", async () => {
@@ -354,7 +364,7 @@ describe("timeouts and stopping", () => {
     await expect
       .element(page.getByRole("textbox", { name: "Strategy code" }))
       .toHaveTextContent(source);
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect.element(page.getByRole("button", { name: "Stop" }), RUN_TIMEOUT).toBeEnabled();
     await userEvent.click(page.getByRole("button", { name: "Stop" }));
     await expectText(
@@ -389,7 +399,7 @@ describe("timeouts and stopping", () => {
       ).record(),
     );
     await openLesson("blind-hunter", services);
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expectText(page.getByRole("alert"), /Line 2: TypeError/, RUN_TIMEOUT.timeout);
   });
 });
@@ -409,7 +419,7 @@ describe("appearance", () => {
 describe("fixture results", () => {
   it("lets the player watch the replay of a different fixture", async () => {
     await openLesson("wandering-skeleton");
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await userEvent.click(
       page.getByRole("button", { name: "Show The edge of the map" }),
       RUN_TIMEOUT,
@@ -422,7 +432,7 @@ describe("fixture results", () => {
   it("offers the next lesson after completion", async () => {
     await openLesson("wandering-skeleton");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByRole("link", { name: "Next lesson: The Lexical Specter" }), RUN_TIMEOUT)
       .toBeVisible();
@@ -431,7 +441,7 @@ describe("fixture results", () => {
   it("does not offer a next lesson after the last one", async () => {
     await openLesson("prototype-wraith");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }), RUN_TIMEOUT)
       .toBeVisible();
@@ -442,7 +452,7 @@ describe("fixture results", () => {
 describe("leaving during a run", () => {
   it("stops the sandbox so the next run can start", async () => {
     const services = await openLesson("endless-patrol");
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await unmountAll();
     const view = specView();
     await expect(
@@ -458,7 +468,7 @@ describe("Try in Battle", () => {
   it("is offered again on the completion card", async () => {
     await openLesson("wandering-skeleton");
     await revealSolution();
-    await userEvent.click(page.getByRole("button", { name: "Run" }));
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }), RUN_TIMEOUT)
       .toBeVisible();
@@ -495,15 +505,13 @@ describe("Try in Battle", () => {
 });
 
 describe("lesson online actions", () => {
-  it("offers sign-in in place of publishing while signed out", async () => {
+  it("keeps publishing prompts out of the lesson workbench", async () => {
     await openLesson("wandering-skeleton");
-    await expect.element(page.getByText("Sign in to publish your monster.")).toBeVisible();
-  });
-  it("offers publishing to a signed-in player", async () => {
-    const { services } = await launch({ hinted: true });
-    await openLesson("wandering-skeleton", services);
+    await expect
+      .element(page.getByText("Sign in to publish your monster."))
+      .not.toBeInTheDocument();
     await expect
       .element(page.getByRole("button", { name: "Publish monster", exact: true }))
-      .toBeVisible();
+      .not.toBeInTheDocument();
   });
 });

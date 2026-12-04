@@ -18,14 +18,14 @@ function textsInOrder(): readonly string[] {
 }
 
 describe("WorkspaceLayout", () => {
-  it("reads from the goal to the arena, the code, the controls and the details", async () => {
+  it("reads from the goal to the arena, the code, the details and the controls", async () => {
     await render(<WorkspaceLayout {...slots} />);
     expect(textsInOrder()).toEqual([
       "The goal",
       "The arena",
       "The code",
-      "The controls",
       "The details",
+      "The controls",
     ]);
   });
 
@@ -36,8 +36,8 @@ describe("WorkspaceLayout", () => {
       "The side",
       "The arena",
       "The code",
-      "The controls",
       "The details",
+      "The controls",
     ]);
   });
 
@@ -47,17 +47,23 @@ describe("WorkspaceLayout", () => {
       "The goal",
       "The arena",
       "The code",
+      "The details",
       "The navigation",
       "The controls",
-      "The details",
     ]);
   });
 
-  it("groups details and actions into one lower console", async () => {
+  it("keeps actions in the lower console without duplicating details", async () => {
     await render(<WorkspaceLayout {...slots} />);
     const console = document.querySelector(".workbench-console");
     expect(console?.textContent).toContain("The controls");
-    expect(console?.textContent).toContain("The details");
+    expect(console?.textContent).not.toContain("The details");
+  });
+
+  it("places details after the editor in the work surface", async () => {
+    await render(<WorkspaceLayout {...slots} />);
+    const surface = document.querySelector(".stage-editor");
+    expect(surface?.textContent).toContain("The arenaThe codeThe details");
   });
 
   it("marks the layout as having a side column only when there is one", async () => {

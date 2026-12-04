@@ -13,7 +13,7 @@ test("playing without an account makes no request that needs a session", async (
   await page.goto("/learn/algo/blind-hunter");
   await typeAtEnd(page, "// anonymous edit");
   await page.goto("/battle");
-  await page.getByRole("button", { name: "Run" }).first().click();
+  await page.getByRole("button", { name: "Run match" }).click();
   await page.goto("/gallery");
   await page.goto("/leaderboard");
   await expect(page.getByRole("heading", { level: 1, name: "Arena Leaderboard" })).toBeVisible();
@@ -24,8 +24,8 @@ test("signed-out screens offer sign-in in place of cloud, publish, and ranked ac
   page,
 }) => {
   await page.goto("/battle");
-  await expect(page.getByText("Sign in to publish your monster.")).toBeVisible();
   await page.getByRole("button", { name: "Ranked", exact: true }).click();
+  await expect(page.getByText("Sign in to publish your monster.")).toBeVisible();
   await expect(page.getByText("Sign in to play ranked battles.")).toBeVisible();
 });
 test("the landing page offers sign-in, navigation, and both modes", async ({ page }) => {

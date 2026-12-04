@@ -8,7 +8,7 @@ export type WorkspacePanelsProps = {
   readonly stageToolbar?: ReactNode;
   readonly editor: ReactNode;
   readonly navigation?: ReactNode;
-  readonly controls: ReactNode;
+  readonly controls?: ReactNode;
   readonly guidance?: ReactNode;
   readonly drawer: ReactNode;
 };
@@ -28,10 +28,6 @@ export function WorkspacePanels(props: WorkspacePanelsProps) {
         <WorkspacePanel choice={WorkspacePanelChoice.CODE} selected={selected}>
           {editor}
         </WorkspacePanel>
-      </div>
-      {navigation}
-      <div className="workbench-console">
-        {controls}
         <WorkspacePanel choice={WorkspacePanelChoice.DETAILS} selected={selected}>
           {guidance && (
             <details className="workspace-guidance">
@@ -42,6 +38,8 @@ export function WorkspacePanels(props: WorkspacePanelsProps) {
           {drawer}
         </WorkspacePanel>
       </div>
+      {navigation}
+      {controls && <div className="workbench-console">{controls}</div>}
     </>
   );
 }

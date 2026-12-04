@@ -57,21 +57,23 @@ function props(shown: Shown = {}): LessonDrawerProps {
 describe("LessonDrawer", () => {
   it("asks for a run before there is anything to show", async () => {
     await renderInApp(<LessonDrawer {...props()} />);
-    await expect
-      .element(page.getByText("Run your strategy to see the results here."))
-      .toBeVisible();
+    await expect.element(page.getByText("Press Play to see the results here.")).toBeVisible();
   });
 
   it("congratulates a passing run", async () => {
     const finished = specChallengeRun([PASSED_CRYPT]);
     await renderInApp(<LessonDrawer {...props({ finished })} />);
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Show The crypt" })).toBeVisible();
+    await expect
+      .element(page.getByText("Press Play or Next turn to watch the turns."))
+      .toBeVisible();
   });
 
   it("withdraws the congratulations once the code has changed", async () => {
     const finished = specChallengeRun([PASSED_CRYPT]);
     await renderInApp(<LessonDrawer {...props({ finished, stale: true })} />);
-    await expect.element(page.getByText(/Your code changed since this run/)).toBeVisible();
+    await expect.element(page.getByText(/Your code changed since playback/)).toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Lesson complete" }))
       .not.toBeInTheDocument();

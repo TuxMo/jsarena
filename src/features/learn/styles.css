@@ -166,7 +166,7 @@
     linear-gradient(180deg, transparent 0 8rem, rgb(15 8 24 / 72%) 22rem, #0d0915 100%),
     url("../../assets/atmosphere/colosseum.jpg") center top / 100% auto no-repeat;
   align-content: start;
-  margin-inline: -4.75rem;
+  margin-inline: 0;
 }
 
 .track-selector-header {
@@ -230,7 +230,7 @@
   isolation: isolate;
   overflow: hidden;
   box-sizing: border-box;
-  height: 12.75rem;
+  height: 13.5rem;
   min-height: 0;
   grid-template-columns: 7rem minmax(0, 1fr);
   gap: 0.35rem 0.75rem;
@@ -406,7 +406,7 @@
 .lesson-list {
   min-height: calc(100vh - 4.25rem);
   grid-template-columns: 22.5rem minmax(0, 1fr);
-  margin-inline: -4.75rem;
+  margin-inline: 0;
   padding: 3rem 6rem 4rem 2rem;
   border-radius: 0;
   background:
@@ -514,7 +514,7 @@
 
 @media (max-width: 64rem) and (min-width: 48.01rem) {
   .track-selector {
-    margin-inline: -2.6rem;
+    margin-inline: 0;
     padding-top: 4.5rem;
   }
 
@@ -536,7 +536,7 @@
   .track-selector {
     gap: 0.75rem;
     min-width: 0;
-    margin-inline: -1rem;
+    margin-inline: 0;
     padding: 3.5rem 0.75rem 2rem;
     background-size: auto 13rem;
   }
@@ -1172,7 +1172,7 @@
 
 @media (max-width: 64rem) and (min-width: 48.01rem) {
   .lesson-list {
-    margin-inline: -2.6rem;
+    margin-inline: 0;
     grid-template-columns: 15.5rem minmax(0, 1fr);
     padding-top: 5.5rem;
   }
@@ -1181,7 +1181,7 @@
 @media (max-width: 48rem) {
   .lesson-list {
     gap: 0.75rem;
-    margin-inline: -1rem;
+    margin-inline: 0;
     padding: 4.5rem 0.65rem 2rem;
     background-size: auto 15rem;
   }
@@ -1236,7 +1236,7 @@
 .lesson-list {
   grid-template-columns: 22.5rem minmax(0, 1fr);
   column-gap: 1.25rem;
-  margin-inline: -2.625rem;
+  margin-inline: 0;
   padding: 3rem 2rem 4rem;
 }
 
@@ -1280,7 +1280,7 @@
 @media (max-width: 64rem) and (min-width: 48.01rem) {
   .lesson-list {
     grid-template-columns: 15.5rem minmax(0, 1fr);
-    margin-inline: -2.6rem;
+    margin-inline: 0;
     padding: 4.5rem 1.25rem 3rem;
   }
 
@@ -1293,7 +1293,7 @@
 @media (max-width: 48rem) {
   .lesson-list {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: -1rem;
+    margin-inline: 0;
     padding: 0 0.65rem 2rem;
   }
 
@@ -1405,5 +1405,51 @@
   .course-header .track-header-content > .monster-portrait {
     margin: -1rem;
     transform: scale(0.75);
+  }
+}
+
+@media (min-width: 64.01rem) and (min-height: 45rem) {
+  .track-selector,
+  .lesson-list {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lesson-list {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 1rem;
+  }
+
+  .lesson-list > ol {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .course-header {
+    height: 100%;
+    min-height: 0;
+    padding: 1rem 1.5rem;
+  }
+
+  .track-header-content > .monster-portrait {
+    margin-block: -0.5rem;
+    transform: scale(0.8);
+  }
+
+  .course-header .lede {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .course-header .back-to-tracks {
+    margin-top: 0.5rem;
+  }
+
+  .track-footer {
+    height: 4.5rem;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
   }
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RankedSection } from "../../app/online-actions/ranked-section";
 import { PlayerApiPanel } from "../../app/workbench/player-api/player-api-panel";
 import { Drawer, type DrawerTab } from "../../app/workspace/drawer";
@@ -15,6 +16,7 @@ export type BattleDrawerProps = {
   readonly replay: Replay<DuelVerdict> | undefined;
   readonly opponent: Opponent;
   readonly diagnostic: Diagnostic | undefined;
+  readonly publish?: ReactNode;
 };
 
 export class BattleTabs {
@@ -41,7 +43,13 @@ export class BattleTabs {
   }
 
   private ranked(): DrawerTab {
-    return { id: DrawerPane.RANKED.name, label: EN.drawer.ranked, content: <RankedSection /> };
+    const content = (
+      <>
+        {this.props.publish}
+        <RankedSection />
+      </>
+    );
+    return { id: DrawerPane.RANKED.name, label: EN.drawer.ranked, content };
   }
 }
 

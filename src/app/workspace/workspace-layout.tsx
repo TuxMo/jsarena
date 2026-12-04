@@ -8,7 +8,7 @@ export type WorkspaceLayoutProps = {
   readonly stageToolbar?: ReactNode;
   readonly editor: ReactNode;
   readonly navigation?: ReactNode;
-  readonly controls: ReactNode;
+  readonly controls?: ReactNode;
   readonly guidance?: ReactNode;
   readonly drawer: ReactNode;
 };

@@ -47,28 +47,38 @@ describe("ReplayControls", () => {
     expect(dispatch).toHaveBeenCalledWith({ type });
   });
 
+  it.each([
+    ["Restart", "↺"],
+    ["Previous turn", "⏮"],
+    ["Play", "▶"],
+    ["Next turn", "⏭"],
+  ])("shows %s as a stable icon with a tooltip", async (name, icon) => {
+    await render(<ReplayControls playback={at(1)} dispatch={vi.fn()} />);
+    const button = page.getByRole("button", { name });
+    await expect.element(button).toHaveTextContent(icon);
+    await expect.element(button).toHaveAttribute("title", name);
+  });
+
   it("offers Pause while playing", async () => {
     const dispatch = vi.fn();
     await render(<ReplayControls playback={at(1, true)} dispatch={dispatch} />);
     await userEvent.click(page.getByRole("button", { name: "Pause" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "pause" });
+    await expect.element(page.getByRole("button", { name: "Pause" })).toHaveTextContent("⏸");
   });
 
   it("marks stepping before the first turn or past the last as unavailable", async () => {
     const { rerender } = await render(<ReplayControls playback={at(0)} dispatch={vi.fn()} />);
-    await expect
-      .element(page.getByRole("button", { name: "Previous turn" }))
-      .toHaveAttribute("aria-disabled", "true");
+    await expect.element(page.getByRole("button", { name: "Previous turn" })).toBeDisabled();
     await rerender(<ReplayControls playback={at(2)} dispatch={vi.fn()} />);
-    await expect
-      .element(page.getByRole("button", { name: "Next turn" }))
-      .toHaveAttribute("aria-disabled", "true");
+    await expect.element(page.getByRole("button", { name: "Next turn" })).toBeDisabled();
   });
 
   it("changes the playback speed", async () => {
     const dispatch = vi.fn();
     await render(<ReplayControls playback={at(1)} dispatch={dispatch} />);
-    await userEvent.selectOptions(page.getByRole("combobox", { name: "Speed" }), "4");
+    await userEvent.click(page.getByLabelText(/^Speed:/).element());
+    await userEvent.click(page.getByRole("option", { name: "4×" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "speed", speed: 4 });
   });
 
@@ -76,15 +86,29 @@ describe("ReplayControls", () => {
     await render(<ReplayControls playback={at(1)} dispatch={vi.fn()} />);
     await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
   });
-  it("keeps an end button focusable but inert when there is nowhere to step", async () => {
-    const dispatch = vi.fn();
-    await render(<ReplayControls playback={at(2)} dispatch={dispatch} />);
-    const next = page.getByRole("button", { name: "Next turn" });
-    (next.element() as HTMLButtonElement).focus();
-    await userEvent.keyboard("{Enter}");
-    expect([dispatch.mock.calls.length, document.activeElement === next.element()]).toEqual([
-      0,
-      true,
-    ]);
+  it("starts a fresh execution when playback is stale", async () => {
+    const onPlay = vi.fn();
+    await render(
+      <ReplayControls
+        playback={at(1)}
+        dispatch={vi.fn()}
+        launch={{ required: true, running: false, available: true, onPlay, onStop: vi.fn() }}
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Play" }));
+    expect(onPlay).toHaveBeenCalledOnce();
+  });
+
+  it("stops an execution from the stable playback position", async () => {
+    const onStop = vi.fn();
+    await render(
+      <ReplayControls
+        playback={at(1)}
+        dispatch={vi.fn()}
+        launch={{ required: true, running: true, available: true, onPlay: vi.fn(), onStop }}
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Stop" }));
+    expect(onStop).toHaveBeenCalledOnce();
   });
 });

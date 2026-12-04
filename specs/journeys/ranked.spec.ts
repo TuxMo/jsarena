@@ -21,9 +21,9 @@ test("a ranked challenge ends with a submitted result that is not re-checked", a
     await tab.click();
     await expect(tab).toHaveAttribute("aria-pressed", "true", { timeout: 1_000 });
   }).toPass();
-  const opponents = challenger.page.getByRole("combobox", { name: "Opponent" });
-  const option = opponents.locator("option", { hasText: rivalName });
-  await opponents.selectOption((await option.getAttribute("value")) ?? "");
+  const opponents = challenger.page.locator("summary[aria-label^='Opponent:']");
+  await opponents.click();
+  await challenger.page.getByRole("option", { name: rivalName }).click();
   await challenger.page.getByRole("button", { name: "Start challenge" }).click();
   await expect(
     challenger.page.getByText("Submitted. Accepted but not re-checked by the server."),

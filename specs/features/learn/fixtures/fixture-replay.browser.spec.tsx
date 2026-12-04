@@ -6,7 +6,7 @@ import { unmountAll } from "@specs/helpers/ui/render";
 import { Hero } from "@src/core/challenges/objectives";
 import { ReplayBuilder } from "@src/core/replay/record";
 import { FixtureReplay } from "@src/features/learn/fixtures/fixture-replay";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 afterEach(async () => {
@@ -16,12 +16,7 @@ afterEach(async () => {
 
 describe("FixtureReplay", () => {
   it("replays the fixture and ends with its verdict", async () => {
-    await renderInApp(
-      <FixtureReplay
-        result={specFixtureResult(FAILED_EDGE)}
-        action={<button type="button">Run</button>}
-      />,
-    );
+    await renderInApp(<FixtureReplay result={specFixtureResult(FAILED_EDGE)} launch={launch()} />);
     await expect.element(page.getByRole("group", { name: "Replay controls" })).toBeVisible();
     await expect.element(page.getByText("The edge of the map: Stepped on a trap.")).toBeVisible();
   });
@@ -59,18 +54,15 @@ describe("FixtureReplay", () => {
       ],
       match: { initial, turns: [], final: initial, verdict: base.verdict },
     }).build();
-    await renderInApp(
-      <FixtureReplay result={{ ...base, replay }} action={<button type="button">Run</button>} />,
-    );
+    await renderInApp(<FixtureReplay result={{ ...base, replay }} launch={launch()} />);
     await expect.element(page.getByText(/^Bat at column 2, row 0/)).toBeInTheDocument();
   });
   it("calls the hero You on the board", async () => {
-    await renderInApp(
-      <FixtureReplay
-        result={specFixtureResult(PASSED_CRYPT)}
-        action={<button type="button">Run</button>}
-      />,
-    );
+    await renderInApp(<FixtureReplay result={specFixtureResult(PASSED_CRYPT)} launch={launch()} />);
     await expect.element(page.getByText(/^You at column 0, row 0/)).toBeInTheDocument();
   });
 });
+
+function launch() {
+  return { required: false, running: false, available: true, onPlay: vi.fn(), onStop: vi.fn() };
+}

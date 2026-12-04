@@ -1,5 +1,7 @@
 import { render, unmountAll } from "@specs/helpers/ui/render";
 import { Confirm } from "@src/app/workbench/confirm/confirm";
+import "@src/app/theme/tokens.css";
+import "@src/app/workspace/styles.css";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -42,6 +44,15 @@ describe("Confirm", () => {
   it("uses a dialog container that may carry the dialog role", async () => {
     await render(<Confirm question="Replace it?" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     expect(page.getByRole("alertdialog").element().tagName).toBe("DIV");
+  });
+
+  it("uses an opaque surface that separates its question from page content", async () => {
+    await render(<Confirm question="Replace it?" onConfirm={vi.fn()} onCancel={vi.fn()} />);
+    const dialog = page.getByRole("alertdialog").element();
+    const actions = dialog.querySelector(".button-row");
+    expect(getComputedStyle(dialog).backgroundColor).toBe("rgb(18, 12, 27)");
+    expect(getComputedStyle(page.getByText("Replace it?").element()).textAlign).toBe("center");
+    expect(getComputedStyle(actions as Element).justifyContent).toBe("center");
   });
 
   it("returns focus to where it was once answered", async () => {

@@ -51,4 +51,7 @@ describe("FixtureLabels", () => {
     const labels = new FixtureLabels(withBat).map();
     expect([labels.get("bat"), labels.get("ghost")]).toEqual(["Bat", "ghost"]);
   });
+  it("uses an unknown actor's id as its event-log name", () => {
+    expect(new FixtureLabels(base).nameOf("unknown")).toBe("unknown");
+  });
 });

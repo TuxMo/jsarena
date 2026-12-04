@@ -80,8 +80,8 @@ function focusFinding(): string {
 
 async function runLesson(page: Page, track: string, lesson: string) {
   await page.goto(`/learn/${track}/${lesson}`);
-  await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByText(/^Passed \d+ of \d+ checks\.$/)).toBeVisible(RUN);
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.locator(".fixture-results").waitFor({ state: "attached", ...RUN });
 }
 
 async function keepSavesLocal(player: Player) {
@@ -120,7 +120,6 @@ test.describe("automated accessibility scan", () => {
 
   test("a lesson after a run, with the arena, results, and turn log", async ({ page }) => {
     await runLesson(page, "js", "wandering-skeleton");
-    await page.getByRole("button", { name: "Next turn" }).click();
     await scan(page, "lesson after run");
   });
 
@@ -165,7 +164,6 @@ test.describe("automated accessibility scan", () => {
     await page.goto("/battle");
     await page.getByRole("button", { name: "Run match" }).click();
     await expect(page.getByRole("heading", { name: "Result" })).toBeVisible(RUN);
-    await page.getByRole("button", { name: "Next turn" }).click();
     await scan(page, "battle after match");
   });
 
@@ -184,12 +182,11 @@ test.describe("automated accessibility scan", () => {
   test.describe("account and online pages", () => {
     test("the sign-in prompts for publishing and for ranked play", async ({ page }) => {
       await page.goto("/battle");
-      await expect(page.getByText("Sign in to publish your monster.")).toBeVisible();
-      await scan(page, "publish sign-in prompt");
-      await expect(page.getByRole("button", { name: SIGN_IN_BUTTON }).first()).toBeVisible();
       await page.getByRole("button", { name: "Ranked", exact: true }).click();
+      await expect(page.getByText("Sign in to publish your monster.")).toBeVisible();
+      await expect(page.getByRole("button", { name: SIGN_IN_BUTTON }).first()).toBeVisible();
       await expect(page.getByText("Sign in to play ranked battles.")).toBeVisible();
-      await scan(page, "ranked sign-in prompt");
+      await scan(page, "ranked online actions");
     });
 
     test("the account controls and delete question", async ({ browser }) => {
@@ -207,6 +204,7 @@ test.describe("automated accessibility scan", () => {
     test("the handle dialog with a validation error", async ({ browser }) => {
       const player = await openPlayer(browser);
       await signInAt(player, "/battle");
+      await player.page.getByRole("button", { name: "Ranked", exact: true }).click();
       await player.page.getByRole("button", { name: "Publish monster" }).click();
       const dialog = player.page.getByRole("dialog", { name: "Choose your handle" });
       await scan(player.page, "handle dialog");
@@ -306,6 +304,7 @@ test.describe("automated accessibility scan", () => {
       const name = uniqueName("Own");
       await signInAt(player, "/battle");
       await typeAtEnd(player.page, `// ${name}`);
+      await player.page.getByRole("button", { name: "Ranked", exact: true }).click();
       await player.page.getByRole("button", { name: "Publish monster" }).click();
       await player.page.getByRole("dialog", { name: "Choose your handle" }).waitFor();
       await claimHandle(player);
@@ -339,9 +338,9 @@ test.describe("automated accessibility scan", () => {
         await expect(tab).toHaveAttribute("aria-pressed", "true", { timeout: 1_000 });
       }).toPass();
       await scan(player.page, "ranked tab");
-      const opponents = player.page.getByRole("combobox", { name: "Opponent" });
-      const option = opponents.locator("option", { hasText: rivalName });
-      await opponents.selectOption((await option.getAttribute("value")) ?? "");
+      const opponents = player.page.locator("summary[aria-label^='Opponent:']");
+      await opponents.click();
+      await player.page.getByRole("option", { name: rivalName }).click();
       await player.page.getByRole("button", { name: "Start challenge" }).click();
       await expect(player.page.getByText(/Submitted\./)).toBeVisible({ timeout: 60_000 });
       await scan(player.page, "ranked result");
@@ -383,6 +382,7 @@ test.describe("automated accessibility scan", () => {
     }) => {
       const player = await openPlayer(browser);
       await player.page.goto("/battle");
+      await player.page.getByRole("button", { name: "Ranked", exact: true }).click();
       await expect(player.page.getByText("Sign in to publish your monster.")).toBeVisible();
       expect(await weakFocusStops(player.page), "signed out").toEqual([]);
       await signInAt(player, "/battle");

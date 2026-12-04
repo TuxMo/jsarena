@@ -8,6 +8,7 @@ import {
 } from "../../../core/gallery/discovery";
 import EN from "../../../core/ui/locale/en.json";
 import { MonsterPortrait } from "../../../core/ui/monster-portrait";
+import { SelectMenu } from "../../../core/ui/select/select-menu";
 import { GallerySeeds } from "../gallery-seeds";
 import type { DiscoverySelection } from "./discovery-selection";
 
@@ -17,6 +18,24 @@ export type GalleryControlsProps = {
 };
 export function GalleryControls({ selection, change }: GalleryControlsProps) {
   const value = selection.discovery();
+  const silhouettes = new MenuOptions([
+    { value: "all", label: "All silhouettes" },
+    { value: "skeleton", label: "Skeleton" },
+    { value: "ghost", label: "Ghost" },
+    { value: "blob", label: "Blob" },
+    { value: "imp", label: "Imp" },
+  ]).values();
+  const rankings = new MenuOptions([
+    { value: "all", label: "All statuses" },
+    { value: "ranked", label: "Ranked" },
+    { value: "unranked", label: "Unranked" },
+  ]).values();
+  const sorts = new MenuOptions([
+    { value: "newest", label: "Newest" },
+    { value: "rating", label: "Highest rated" },
+    { value: "wins", label: "Most wins" },
+    { value: "played", label: "Most played" },
+  ]).values();
   return (
     <fieldset className="gallery-controls">
       <legend>{EN.published.controls}</legend>
@@ -34,62 +53,54 @@ export function GalleryControls({ selection, change }: GalleryControlsProps) {
           }}
         />
       </label>
-      <label>
-        {EN.published.silhouette}
-        <select
-          value={value.silhouette}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            change((current) => {
-              const silhouette = target.value as typeof value.silhouette;
-              return current.showing(silhouette);
-            });
-          }}
-        >
-          <option value="all">All silhouettes</option>
-          <option value="skeleton">Skeleton</option>
-          <option value="ghost">Ghost</option>
-          <option value="blob">Blob</option>
-          <option value="imp">Imp</option>
-        </select>
-      </label>
-      <label>
-        {EN.published.ranking}
-        <select
-          value={value.ranking}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            change((current) => {
-              const ranking = target.value as typeof value.ranking;
-              return current.ranking(ranking);
-            });
-          }}
-        >
-          <option value="all">All statuses</option>
-          <option value="ranked">Ranked</option>
-          <option value="unranked">Unranked</option>
-        </select>
-      </label>
-      <label>
-        {EN.published.sort}
-        <select
-          value={value.sort}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            change((current) => {
-              const sort = target.value as typeof value.sort;
-              return current.sorting(sort);
-            });
-          }}
-        >
-          <option value="newest">Newest</option>
-          <option value="rating">Highest rated</option>
-          <option value="wins">Most wins</option>
-          <option value="played">Most played</option>
-        </select>
-      </label>
+      <DiscoveryMenu
+        label={EN.published.silhouette}
+        value={value.silhouette}
+        options={silhouettes}
+        onChange={(silhouette) =>
+          change((current) => current.showing(silhouette as typeof value.silhouette))
+        }
+      />
+      <DiscoveryMenu
+        label={EN.published.ranking}
+        value={value.ranking}
+        options={rankings}
+        onChange={(ranking) =>
+          change((current) => current.ranking(ranking as typeof value.ranking))
+        }
+      />
+      <DiscoveryMenu
+        label={EN.published.sort}
+        value={value.sort}
+        options={sorts}
+        onChange={(sort) => change((current) => current.sorting(sort as typeof value.sort))}
+      />
       <GallerySilhouetteChoices selection={selection} change={change} />
     </fieldset>
+  );
+}
+
+export class MenuOptions {
+  constructor(
+    private readonly options: readonly { readonly value: string; readonly label: string }[],
+  ) {}
+  values() {
+    return this.options;
+  }
+}
+
+type DiscoveryMenuProps = {
+  readonly label: string;
+  readonly value: string;
+  readonly options: readonly { readonly value: string; readonly label: string }[];
+  readonly onChange: (value: string) => void;
+};
+export function DiscoveryMenu(props: DiscoveryMenuProps) {
+  return (
+    <div className="field">
+      <span>{props.label}</span>
+      <SelectMenu {...props} />
+    </div>
   );
 }
 

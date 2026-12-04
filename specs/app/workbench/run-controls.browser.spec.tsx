@@ -18,7 +18,7 @@ describe("RunControls", () => {
 
   it("names the group of controls", async () => {
     await render(<RunControls controller={specController()} status="" actions={actions} />);
-    await expect.element(page.getByRole("group", { name: "Run controls" })).toBeVisible();
+    await expect.element(page.getByRole("group", { name: "Playback controls" })).toBeVisible();
   });
 
   it("offers to restore earlier code only when there is some", async () => {

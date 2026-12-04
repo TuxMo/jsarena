@@ -1,6 +1,6 @@
 export class LessonListVisibility {
-  static initially(narrow: boolean): LessonListVisibility {
-    return new LessonListVisibility(!narrow);
+  static initially(): LessonListVisibility {
+    return new LessonListVisibility(false);
   }
   private constructor(private readonly open: boolean) {}
   isOpen(): boolean {
