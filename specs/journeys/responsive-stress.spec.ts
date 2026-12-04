@@ -195,7 +195,7 @@ test("desktop lesson keeps its arena and playback controls visible", async ({ pa
   expect(controls?.width).toBeCloseTo(arena?.width ?? 0, 0);
   expect(drawer?.x).toBeGreaterThanOrEqual((editor?.x ?? 0) + (editor?.width ?? 0));
   expect(drawer?.width).toBeLessThanOrEqual(224);
-  await expect(page.getByRole("link", { name: /^Next:/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Next lesson:/ })).toBeVisible();
   await page.getByRole("button", { name: "Hints", exact: true }).click();
   const hint = await page.getByRole("button", { name: "Show a hint" }).boundingBox();
   expect(hint?.height).toBeLessThanOrEqual(48);

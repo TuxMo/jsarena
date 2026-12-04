@@ -40,8 +40,14 @@ async function visit(path: string, services: Services) {
 const draftOf = (source: string) =>
   LocalDraft.fresh({ language: "javascript", source }, APPEARANCE, 100).record();
 
-async function advanceSyncDelay(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(SECOND);
+async function waitForSyncUpload(ready: () => void): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      await vi.advanceTimersByTimeAsync(SECOND);
+      ready();
+    },
+    { timeout: 5 * SECOND },
+  );
   vi.useRealTimers();
 }
 
@@ -190,21 +196,17 @@ describe("importing what is saved in this browser", () => {
     const { services, cloud } = await launch({ hinted: true });
     await visit("/", services);
     await expect.element(page.getByText("Synced")).toBeVisible();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     await services.drafts.saveBattleDraft("two", draftOf("edited"));
-    await advanceSyncDelay();
-    await vi.waitFor(() => expect(cloud.drafts.has("battle:two")).toBe(true), {
-      timeout: 5 * SECOND,
-    });
+    await waitForSyncUpload(() => expect(cloud.drafts.has("battle:two")).toBe(true));
   });
   it("sends a lesson completed after sign-in", async () => {
     const { services, cloud } = await launch({ hinted: true });
     await visit("/", services);
     await expect.element(page.getByText("Synced")).toBeVisible();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     await services.progress.markCompleted({ id: "wandering-skeleton", version: 1 }, "javascript");
-    await advanceSyncDelay();
-    await vi.waitFor(() => expect(cloud.progress.size).toBe(1), { timeout: 5 * SECOND });
+    await waitForSyncUpload(() => expect(cloud.progress.size).toBe(1));
   });
 });
 

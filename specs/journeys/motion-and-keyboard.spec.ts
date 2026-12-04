@@ -151,10 +151,12 @@ async function leftOf(locator: Locator): Promise<number> {
   return (box as { readonly x: number }).x;
 }
 
-test("a wide screen keeps the lesson rail beside the arena, code, and their controls", async ({
+test("a wide screen keeps the opened lesson rail beside the arena, code, and details", async ({
   page,
 }) => {
   await page.goto("/learn/js/wandering-skeleton");
+  await expect(page.getByRole("navigation", { name: "Lessons" })).toBeHidden();
+  await page.getByRole("button", { name: "Lessons" }).click();
   const arena = page.getByRole("region", { name: "Lesson arena" });
   const code = page.getByRole("region", { name: "Your strategy" });
   const goal = await topOf(page, page.getByRole("region", { name: "Goal" }));
@@ -165,14 +167,14 @@ test("a wide screen keeps the lesson rail beside the arena, code, and their cont
   );
   const goalBox = await page.getByRole("region", { name: "Goal" }).boundingBox();
   const sideBox = await page.getByRole("navigation", { name: "Lessons" }).boundingBox();
-  const consoleBox = await page.locator(".workbench-console").boundingBox();
   const arenaBox = await arena.boundingBox();
   const codeBox = await code.boundingBox();
+  const detailsBox = await page.locator("#workbench-details").boundingBox();
   expect(goalBox?.x).toBe(sideBox?.x);
-  expect(consoleBox?.x).toBe(arenaBox?.x);
-  expect(consoleBox?.x).toBeGreaterThan(sideBox?.x ?? 0);
-  expect((consoleBox?.x ?? 0) + (consoleBox?.width ?? 0)).toBe(
-    (codeBox?.x ?? 0) + (codeBox?.width ?? 0),
+  expect(arenaBox?.x).toBeGreaterThan(sideBox?.x ?? 0);
+  expect(detailsBox?.x).toBeGreaterThan(codeBox?.x ?? 0);
+  expect((detailsBox?.x ?? 0) + (detailsBox?.width ?? 0)).toBe(
+    (goalBox?.x ?? 0) + (goalBox?.width ?? 0),
   );
   expect(await leftOf(page.getByRole("button", { name: "Try in Battle" }))).toBeGreaterThan(
     await leftOf(page.getByRole("button", { name: "Play", exact: true })),

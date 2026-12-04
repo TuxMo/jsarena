@@ -18,9 +18,9 @@ function Probe() {
 }
 
 describe("useLessonList", () => {
-  it("starts open on a wide screen", async () => {
+  it("starts closed on a wide screen", async () => {
     await render(<Probe />);
-    await expect.element(page.getByRole("button", { name: "open" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "closed" })).toBeVisible();
   });
 
   it("starts closed on a narrow screen", async () => {
@@ -32,8 +32,8 @@ describe("useLessonList", () => {
   it("opens and closes on request", async () => {
     await render(<Probe />);
     await userEvent.click(page.getByRole("button"));
-    await expect.element(page.getByRole("button", { name: "closed" })).toBeVisible();
-    await userEvent.click(page.getByRole("button"));
     await expect.element(page.getByRole("button", { name: "open" })).toBeVisible();
+    await userEvent.click(page.getByRole("button"));
+    await expect.element(page.getByRole("button", { name: "closed" })).toBeVisible();
   });
 });

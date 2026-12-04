@@ -65,7 +65,7 @@ export function LessonNextLink({ lesson }: LessonStepperProps) {
     <StepLink
       target={steps.after()}
       trackId={track.id}
-      label={EN.learn.nextStep}
+      label={EN.learn.nextLesson}
       arrow={`${EN.learn.nextLessonButton} ${EN.learn.nextArrow}`}
     />
   );

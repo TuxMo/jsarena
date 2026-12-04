@@ -1319,7 +1319,7 @@
 
   .lesson .stage-editor {
     grid-row: 1;
-    grid-template-columns: minmax(20rem, 36rem) minmax(24rem, 1fr) 13rem;
+    grid-template-columns: minmax(18rem, 36rem) minmax(22rem, 1fr) 13rem;
   }
 
   .lesson #workbench-arena,
@@ -1517,8 +1517,9 @@
     min-height: 2.5rem;
   }
 
-  .pit .replay-controls button[aria-label="Run match"] {
-    width: auto;
+  .pit .replay-controls button[aria-label="Run match"],
+  .pit .replay-controls button[aria-label="Stop"] {
+    width: 100%;
     min-width: 0;
     padding-inline: 0.5rem;
     font-size: 0.78rem;

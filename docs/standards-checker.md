@@ -102,7 +102,7 @@ Not measured; covered by independent review: abbreviations and stutter in names,
 
 - `components`: a path pattern and a name pattern. Exported React function components, in `.tsx` files, with capitalised names, that render JSX.
 - `hooks`: exported hooks named `use*`, in `.ts` or `.tsx` files, that call a hook.
-- `entryPoints`: a path pattern for the files that must run code when Node or the browser loads them (`scripts/*/check.ts`, `scripts/*/report.ts`, `src/main.tsx`, the sandbox worker, and `src/server/entry/worker.ts`). They may execute module statements and default-export one instance.
+- `entryPoints`: a path pattern for the files that must run code when Node or the browser loads them (`scripts/*/check.ts`, `scripts/*/report.ts`, `scripts/*/record.ts`, `src/main.tsx`, the sandbox worker, and `src/server/entry/worker.ts`). They may execute module statements and default-export one instance.
 - `tables`: a path pattern for the files that may hold Drizzle table declarations (`src/server/db/schema/*.ts`). A declaration is exempt only when it proves the claim: its initialiser calls `sqliteTable`.
 
 Only an exported function matching a `components` or `hooks` entry is exempt from `free-function`. Shape combinators and response shapes are not exempt. Adding an entry needs owner review.

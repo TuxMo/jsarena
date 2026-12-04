@@ -26,7 +26,7 @@ describe("LessonGoal", () => {
   it("links directly to the next lesson", async () => {
     await renderInApp(<LessonGoal lesson={lesson} listOpen={false} onToggleList={vi.fn()} />);
     await expect
-      .element(page.getByText("Next lesson →"))
+      .element(page.getByRole("link", { name: "Next lesson: The Lexical Specter" }))
       .toHaveAttribute("href", "/learn/js/lexical-specter");
   });
 
