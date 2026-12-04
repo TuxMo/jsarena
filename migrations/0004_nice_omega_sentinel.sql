@@ -1,2 +1,0 @@
-ALTER TABLE `published_item` ADD `displayNameKey` text NOT NULL;--> statement-breakpoint
-CREATE UNIQUE INDEX `published_item_owner_name_active` ON `published_item` (`ownerId`,`displayNameKey`) WHERE "published_item"."lifecycle" = 'active';

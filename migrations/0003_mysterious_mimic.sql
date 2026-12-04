@@ -1,1 +1,0 @@
-ALTER TABLE `published_item` ADD `description` text NOT NULL;
