@@ -5,6 +5,10 @@ import { render, unmountAll } from "@specs/helpers/ui/render";
 import { expectText } from "@specs/helpers/ui/text";
 import { App } from "@src/app/app";
 import type { Services } from "@src/app/services/services";
+import { Language } from "@src/core/contracts/strategy";
+import { RuntimeRegistry } from "@src/core/sandbox/registry";
+import { SandboxClient } from "@src/core/sandbox/worker/client";
+import { SandboxTiming } from "@src/core/sandbox/worker/timing";
 import { LocalDraft } from "@src/core/storage/draft";
 import { StrategyExport } from "@src/core/storage/transfer";
 import { MemoryRouter } from "react-router";
@@ -19,7 +23,14 @@ afterEach(async () => {
 });
 
 const RUN_TIMEOUT = { timeout: 30_000 };
+const SILENT_WORKER = "data:text/javascript,";
 const WAIT = "function decide() { return { type: 'wait' }; }";
+
+function neverReadyRuntimes(): RuntimeRegistry {
+  const timing = new SandboxTiming({ startupMilliseconds: 60_000, deadlineMilliseconds: 250 });
+  const silent = () => new SandboxClient({ create: () => new Worker(SILENT_WORKER) }, timing);
+  return new RuntimeRegistry(new Map([[Language.JAVASCRIPT.name, silent]]));
+}
 
 async function openPit(path = "/battle", services?: Services) {
   const ready = services ?? (await specServices());
@@ -180,34 +191,17 @@ describe("Monster Pit", () => {
 
   it("stops a match on request", async () => {
     const services = await specServices();
-    const slow =
-      "function decide() { let total = 0; for (let i = 0; i < 300000; i++) total += i; return { type: 'wait' }; }";
-    await services.drafts.saveBattleDraft(
-      "slow",
-      LocalDraft.fresh(
-        javascript(slow),
-        {
-          seed: 5,
-          generatorVersion: 2,
-          recipe: {
-            silhouette: "ghost",
-            paletteId: "moonlight",
-            eyes: "round",
-            mouth: "grin",
-            accessory: "none",
-          } as const,
-        },
-        1,
-      ).record(),
-    );
-    await openPit("/battle?draft=slow", services);
+    const runtimes = neverReadyRuntimes();
+    await openPit("/battle", { ...services, runtimes });
     await userEvent.click(page.getByRole("radio", { name: /The Lantern Patrol/ }));
     await userEvent.click(page.getByRole("button", { name: "Run match" }));
+    await expect.element(page.getByRole("button", { name: "Stop" }), RUN_TIMEOUT).toBeEnabled();
     await userEvent.click(page.getByRole("button", { name: "Stop" }));
     await expectText(
       page.getByRole("main").getByRole("status"),
       /Stopped\. Your code is unchanged\./,
     );
+    runtimes.dispose();
   });
 });
 

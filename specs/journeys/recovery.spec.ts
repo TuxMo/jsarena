@@ -21,23 +21,39 @@ test("an endless loop freezes only the monster, explains itself, and the page ke
 });
 
 test("Stop ends a run within a second and leaves the code untouched", async ({ page }) => {
-  await page.goto("/battle");
-  const editor = page.getByRole("textbox", { name: "Strategy code" });
-  await expect(editor).toContainText("function decide(state)");
-  await editor.locator(".cm-line").last().click();
-  await page.keyboard.press("End");
-  await page.keyboard.type("\nfor (let i = 0; i < 1; i += 0) {}");
-  const code = await editor.textContent();
+  let releaseWorker: () => void = () => undefined;
+  const workerHeld = new Promise<void>((resolve) => {
+    releaseWorker = resolve;
+  });
+  let intercepted = false;
+  await page.context().route(/\/assets\/worker-.*\.js$/, async (route) => {
+    intercepted = true;
+    await workerHeld;
+    await route.abort();
+  });
+  try {
+    await page.goto("/battle");
+    const editor = page.getByRole("textbox", { name: "Strategy code" });
+    await expect(editor).toContainText("function decide(state)");
+    await editor.locator(".cm-line").last().click();
+    await page.keyboard.press("End");
+    await page.keyboard.type("\n// keep editing safe");
+    const code = await editor.textContent();
 
-  await page.getByRole("button", { name: "Run match" }).click();
-  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
-  const started = Date.now();
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("main").getByRole("status")).toHaveText(
-    "Stopped. Your code is unchanged.",
-  );
-  expect(Date.now() - started).toBeLessThan(1_000);
-  await expect(editor).toHaveText(code ?? "");
+    await page.getByRole("button", { name: "Run match" }).click();
+    await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+    const started = Date.now();
+    await page.getByRole("button", { name: "Stop" }).click();
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Stopped. Your code is unchanged.",
+    );
+    expect(Date.now() - started).toBeLessThan(1_000);
+    await expect(editor).toHaveText(code ?? "");
+    expect(intercepted).toBe(true);
+  } finally {
+    releaseWorker();
+    await page.context().unrouteAll({ behavior: "ignoreErrors" });
+  }
 });
 
 test("a top-level endless loop is reported as a timeout, then a fixed strategy runs normally", async ({

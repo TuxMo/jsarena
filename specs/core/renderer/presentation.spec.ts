@@ -224,4 +224,14 @@ describe("FramePresentation", () => {
     }).present();
     expect(unlabeled.actors[1]?.label).toBe("ghost");
   });
+
+  it("omits combatants that are absent from the frame state", () => {
+    const partial = {
+      ...state,
+      actors: state.actors.filter((actor) => actor.id === "hero"),
+    };
+    expect(
+      present({ turn: undefined, state: partial }).actors.map((actor) => actor.actorId),
+    ).toEqual(["hero"]);
+  });
 });
