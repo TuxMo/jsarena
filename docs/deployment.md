@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: deployed.** Commit `11d2ff7f51b17309acbfd9f7db1c8631140f8f5c` is deployed at <https://jsarena.com> as Cloudflare version `7762c3ba-1c58-4c9b-841d-42157e353730`. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
+**Status: deployed.** Commit `0ed0303b57df66d731373c083663f5a9eabcc3f3` is deployed at <https://jsarena.com> as Cloudflare version `a81fce16-79e5-4360-9751-7e7e3ec42483`. Credentials never enter the repository or `.kiro/`; secrets appear here by name only.
 
 ## Target
 
@@ -30,7 +30,7 @@ The production deployment serves the policy with Cloudflare Web Analytics origin
 
 ## Manual steps (owner-authorized, in order)
 
-These steps describe the repeatable release process. The current production release completed them on 2026-11-21.
+These steps describe the repeatable release process. The current production release completed them on 2026-12-05.
 
 1. **Inspect DNS.** List the existing `jsarena.com` records. Change only the records the app needs; leave every unrelated record as is.
 2. **Create the production D1 database.** Put its identifier in `env.production.d1_databases[0].database_id` in `wrangler.jsonc`, replacing the all-zero placeholder.
